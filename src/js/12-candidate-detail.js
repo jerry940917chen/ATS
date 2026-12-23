@@ -12,6 +12,10 @@ function callPanel(c){const qs=script(c);const A=c.call.answers;const filled=qs.
    ${q.opts&&q.id==='q17'?`<select data-pick="${q.id}" ${locked?'disabled':''}>${opts(q.opts,a.pick,'請選擇')}</select>`:''}
    <textarea data-ans="${q.id}" ${locked?'disabled':''} placeholder="在這裡記下對方的回答">${esc(a.text)}</textarea>${q.id==='q11'&&!locked?`<div class="locrow"><b class="small">確認縣市／門市（必選）</b>${geoSel(locOf(c).county,locOf(c).store,{cid:c.id,id:'f-geoq'})}${locOf(c).sure?'<span class="small mute">已確認</span>':'<span class="pill r">還沒確認</span>'}</div>`:''}${a.conf!=null?`<label><input type="checkbox" data-ok="${q.id}" ${a.ok?'checked':''} ${locked?'disabled':''}> 已核對 AI 填的內容</label>`:''}</div>`}).join('')}
   </section>${kcPanel(c)}`}
+/* 電訪初判：存在 c.call.judge（c.call.rec 是錄音檔名，不要混用） */
+const judgeBox=c=>{const j=c.call.judge||{};return `<div class="aibox" style="margin-top:14px"><h3 style="margin:0 0 8px">初判：是否推薦給主管</h3>
+  <label class="small mute">初判結果<select data-judge="rec">${opts(REC,j.rec||'',aiInfo.ok&&aiInfo.configured?'未選（由 AI 依通話記錄判斷）':'未選（以「待確認」送出）')}</select></label>
+  <label class="small mute" style="display:block;margin-top:8px">初判原因<textarea data-judge="comment" placeholder="例如：有門市銷售經驗，可配合外勤與輪班">${esc(j.comment||'')}</textarea></label></div>`};
 const aiBox=()=>{const on=aiInfo.ok&&aiInfo.configured;
   const why=!aiInfo.ok?'找不到 AI 服務（/api/ai）。請確認 Vercel 已部署最新版並 Redeploy；本機使用則要先啟動 server。':!aiInfo.configured?'AI 服務已連上，但後端還沒有金鑰。請到 Vercel → Settings → Environment Variables 新增 ANTHROPIC_API_KEY，存檔後 Redeploy。':'';
   return `<div class="aibox"><p class="small" style="margin:0 0 6px"><b>貼上逐字稿，AI 填入各題並整理圖卡</b>${aiInfo.ok?`　<span class="pill ${aiInfo.configured?'gr':'a'}">${aiInfo.configured?esc(aiInfo.provider+'｜'+aiInfo.model):'後端未設定金鑰'}</span>`:'　<span class="pill a">AI 服務未連線</span>'}</p>
