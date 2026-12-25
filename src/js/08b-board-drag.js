@@ -35,7 +35,8 @@ function kbBack(){const u=kbUndo,c=u&&byId(u.id);document.getElementById('kbs')?
 /* 會改掉審核或階段的動作：改之前先 undoPt(c)，做完呼叫回傳的函式，右下就有「復原」 */
 const undoPt=c=>{const old=JSON.stringify(c);return m=>{kbUndo={id:c.id,old};kbSay(m,true)}};
 /* 過了才發現點錯：回到上一個階段，電訪、圖卡、面談時間都留著；主管的決定會變回待審核 */
-const undoOk=c=>(c.stage==='reject'||c.stage==='later')&&(isMgr()||c.review?.state!=='fail');
+/* 每個角色都能改回：主管未通過的人只會回到待審核，仍由主管決定 */
+const undoOk=c=>c.stage==='reject'||c.stage==='later';
 const undoLbl=c=>c.review?.state==='fail'?'改回待審核':'恢復到'+SL[c.prevStage&&c.prevStage!=='later'?c.prevStage:'invite'];
 function stageBack(c){const p=c.review?.state==='fail'?'phone':c.prevStage&&!['later','reject'].includes(c.prevStage)?c.prevStage:'invite',was=c.reject?.reason||'';
   if(c.review?.state==='fail')rvReset(c);c.reject=c.hist=c.later=null;c.rejAt=0;c.prevStage=null;if(c.mg?.result==='不錄取')c.mg=Object.assign({},c.mg,{result:''});setStage(c,p);c.status=kbStatus(c,p);log(c,`從歷史人選庫恢復到「${SL[p]}」，狀態「${c.status}」${was?'（原本：'+was+'）':''}`)}

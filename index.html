@@ -1080,7 +1080,8 @@ function kbBack(){const u=kbUndo,c=u&&byId(u.id);document.getElementById('kbs')?
 /* 會改掉審核或階段的動作：改之前先 undoPt(c)，做完呼叫回傳的函式，右下就有「復原」 */
 const undoPt=c=>{const old=JSON.stringify(c);return m=>{kbUndo={id:c.id,old};kbSay(m,true)}};
 /* 過了才發現點錯：回到上一個階段，電訪、圖卡、面談時間都留著；主管的決定會變回待審核 */
-const undoOk=c=>(c.stage==='reject'||c.stage==='later')&&(isMgr()||c.review?.state!=='fail');
+/* 每個角色都能改回：主管未通過的人只會回到待審核，仍由主管決定 */
+const undoOk=c=>c.stage==='reject'||c.stage==='later';
 const undoLbl=c=>c.review?.state==='fail'?'改回待審核':'恢復到'+SL[c.prevStage&&c.prevStage!=='later'?c.prevStage:'invite'];
 function stageBack(c){const p=c.review?.state==='fail'?'phone':c.prevStage&&!['later','reject'].includes(c.prevStage)?c.prevStage:'invite',was=c.reject?.reason||'';
   if(c.review?.state==='fail')rvReset(c);c.reject=c.hist=c.later=null;c.rejAt=0;c.prevStage=null;if(c.mg?.result==='不錄取')c.mg=Object.assign({},c.mg,{result:''});setStage(c,p);c.status=kbStatus(c,p);log(c,`從歷史人選庫恢復到「${SL[p]}」，狀態「${c.status}」${was?'（原本：'+was+'）':''}`)}
@@ -1244,7 +1245,7 @@ function stagePanel(c){const s=c.stage;
    <div class="docs">${DOCS.map((d,i)=>`<label><input type="checkbox" data-doc="${i}" ${o.docs[d]?'checked':''} ${o.done?'disabled':''}> ${d}</label>`).join('')}</div>
    ${o.done?'':`<div class="row" style="margin-top:10px"><button data-a="reject">未報到</button><span class="sp"></span><button class="p" data-a="done" ${n===DOCS.length?'':'disabled'}>完成報到</button></div>`}</section>${o.done?'':contactPanel(c)}`}
   if(s==='later'){const l=c.later||{};return `<section class="card"><div class="row"><h2>後續聯絡</h2><span class="sp"></span><span class="pill ${l.mgr==='keep'?'gr':l.mgr==='drop'?'r':'a'}">${l.mgr==='keep'?'主管：保留追蹤':l.mgr==='drop'?'主管：不再追蹤':'待主管決定'}</span></div><p>預計可再聯絡／到職：<b>${l.date?fmtD(l.date):'未定'}</b>${l.tag?` <span class="pill">${esc(l.tag)}</span>`:''}<br>${esc(l.note||'')}<br><span class="small mute">原階段：${SL[c.prevStage]||'—'}</span></p><div class="row"><button data-a="setlater">改日期／備註</button><span class="sp"></span><button class="p" data-a="laterback">已聯絡，回到流程</button></div></section>`}
-  if(s==='reject'){const h=histCls(c);return `<section class="card"><div class="row"><h2>在歷史人選庫</h2><span class="pill ${HC_L[h.cls][1]}">${HC_L[h.cls][0]}</span><span class="small mute">${esc(h.why)}${h.until?`，${fmtD(h.until)} 後可再聯絡`:''}</span></div><p>原因：<b>${esc(c.reject.reason)}</b>${c.reject.note?'｜'+esc(c.reject.note):''}<br><span class="small mute">原階段：${SL[c.prevStage]||'—'}</span></p><div class="acts"><button class="p" data-a="histback" data-id="${c.id}">重新聯絡</button>${undoOk(c)?`<button data-a="undoend" data-id="${c.id}">放錯了，${undoLbl(c)}</button>`:'<span class="small mute">主管未通過的人，要由主管改回待審核。</span>'}</div></section>`}
+  if(s==='reject'){const h=histCls(c);return `<section class="card"><div class="row"><h2>在歷史人選庫</h2><span class="pill ${HC_L[h.cls][1]}">${HC_L[h.cls][0]}</span><span class="small mute">${esc(h.why)}${h.until?`，${fmtD(h.until)} 後可再聯絡`:''}</span></div><p>原因：<b>${esc(c.reject.reason)}</b>${c.reject.note?'｜'+esc(c.reject.note):''}<br><span class="small mute">原階段：${SL[c.prevStage]||'—'}</span></p><div class="acts"><button class="p" data-a="histback" data-id="${c.id}">重新聯絡</button><button data-a="undoend" data-id="${c.id}">放錯了，${undoLbl(c)}</button></div></section>`}
   return ''}
 function detail(id){const c=byId(id);if(!c)return shell('list','<p>找不到此候選人。<a href="#list">回列表</a></p>');
   if(!isHR())return mgrDetail(c);
