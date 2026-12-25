@@ -42,6 +42,9 @@ const fmtD=t=>{if(!t)return '—';const d=new Date(t);return `${d.getFullYear()}
 const dayStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);return +d};
 const at=(dayOff,h,m=0)=>{const d=new Date(dayStart(Date.now())+dayOff*D);d.setHours(h,m,0,0);return +d};
 const toLocalInput=t=>{const d=new Date(t);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`};
+/* 面談只填日期時存當天 00:00：只顯示日期，當天過完才算面談完 */
+const dayOnly=t=>t===dayStart(t);
+const fmtIv=t=>t&&dayOnly(t)?fmt(t).slice(0,5):fmt(t);
 const toLocalDate=t=>{const d=new Date(t);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
 const parseDate=s=>{const [y,m,d]=s.split('-').map(Number);return +new Date(y,m-1,d)};
 const uid=p=>p+(crypto.randomUUID?crypto.randomUUID().replace(/-/g,'').slice(0,16):Date.now().toString(36)+Math.random().toString(36).slice(2,10));

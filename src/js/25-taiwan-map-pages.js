@@ -40,7 +40,7 @@ function dash(){const A=S.cands,now=Date.now(),R=view.dr||30,t0=dayStart(now),si
     pane=dsec('門市招募趨勢','依面談門市',dtbl(['面談門市','面談人數','錄取','已到職','90 天在職'],rows,'還沒有排定面談門市的人'))+`<div class="dcard"><h3>每週面談人數（近 8 週）</h3>${barsH(weeks)}</div>`}
   else{const L=A.filter(c=>c.interview?.store||c.interview?.at||c.mg?.result||c.stage==='reject'&&['interview','offer','onboard'].includes(c.prevStage)||ofrd(c)).sort((a,b)=>(b.interview?.at||0)-(a.interview?.at||0));
     const rows=L.map(c=>{const res=c.mg?.result||ivResult(c),why=c.reject?.hrCat||(c.reject&&['interview','offer','onboard'].includes(c.prevStage)?c.reject.reason:'')||'',s=startOf(c),a=actualOf(c),emp=v=>v||'<span class="mute">—</span>';
-      return [`<b>${esc(c.name)}</b>`,emp(esc(c.interview?.store||'')),c.interview?.at?fmt(c.interview.at):emp(''),emp(esc(res)),emp(esc(why)),s?fmtD(s):emp(''),a?fmtD(a):emp(''),emp(esc(c.stay90||''))]});
+      return [`<b>${esc(c.name)}</b>`,emp(esc(c.interview?.store||'')),c.interview?.at?fmtIv(c.interview.at):emp(''),emp(esc(res)),emp(esc(why)),s?fmtD(s):emp(''),a?fmtD(a):emp(''),emp(esc(c.stay90||''))]});
     pane=dsec('面談與到職追蹤','由主管在候選人頁填寫',dtbl(['候選人','面談門市','面談日期','面試結果','不錄取／婉拒原因','預計報到日','實際到職日','90 天是否在職'],rows,'還沒有面談紀錄',false))}
   return shell('dash',`<h1 class="dh1">管家招募決策中心</h1><p class="dsub">${fmtD(now)} 快照<span>／</span>資料來自本系統候選人紀錄</p><div class="dtabs">${DT.map(([k,l])=>`<button data-a="dtab" data-v="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>${pane}`)}
 

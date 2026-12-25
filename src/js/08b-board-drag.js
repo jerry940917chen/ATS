@@ -4,7 +4,7 @@ let kbId='',kbUndo=null;
 const kbStage=c=>c.stage==='later'?c.prevStage||'invite':c.stage;
 /* 進面試之後的階段要主管通過；主管自己移動不受限 */
 const kbPassed=c=>isMgr()||c.review?.state==='pass'||['interview','offer','onboard'].includes(kbStage(c));
-const kbStatus=(c,to)=>{const a=c.callAppt;return to==='phone'?({pending:'待主管審核',followup:'主管補問'}[c.review?.state]||(!a?'待聯繫':a.done?'電訪完成':a.confirmed===false?'電訪暫定':'已約電訪')):to==='interview'?(c.interview?.at||c.cfmOk?'已排面試':'待排面試'):to==='offer'?'待報到':to==='onboard'?(c.onboard?.doneAt?'已到職':'待報到'):'待聯繫'};
+const kbStatus=(c,to)=>{const a=c.callAppt;return to==='phone'?({pending:'待主管審核',followup:'主管補問'}[c.review?.state]||(!a?'待聯繫':a.done?'電訪完成':a.confirmed===false?'電訪暫定':'已約電訪')):to==='interview'?(c.interview?.at?'已排面試':'待排面試'):to==='offer'?'待報到':to==='onboard'?(c.onboard?.doneAt?'已到職':'待報到'):'待聯繫'};
 function kbSet(c,to){const was=c.stage;setStage(c,to);c.status=kbStatus(c,to);log(c,`看板移動：${SL[was]} → ${SL[to]}，狀態「${c.status}」`)}
 function kbRun(a,c){const b=document.createElement('button');b.dataset.id=c.id;const A=Object.assign({},...ACT_PARTS.map(f=>f({e:{target:b},b,a,c})));A[a]()}
 function kbMove(id,to){const c=byId(id);if(!c||kbCol(c)===to||!SL[to]||!(isHR()||isMgr()))return;document.getElementById('kbs')?.classList.remove('on');kbUndo=null;
@@ -16,13 +16,13 @@ function kbMove(id,to){const c=byId(id);if(!c||kbCol(c)===to||!SL[to]||!(isHR()|
   if(to==='invite'&&c.callAppt&&!c.callAppt.done)ask.push(`取消 ${fmt(c.callAppt.at)} 的電訪預約`);
   if(c.review&&to==='invite')ask.push('撤回送審，電訪回答會保留');
   if(c.review?.state==='pass'&&to==='phone')ask.push('取消「通過」，回到待主管審核');
-  if(early&&c.interview?.at)ask.push(`取消 ${fmt(c.interview.at)} 的面談`);
+  if(early&&c.interview?.at)ask.push(`取消 ${fmtIv(c.interview.at)} 的面談`);
   if((early||to==='interview')&&c.offer)ask.push('清除錄取資料');
   if(to==='interview'&&!c.review)ask.push('沒有電訪圖卡，直接進面試');
   if(ask.length)return modal(`${c.name}：移到「${SL[to]}」`,`<p style="margin:0">這樣會：</p><ul style="margin:0;padding-left:20px">${ask.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,()=>{
     if(to==='invite'){if(c.callAppt&&!c.callAppt.done)c.callAppt=null;c.review=null}
     if(to==='phone'&&c.review?.state==='pass'){rvReset(c)}
-    if(early){c.interview=null;c.slotOffer='';c.cfmAt=c.cfmOk=0}
+    if(early){c.interview=null;c.slotOffer='';c.cfmAt=0}
     if(early||to==='interview'){c.offer=null;c.onboard=null;if(c.mg)c.mg=Object.assign({},c.mg,{result:'',start:null})}
     if(to==='interview'&&!c.review)log(c,'主管審核通過（沒有電訪圖卡）');
     kbSet(c,to);kbSay(`${c.name} 已移到「${SL[to]}」，狀態「${c.status}」`)},'確定移動');

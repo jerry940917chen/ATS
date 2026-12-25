@@ -112,7 +112,7 @@ const escTxt=c=>{const L=c.review?.esc||[];if(!L.length)return '';const h=Math.f
 const escBtn=c=>c.review?.state==='pending'&&isHR()?`<button class="s" data-a="escalate" data-id="${c.id}">上報催審</button>`:'';
 const waitTxt=c=>{const h=Math.floor((Date.now()-c.review.sentAt)/H);return h<1?'剛送出':`已等待 ${h} 小時`};
 const setStage=(c,st)=>{if(st!=='reject'&&!c.reached.includes(st))c.reached.push(st);c.stage=st};
-const fill=(tpl,c)=>tpl.replaceAll('{姓名}',c.name).replaceAll('{門市}',STORE).replaceAll('{職缺}',JOB).replaceAll('{面試時間}',c.interview?.at?fmt(c.interview.at):'（待定）');
+const fill=(tpl,c)=>tpl.replaceAll('{姓名}',c.name).replaceAll('{門市}',STORE).replaceAll('{職缺}',JOB).replaceAll('{面試時間}',c.interview?.at?fmtIv(c.interview.at):'（待定）');
 const chName=c=>c.stage==='invite'?'訊息班':'電話班';
 const docsDone=c=>DOCS.every(d=>c.onboard?.docs?.[d]);
 
