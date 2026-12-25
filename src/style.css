@@ -422,8 +422,11 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
 @media(hover:hover){.cal .slot:not(:hover,:focus-visible)::after{content:none}}
 @media(min-width:901px) and (max-width:1100px){.sdf .sm summary{padding:8px 4px;gap:8px}.sdf .sm summary>svg{display:none}}
 /* 選單分組 */
-.ng{display:flex;flex-direction:column}.ng h3,.shh{margin:0;font-size:12px;font-weight:500;color:var(--mute)}.ng h3{padding:8px 12px 2px}.shh{padding:14px 2px 6px}
-@media(min-width:901px){.side nav{gap:0}.side nav a{min-height:36px;padding:5px 12px}}
+.ng{display:block}.ng>a+a{margin-top:1px}.ng+.ng{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.ng>summary{display:flex;align-items:center;gap:6px;padding:4px 12px;min-height:30px;font-size:13px;font-weight:700;color:#2B2622;cursor:pointer;list-style:none;border-radius:8px}.ng>summary::-webkit-details-marker{display:none}.ng>summary::after{content:'';margin-left:auto;width:7px;height:7px;border:solid var(--mute);border-width:0 1.8px 1.8px 0;transform:rotate(45deg) translate(-2px,-2px)}.ng:not([open])>summary::after{transform:rotate(-45deg)}.ng>summary:hover{background:var(--chip)}
+.ng>summary b{background:var(--al);color:#fff;border-radius:10px;font-size:12px;padding:0 7px}.ng[open]>summary b{display:none}
+.shh{margin:16px 0 8px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;font-weight:700}
+@media(min-width:901px){.side nav{gap:0}.side nav a{min-height:32px;padding:3px 12px}.side nav details.ng>a{padding-left:22px}}
 /* 評分標準 */
 .rbl{list-style:none;margin:10px 0 0;padding:0}.rbl li{display:grid;grid-template-columns:minmax(140px,230px) minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.rbl textarea{width:100%;min-height:0;field-sizing:content}.rbn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.rbn input{width:76px;text-align:right}
 @media(max-width:700px){.rbl li{grid-template-columns:minmax(0,1fr) auto}.rbl li>span:nth-child(2){grid-column:1/-1;order:3}}

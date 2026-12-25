@@ -26,5 +26,5 @@ ACT_PARTS.push(({b,a})=>{const k=b.dataset.id?byId(b.dataset.id):null;return {
    histback(){modal('重新聯絡｜'+k.name,`<p>會回到「邀約」階段重新開始${isHR()?'，由你負責':''}。先前的電訪、圖卡與審核結果會收在這個人的「前次紀錄」。</p>`,()=>{histBack(k);toast('已回到邀約階段，可以重新聯絡')},'重新聯絡')},
    rgz(){const s=document.querySelector('.rgright .twsvg');if(!s)return;if(+b.dataset.v)rgZoom(s,+b.dataset.v);else{rgVB=null;s.setAttribute('viewBox',s.dataset.vb)}},
    rgall(){rgGo('')},
-   rbsave(){rbSave()},rbundo(){rbD=null;render()},rbdef(){rbD=rbClone(RB_DEF);render()},
+   rbtab(){view.rbt=b.dataset.v;render()},rbsave(){rbSave()},rbundo(){rbD=null;render()},rbdef(){rbD=rbClone(RB_DEF);render()},
 }});
