@@ -2,7 +2,7 @@
 const offLink=o=>location.origin+location.pathname+'#offer='+o.id;
 const offMsg=(c,o)=>`${c.name} 您好，我是特力屋管家招募窗口。感謝您完成電話訪談，我們想邀請您到「${o.store}」面談。\n請點下方連結，選擇方便的面試時間：\n${offLink(o)}\n如果以上時間都不方便，可以在頁面留言，或直接回覆這封信告訴我們您方便的日期與時段，我們會再為您調整。`;
 const offFull=t=>`${fmtD(t)}（週${WK[wdOf(t)]}）${fmt(t).slice(6)}`;
-function offerFields(k,o){return `<div class="fl">面談門市${geoSel(locOf(k).county,o?.store||k.interview?.store||locOf(k).store,{id:'f-mst',name:'store'})}</div>
+function offerFields(k,o){return `<div class="fl">面談門市${geoSel(phoneLoc(k).county,o?.store||phoneLoc(k).store,{id:'f-mst',name:'store'})}</div>
  <p class="small mute" style="margin:6px 0 2px">可以面試的時間（最多 5 個，應徵者從中選一個）</p>
  <div class="fgrid">${[1,2,3,4,5].map(i=>`<label>時段 ${i}<input type="datetime-local" name="s${i}" step="1800"></label>`).join('')}</div>
  <label>應徵者 Email（選填，用來寄通知信）<input type="email" name="email" value="${esc(k.email&&k.email!=='未填'?k.email:'')}"></label>`}
@@ -11,7 +11,7 @@ function makeOffer(k,f){const slots=[...new Set([1,2,3,4,5].map(i=>f['s'+i]).fil
   if(k.slotOffer)S.offers=S.offers.filter(o=>o.id!==k.slotOffer);
   const tok=crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):uid('')+uid('');
   S.offers.push({id:tok,cid:k.id,name:k.name,store:f.store,slots,chosen:0,reply:'',createdAt:Date.now(),by:me.name});
-  k.slotOffer=tok;k.interview={at:0,store:f.store};setLoc(k,stOf(f.store)?.county||'',f.store);if(f.email!==undefined)k.email=f.email.trim();k.status='待應徵者選時間';
+  k.slotOffer=tok;k.interview={at:0,store:f.store};if(f.email!==undefined)k.email=f.email.trim();k.status='待應徵者選時間';
   log(k,`提供 ${slots.length} 個面試時段｜${f.store}`);return true}
 function applyOffers(){if(!isMgr())return false;let ch=false;
   for(const o of S.offers){if(!o.answeredAt||o.applied===o.answeredAt)continue;o.applied=o.answeredAt;ch=true;const c=byId(o.cid);if(!c)continue;
@@ -32,7 +32,7 @@ function mgCards(c){if(!isMgr())return '';if(c.stage==='later')return laterCard(
   const row=`<article class="card"><h2>面試時間邀請</h2>${oc}</article>`;
   const f=`<article class="card"><h2>主管填寫欄位</h2><div class="fgrid" style="margin-top:8px">
   ${g('na','下一步行動',`<input id="f-mg-na" list="dl-na" value="${esc(mg.nextAct??nextAct(c))}"><datalist id="dl-na">${['推薦安排門市面談','請特力屋評估是否邀約面談','結案','婉拒'].map(x=>`<option value="${x}">`).join('')}</datalist>`)}
-  <div class="fl">面談門市${geoSel(locOf(c).county,c.interview?.store||locOf(c).store,{id:'f-mg-st'})}</div>
+  <div class="fl">面談門市${geoSel(workOf(c).store?workOf(c).county:'',workOf(c).store,{id:'f-mg-st'})}</div>
   ${g('iv','面談日期',`<input type="datetime-local" step="1800" id="f-mg-iv" value="${c.interview?.at?toLocalInput(c.interview.at):''}">`)}
   ${g('rs','面試結果',`<select id="f-mg-rs">${opts(['錄取','不錄取','錄取後婉拒','其他'],mg.result||ivResult(c),'（未填）')}</select>`)}
   ${g('dc','不錄取／婉拒原因',`<select id="f-mg-dc">${opts(HR_DECL.concat(NG_R),c.reject?.hrCat||'','（無）')}</select>`)}
@@ -60,7 +60,7 @@ function mrView(L){const all=S.cands.filter(c=>c.summary&&c.review),cn=k=>all.fi
   const kp=dk([['待審核',cn('pending'),'人'],['已通過',cn('pass'),'人'],['不通過',cn('fail'),'人'],['平均匹配度',avg,'分']]);
   const act=c=>`<a class="btn s" href="#card-${c.id}">${c.review.state==='pending'?'去審核':'查看'}</a>`;
   const stt={pending:'待審核',pass:'已通過',fail:'不通過',followup:'補問中'};
-  const rows=L.map(c=>{const s=c.summary,r=c.review;return [`<a href="#card-${c.id}"><b>${esc(c.name)}</b></a><div class="small mute">${c.jobType}${c.region?'｜住 '+esc(c.region):''}</div>${locPick(c)}`,`<span class="gb g${grade(c)}" style="width:28px;height:28px;font-size:14px">${grade(c)}</span>`,fitOf(c)+fitNote(c),esc(s.rec||'待確認'),pcLists(c,2),(stt[r.state]||'')+askTag(c),r.state==='pending'?`<span class="nw">${light(c)} ${waitTxt(c)}</span>`:'—',esc(UN(c.owner)),act(c)]});
+  const rows=L.map(c=>{const s=c.summary,r=c.review;return [`<a href="#card-${c.id}"><b>${esc(c.name)}</b></a><div class="small mute">${c.jobType}</div>${locPick(c)}`,`<span class="gb g${grade(c)}" style="width:28px;height:28px;font-size:14px">${grade(c)}</span>`,fitOf(c)+fitNote(c),esc(s.rec||'待確認'),pcLists(c,2),(stt[r.state]||'')+askTag(c),r.state==='pending'?`<span class="nw">${light(c)} ${waitTxt(c)}</span>`:'—',esc(UN(c.owner)),act(c)]});
   return `<div class="dcard" style="margin-top:14px"><h3>評級分布　<span class="small mute">A ${gr('A')}｜B ${gr('B')}｜C ${gr('C')}</span></h3>`+dtbl(['候選人','評級','匹配度','HR 初判','推薦點／疑慮點','狀態','等待','負責 HR','操作'],rows,'這個分類目前沒有人。',false).replace(/<td class="r"/g,'<td')+`</div>`}
 function pendingPage(){const L0=S.cands.filter(c=>c.summary&&c.review?.state==='pending'),L=L0.filter(locHit).sort((a,b)=>a.review.sentAt-b.review.sentAt);
   return shell('pending',`<div class="hdr"><h1>待審核</h1><span class="sp"></span><span class="small mute">等最久的排最前面，點進去看完整紀錄</span></div>${locBar(L0,L.length)}${L.length?`<div class="mq">${L.map(mgRow).join('')}</div>`:`<p class="mute">${L0.length?'這個地區沒有待審核的人選，可清除篩選。':'目前沒有待審核的人選。'}</p>`}`)}
@@ -68,7 +68,7 @@ const TW_OUT=[[121.53,25.30],[121.74,25.15],[121.92,25.13],[122.0,25.0],[121.92,
 const TW_CITY=[['基隆',121.74,25.13],['台北',121.54,25.06],['新北',121.40,24.93],['桃園',121.20,24.95],['新竹',120.97,24.80],['苗栗',120.82,24.56],['台中',120.75,24.20],['彰化',120.52,24.05],['南投',120.98,23.85],['雲林',120.40,23.72],['嘉義',120.50,23.46],['台南',120.25,23.0],['高雄',120.38,22.78],['屏東',120.58,22.48],['宜蘭',121.72,24.68],['花蓮',121.55,23.85],['台東',121.10,22.85]];
 const twNorm=s=>String(s||'').replace(/臺/g,'台');
 const twCity=s=>{s=twNorm(s);const m=TW_CITY.find(c=>s.includes(c[0]));return m?m[0]:''};
-function twMap(A){const cnt={};let other=0;A.forEach(c=>{const k=twCity(c.region);if(k)cnt[k]=(cnt[k]||0)+1;else other++});
+function twMap(A){const cnt={};let other=0;A.forEach(c=>{const k=twCity(c.county||c.region);if(k)cnt[k]=(cnt[k]||0)+1;else other++});
   const X=lo=>(lo-119.9)*92,Y=la=>(25.4-la)*100,mx=Math.max(1,...Object.values(cnt)),pts=TW_OUT.map(p=>`${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
   const dots=TW_CITY.map(([k,lo,la])=>{const n=cnt[k]||0;if(!n)return `<circle cx="${X(lo)}" cy="${Y(la)}" r="3" fill="currentColor" opacity=".25"><title>${k}：0 人</title></circle>`;const r=9+15*Math.sqrt(n/mx);return `<g><circle cx="${X(lo)}" cy="${Y(la)}" r="${r.toFixed(1)}" fill="#EC6C00" fill-opacity=".85"><title>${k}：${n} 人</title></circle><text x="${X(lo)}" y="${Y(la)+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${n}</text></g>`}).join('');
   const names=TW_CITY.filter(c=>cnt[c[0]]).map(c=>`<text x="${X(c[1])+ (c[1]>121?22:-22)}" y="${Y(c[2])+4}" text-anchor="${c[1]>121?'start':'end'}" font-size="11" fill="currentColor" opacity=".7">${c[0]}</text>`).join('');

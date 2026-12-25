@@ -7,7 +7,7 @@ const ANS_KEYS=BK_HDR.slice(11,32);
 const xdd=t=>t?new Date(Date.UTC(new Date(t).getFullYear(),new Date(t).getMonth(),new Date(t).getDate())):null;
 const xd=t=>t?new Date(t-new Date(t).getTimezoneOffset()*6e4):null; /* Excel 沒有時區：存成本地時間 */
 const preStages=['invite','phone'];
-function ansOf(c){const m={},lc=locOf(c);if(lc.sure)m['偏好工作區域']='工作地區：'+locTxt(lc);(S.bank||[]).forEach(q=>{const a=c.call?.answers?.[q.id];if(!a)return;const v=[a.pick,a.text].filter(Boolean).join(a.pick&&a.text?'｜':'');if(v)m[q.key]=m[q.key]?m[q.key]+'\n'+v:v});
+function ansOf(c){const m={},lc=locOf(c);if(lc.sure)m['偏好工作區域']='居住地區：'+locTxt(lc);(S.bank||[]).forEach(q=>{const a=c.call?.answers?.[q.id];if(!a)return;const v=[a.pick,a.text].filter(Boolean).join(a.pick&&a.text?'｜':'');if(v)m[q.key]=m[q.key]?m[q.key]+'\n'+v:v});
   const r=c.reject;if(r&&(preStages.includes(c.prevStage)||!c.prevStage)){if(r.cat)m['婉拒原因分類']=r.cat;if(r.note||r.reason)m['婉拒原因說明']=[r.reason,r.note].filter(Boolean).join('｜')}
   if(r&&r.reason==='訊息婉拒'&&r.cat)m['應徵意願']=m['應徵意願']||'沒有';return m}
 function callStatus(c){const a=c.callAppt,r=c.reject;
@@ -66,7 +66,7 @@ function bkDash(wb,all){const ws=wb.addWorksheet('招募儀表板');ws.getColumn
   let r=4;r=T(r,'招募進度（累計）',[['項目','數量'],['寄發邀約（封）',sent],['　其中主動邀約',inv],['累計建檔（人）',main.length],['完成電訪（人）',done.length],['初判推薦（人）',rec.length],['電訪推薦率',done.length?Math.round(rec.length/done.length*100)+'%':'—'],['電訪安排中（目前）',main.filter(c=>c.callAppt&&!c.callAppt.done&&callStatus(c)!=='已完成電訪'&&c.stage!=='reject').length],['訊息婉拒（人）',all.length-main.length]]);
   r=T(r,'門市面談與到職',[['項目','數量'],['已登記門市面談',iv.length],['錄取',iv.filter(c=>res(c)==='錄取').length],['不錄取',iv.filter(c=>res(c)==='不錄取').length],['錄取後婉拒',iv.filter(c=>res(c)==='錄取後婉拒').length],['已登記到職日',main.filter(c=>c.mg?.actual||c.onboard?.start).length],['90 天仍在職',main.filter(c=>c.stay90==='是').length]]);
   r=T(r,'已建檔人選｜依族群',[['TA 族群','建檔','完成電訪','初判推薦','婉拒']].concat(TAS.map(t=>{const m=all.filter(c=>c.ta===t),d=m.filter(c=>callStatus(c)==='已完成電訪');return [t,m.length,d.length,d.filter(c=>c.summary?.rec==='推薦').length,m.filter(c=>c.reject).length]})));
-  const rs=S.regions||{};r=T(r,'各縣市缺額與錄取',[['縣市','缺額','已錄取','重點','備註']].concat(Object.entries(rs).filter(([k,v])=>v&&(+v.need||v.focus||v.note)).map(([k,v])=>[k,+v.need||0,main.filter(c=>locOf(c).county===k&&(c.stage==='offer'||c.stage==='onboard')).length,v.focus?'是':'',v.note||''])))}
+  const rs=S.regions||{};r=T(r,'各縣市缺額與錄取',[['縣市','缺額','已錄取','重點','備註']].concat(Object.entries(rs).filter(([k,v])=>v&&(+v.need||v.focus||v.note)).map(([k,v])=>[k,+v.need||0,main.filter(c=>workOf(c).county===k&&(c.stage==='offer'||c.stage==='onboard')).length,v.focus?'是':'',v.note||''])))}
 function bkScript(wb){const rows=[];const seen=new Set();['全職','兼職'].forEach(t=>{const ids=(S.scripts?.[t]||[]);const L=[...ids.map(id=>S.bank.find(b=>b.id===id)).filter(Boolean),...S.bank.filter(b=>!ids.includes(b.id))];
     L.forEach((b,i)=>rows.push([t+'職缺',i+1,b.opts?'★':'',b.q,b.hint||'',b.key+(b.opts?'（選項：'+b.opts.join('／')+'）':'')]))});
   bkSheet(wb,'電訪腳本','電訪腳本（15 分鐘）','由上往下進行；★ 是下拉選項題。「記到哪一欄」對應「1 候選人紀錄」的欄位。',['職缺類型','#','選項題','問題／話術','追問／提醒','記到哪一欄'],rows,[10,5,8,70,50,28])}

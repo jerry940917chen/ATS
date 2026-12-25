@@ -1,5 +1,5 @@
 /* ---------- candidate detail ---------- */
-const script=c=>(S.scripts[c.jobType]||[]).map(id=>S.bank.find(b=>b.id===id)).filter(Boolean).concat(aiQs(c));/* 公版題目＋這個人的 AI 追問題 */
+const script=c=>(S.scripts[c.jobType]||[]).map(id=>S.bank.find(b=>b.id===id)).filter(Boolean).map(qFix).concat(aiQs(c));/* 公版題目＋這個人的 AI 追問題 */
 function contactPanel(c){
   return `<section class="card"><h2>撥打記錄與回撥</h2>
    <div class="row" style="margin-top:10px"><button data-a="callres" data-v="接通">記錄：已接通</button><button data-a="callres" data-v="未接">記錄：未接</button></div>
@@ -10,7 +10,7 @@ function callPanel(c){const qs=script(c);const A=c.call.answers;const filled=qs.
   ${audCard(c)}${locked||!isHR()?'':aiBox()}
   ${qs.map((q,i)=>{const a=A[q.id]||{text:'',pick:''};const low=a.conf!=null&&a.conf<.75&&!a.ok;return `<div class="qa ${low?'low':''} ${q.ai?'aiq':''}"><div class="qq"><span class="qn">${i+1}</span>${q.ai?AI_TAG:''}<b style="white-space:pre-line">${esc(q.q)}</b>${q.ai&&q.why?`<span class="small mute">（${esc(q.why)}）</span>`:''}${a.conf!=null?`<span class="pill ${a.conf<.75?'a':'gr'}">AI 信心 ${Math.round(a.conf*100)}%</span>`:''}</div>
    ${q.opts&&q.id==='q17'?`<select data-pick="${q.id}" ${locked?'disabled':''}>${opts(q.opts,a.pick,'請選擇')}</select>`:''}
-   <textarea data-ans="${q.id}" ${locked?'disabled':''} placeholder="在這裡記下對方的回答">${esc(a.text)}</textarea>${q.id==='q11'&&!locked?`<div class="locrow"><b class="small">確認縣市／門市（必選）</b>${geoSel(locOf(c).county,locOf(c).store,{cid:c.id,id:'f-geoq'})}${locOf(c).sure?'<span class="small mute">已確認</span>':'<span class="pill r">還沒確認</span>'}</div>`:''}${a.conf!=null?`<label><input type="checkbox" data-ok="${q.id}" ${a.ok?'checked':''} ${locked?'disabled':''}> 已核對 AI 填的內容</label>`:''}</div>`}).join('')}
+   <textarea data-ans="${q.id}" ${locked?'disabled':''} placeholder="在這裡記下對方的回答">${esc(a.text)}</textarea>${q.id==='q11'&&!locked?`<div class="locrow"><b class="small">居住地區（必選）</b>${liveSel(locOf(c),{cid:c.id,id:'f-geoans'})}${liveNote(c)}</div>`:''}${a.conf!=null?`<label><input type="checkbox" data-ok="${q.id}" ${a.ok?'checked':''} ${locked?'disabled':''}> 已核對 AI 填的內容</label>`:''}</div>`}).join('')}
   </section>${kcPanel(c)}`}
 /* 電訪初判：存在 c.call.judge（c.call.rec 是錄音檔名，不要混用） */
 const judgeBox=c=>{const j=c.call.judge||{};return `<div class="aibox" style="margin-top:14px"><h3 style="margin:0 0 8px">初判：是否推薦給主管</h3>
@@ -24,8 +24,11 @@ const aiBox=()=>{const on=aiInfo.ok&&aiInfo.configured;
 const fld=(k,l,v,ph)=>`<label class="small mute">${l}<input data-f="${k}" value="${esc(v||'')}" placeholder="${esc(ph||'')}"></label>`;
 const fldD=(k,l,v)=>`<label class="small mute">${l}<input type="date" data-fd="${k}" value="${v?toLocalDate(v):''}"></label>`;
 const fldS=(k,l,v,L,blank)=>`<label class="small mute">${l}<select data-f="${k}">${opts(L,v,blank)}</select></label>`;
-const basicForm=c=>`<div class="fgrid" style="margin-top:12px">${fld('phone','電話',c.phone)}${fld('id104','104 人選識別碼',c.id104,'同名人選辨識用')}${fldS('jobType','職缺類型',c.jobType,['全職','兼職'])}${fldS('ta','TA 族群',c.ta,TAS,'（未分類）')}<div class="small mute">工作地區／門市${geoSel(locOf(c).county,locOf(c).store,{cid:c.id,id:'f-geo'})}</div>${fld('bg','背景細項',c.bg,'例：專櫃、房仲、系統櫃銷售')}${fld('resume','履歷連結（104 或 Google 雲端）',c.resume)}${fld('card','電訪圖卡連結（Google 雲端）',c.card,'貼上 Google 雲端連結')}${fldD('contactAt','聯繫日期',c.contactAt)}${fldD('firstReply','首次回覆日',c.firstReply)}${fldS('stay90','到職滿 90 天是否在職',c.stay90,['是','否'],'（未滿 90 天）')}</div>
-<label class="small mute" style="display:block;margin-top:8px">電訪前提醒（電話班打之前先看）<textarea data-f="pre">${esc(c.pre||'')}</textarea></label><label class="small mute" style="display:block;margin-top:8px">備註<textarea data-f="note">${esc(c.note||'')}</textarea></label>`;
+/* 常用的放外面，其他收在「更多欄位」 */
+const basicForm=c=>`<div class="fgrid" style="margin-top:12px">${fld('phone','電話',c.phone)}<div class="small mute">居住地區${liveSel(locOf(c),{cid:c.id})}</div>${fldS('ta','TA 族群',c.ta,TAS,'（未分類）')}${fldS('jobType','職缺類型',c.jobType,['全職','兼職'])}</div>
+<label class="small mute" style="display:block;margin-top:8px">備註<textarea data-f="note" rows="2">${esc(c.note||'')}</textarea></label>
+<details class="more" style="margin-top:8px"><summary>更多欄位</summary><div class="fgrid" style="margin-top:10px"><label class="small mute">狀態（可自訂）<select id="f-status">${[...new Set([c.status,...S.statuses])].map(x=>`<option ${x===c.status?'selected':''}>${esc(x)}</option>`).join('')}</select></label>${fld('id104','104 人選識別碼',c.id104,'同名人選辨識用')}${fld('bg','背景細項',c.bg,'例：專櫃、房仲、系統櫃銷售')}${fld('resume','履歷連結（104 或 Google 雲端）',c.resume)}${fld('card','電訪圖卡連結（Google 雲端）',c.card,'貼上 Google 雲端連結')}${fldD('contactAt','聯繫日期',c.contactAt)}${fldD('firstReply','首次回覆日',c.firstReply)}${fldS('stay90','到職滿 90 天是否在職',c.stay90,['是','否'],'（未滿 90 天）')}</div>
+<label class="small mute" style="display:block;margin-top:8px">電訪前提醒（電話班打之前先看）<textarea data-f="pre" rows="2">${esc(c.pre||'')}</textarea></label></details>`;
 function sumPanel(c){const s=c.summary;if(!s)return '';const r=c.review;const editable=!r||r.state==='followup';
   return `<section class="card"><div class="row"><h2>重點摘要（給主管）</h2><span class="sp"></span>${r?`<span class="pill ${r.state==='pending'?'a':r.state==='pass'?'gr':'r'}">${{pending:'審核中',pass:'主管通過',fail:'主管不通過',followup:'主管補問'}[r.state]}</span>`:''}</div>
   ${r?.state==='followup'?`<div class="banner r" style="margin-top:10px"><b>主管補問：</b>${esc(r.ask)}</div>`:''}
@@ -45,7 +48,8 @@ function sumView(c){const s=c.summary,r=c.review||{};
   ${r.ask&&r.reply?`<p class="small" style="margin:6px 0 0"><span class="mute">先前補問：</span>${esc(r.ask)}<br><span class="mute">實習生 回覆：</span>${esc(r.reply)}</p>`:''}`}
 function stagePanel(c){const s=c.stage;
   if(s==='invite')return isMsg()?`${contactPanel(c)}${bookPanel(c)}`:`<section class="card"><h2>邀約</h2><p class="mute" style="margin:4px 0 0">已發出電訪邀約。對方回覆後，由訊息班登記電訪時間，電話班會在電訪行事曆看到。</p></section>${contactPanel(c)}`;
-  if(s==='phone')return `${apptCard(c)}${screenCard(c)}${callPanel(c)}${c.summary&&c.review?sumPanel(c):''}${contactPanel(c)}`;
+  if(s==='phone'){const n=script(c).filter(q=>pcAns(c,q.id)).length,rv=c.review;/* 電訪內容只在電訪頁填，這裡只看進度 */
+   return `<section class="card"><div class="row"><h2>電訪</h2><span class="pill ${rv?.state==='followup'?'r':rv?'a':''}">${rv?.state==='followup'?'主管補問':rv?'待主管審核':c.callAppt?.done?'已撥打':'還沒完成'}</span><span class="small mute">已填 ${n}／${script(c).length} 題</span><span class="sp"></span>${isMsg()?'':`<a class="btn p" href="#phone-${c.id}">${ro(c)?'查看電訪頁':'進入電訪頁'}</a>`}</div>${rv?.state==='followup'?`<div class="banner r" style="margin-top:10px"><b>主管補問：</b>${esc(rv.ask)}</div>`:''}${c.summary&&rv?.state!=='followup'?sumView(c):''}${escBtn(c)}</section>${isMsg()?apptCard(c):''}`}
   if(s==='interview'){const iv=c.interview?.at;return `${c.summary?`<section class="card"><h2>主管已通過的摘要</h2>${sumView(c)}${c.review?.note?'':''}</section>`:''}
    <section class="card"><h2>面試</h2>${iv?`<p>主管已排定：<b>${fmtIv(iv)}</b>（${esc(c.interview.store||'門市待定')}）</p><div class="row"><button data-a="reject">面試未通過</button><span class="sp"></span><button class="p" data-a="offer">錄取</button></div>`:'<p class="mute" style="margin:4px 0 0">主管已通過，等對方回覆面談日期。</p>'}</section>${contactPanel(c)}`}
   if(s==='offer')return `<section class="card"><h2>錄取</h2><p>原因：<b>${esc(c.offer.reason)}</b>${c.offer.note?'｜'+esc(c.offer.note):''}<br>預計到職：<b>${fmtD(c.offer.start)}</b></p>
@@ -63,13 +67,11 @@ function detail(id){const c=byId(id);if(!c)return shell('list','<p>找不到此�
   const ho=c.handoff&&!c.handoff.ack&&c.handoff.to===me.id?`<div class="banner"><b>交接：</b>${esc(UN(c.handoff.from))} 交給你｜${esc(c.handoff.note)} <button class="s" data-a="ack">知道了</button></div>`:'';
   return shell('list',`<p style="margin:0 0 10px"><a href="#list">← 候選人列表</a></p>
   <div class="det"><div>${roBar(c)}${ho}
-  <section class="card"><div class="row"><h1>${esc(c.name)}</h1>${locPick(c)}<span class="pill">${c.jobType}｜${JOB}</span><span class="pill">來源 ${c.source}</span><span class="sp"></span>
+  <section class="card"><div class="row"><h1>${esc(c.name)}</h1>${locPick(c)}<span class="sp"></span>
    ${c.owner?`<span class="small">負責：<b>${esc(UN(c.owner))}</b></span>`:'<span class="pill a">待認領</span>'}
    ${!c.owner?`<button class="p" data-a="claim">認領</button>`:c.stage!=='reject'?`<button data-a="handoff">交班</button>`:''}${c.stage!=='reject'&&c.stage!=='later'&&c.stage!=='screen'?`<button data-a="setlater">設為後續聯絡</button>`:''}${c.stage!=='reject'&&c.stage!=='screen'?`<button data-a="reject">移到歷史人選庫</button>`:''}<button data-a="delcand" style="color:#E60012">刪除</button></div>
-   <div class="steps">${steps}</div>${recontactBar(c)}
-   <details class="more" ${matchMedia('(min-width:901px)').matches?'open':''}><summary>基本資料與狀態</summary>
-   <div class="row" style="margin-top:12px"><label class="small mute" style="flex:1 1 180px">狀態（可自訂）<select id="f-status">${[...new Set([c.status,...S.statuses])].map(x=>`<option ${x===c.status?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
-</div>
+   <p class="small mute" style="margin:6px 0 0">${esc(c.status)}｜${c.jobType}｜${esc(c.source)}</p><div class="steps">${steps}</div>${recontactBar(c)}
+   <details class="more"><summary>基本資料</summary>
    ${basicForm(c)}</details>${resFile(c)}${chatBox(c)}${pastBox(c)}</section>
   ${stagePanel(c)}</div></div>`)}
 

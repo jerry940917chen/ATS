@@ -2,7 +2,7 @@
 const TWM=[['桃園市',1,0,'桃園'],['新北市',2,0,'新北'],['基隆市',3,0,'基隆'],['新竹市',0,1,'新竹市'],['新竹縣',1,1,'新竹縣'],['臺北市',2,1,'台北'],['宜蘭縣',3,1,'宜蘭'],['苗栗縣',1,2,'苗栗'],['臺中市',2,2,'台中'],['彰化縣',1,3,'彰化'],['南投縣',2,3,'南投'],['花蓮縣',3,3,'花蓮'],['雲林縣',1,4,'雲林'],['嘉義縣',2,4,'嘉義縣'],['嘉義市',0,5,'嘉義市'],['臺南市',1,5,'台南'],['高雄市',2,5,'高雄'],['臺東縣',3,5,'台東'],['屏東縣',2,6,'屏東']];
 const twCounty=r=>{const s=String(r||'').replace(/台/g,'臺');for(const [n] of TWM)if(s.startsWith(n))return n;const k=TWM.find(([n])=>s.startsWith(n.slice(0,2)));return k?k[0]:''};
 function twStats(){const o={};TWM.forEach(([n])=>{const g=(S.regions||{})[n]||{},hn=hcNeed();o[n]={need:(g.manual||+g.need>0)?(+g.need||0):(hn[n]||0),focus:!!g.focus,note:g.note||'',hired:0,offer:0}});
-  S.cands.forEach(c=>{if(c.stage!=='onboard'&&c.stage!=='offer')return;const k=locOf(c).county;if(o[k])o[k].hired++});return o}
+  S.cands.forEach(c=>{if(c.stage!=='onboard'&&c.stage!=='offer')return;const k=workOf(c).county;if(o[k])o[k].hired++});return o}
 
 /* ---------- 總監頁（決策中心）---------- */
 const NG_R=['經驗不符','溝通表達不佳','無法配合排班','無法配合外勤','薪資期待落差','面試未通過（其他）'];
@@ -71,7 +71,7 @@ function rgMap(st,sel){let [x0,y0,w,h]=TW_VB,sh='',tx='',dt='';const bx=sel&&cnt
   return `<svg class="twsvg" data-vb="${[x0,y0,w,h].map(v=>+v.toFixed(2)).join(' ')}" viewBox="${(rgVB?.sel===(sel||'')?rgVB.v:[x0,y0,w,h]).map(v=>+v.toFixed(2)).join(' ')}" role="img" aria-label="${zoom?sel+'門市位置':'台灣各縣市招募概況與門市位置'}">${sh}${dt}${tx}</svg>${no.length?`<p class="small rgno">${no.map((t,i)=>`<span><b>${i+1}</b> ${t}</span>`).join('')}</p>`:''}`}
 /* 縣市底下的門市清單：目標、現職、缺額，以及目前標在這間門市的候選人數 */
 function rgStores(n,ed){const hc=hcRows(),L=ST_ALL.filter(s=>s.county===n);if(!L.length)return '<p class="small mute" style="margin:0">這個縣市目前沒有門市</p>';const act=S.cands.filter(c=>!['reject','later','onboard'].includes(c.stage));
-  const R=L.map(s=>{const h=hc.find(x=>x.name===s.name),k=act.filter(c=>locOf(c).store===s.name).length,g=h?Math.max(0,h.target-h.cur):0;return {s,h,k,g}}).sort((a,b)=>ed?0:b.g-a.g),f=(h,k,l)=>`<label>${l}<input type="number" min="0" inputmode="numeric" data-hc="${k}" data-c="${h.code}" value="${h[k]}" aria-label="${esc(h.name)}${l}人數"></label>`;
+  const R=L.map(s=>{const h=hc.find(x=>x.name===s.name),k=act.filter(c=>workOf(c).store===s.name).length,g=h?Math.max(0,h.target-h.cur):0;return {s,h,k,g}}).sort((a,b)=>ed?0:b.g-a.g),f=(h,k,l)=>`<label>${l}<input type="number" min="0" inputmode="numeric" data-hc="${k}" data-c="${h.code}" value="${h[k]}" aria-label="${esc(h.name)}${l}人數"></label>`;
   return `<div class="rgst"><div class="rgh"><b>門市 ${L.length} 間</b><span class="small mute">${R.some(x=>x.g)?R.filter(x=>x.g).length+' 間有缺':'都滿編'}</span></div><ul>${R.map(({s,h,k,g})=>`<li><span><b>${s.name}</b>${g?` <span class="pill r">缺 ${g}</span>`:''}${k?` <span class="pill o">候選 ${k}</span>`:''}<br><span class="small mute">${s.dist}｜${s.type}</span></span>${h?ed?`<span class="rghc">${f(h,'cur','現職')}${f(h,'target','目標')}</span>`:`<span class="small">${h.cur}／${h.target} 人</span>`:'<span class="small mute">未列編制</span>'}</li>`).join('')}</ul></div>`}
 /* 目前放大的縣市。不存檔：每次進頁面都先看全台小地圖 */
 let rgSel='',rgVB=null;

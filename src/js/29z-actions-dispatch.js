@@ -1,13 +1,13 @@
 /* 點擊分派：把各 29x-actions-*.js 的動作表合併後依 data-a 執行 */
 document.addEventListener('click',e=>{
-  const go=e.target.closest('[data-go]');if(go&&!e.target.closest('select')){location.hash='cand-'+go.dataset.go;return}
+  const go=e.target.closest('[data-go]');if(go&&!e.target.closest('select')){location.hash=('ph' in go.dataset?'phone-':'cand-')+go.dataset.go;return}
   const sl=e.target.closest('[data-slot]');if(sl&&!e.target.closest('a,[data-a]')){openBook(+sl.dataset.slot);return}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;const c=cur();
   const A=Object.assign({},...ACT_PARTS.map(f=>f({e,b,a,c})));
   {const k=(b.dataset.id&&byId(b.dataset.id))||c;if(roAct(k,a)){e.preventDefault();toast(roMsg(k));return}}
   if(A[a]){e.preventDefault&&a!=='poolview'&&e.preventDefault();A[a]()}
 });
-document.addEventListener('toggle',e=>{if(e.target.id==='setdet')view.setOpen=e.target.open;if(e.target.id==='rankdet')view.rankOpen=e.target.open;if(e.target.id==='fltd'&&isM())view.fo=e.target.open},true);
+document.addEventListener('toggle',e=>{if(e.target.id==='setdet')view.setOpen=e.target.open;if(e.target.id==='rankdet')view.rankOpen=e.target.open;if(e.target.id==='fltd')view.fo=e.target.open},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='f-pw')document.querySelector('[data-a=dologin]')?.click()});
 document.addEventListener('change',e=>{const t=e.target;const c=cur();
   if(t.dataset.declcat){const k=byId(t.dataset.declcat);if(k){k.reject=k.reject||{reason:'訊息婉拒',note:'',cat:'',hrCat:''};k.reject.cat=t.value;save();render()}return}

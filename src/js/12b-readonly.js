@@ -5,7 +5,7 @@ const ro=c=>{if(!c||!isHR())return false;const h=callHr(c);return !!h&&h!==me.id
 const roMsg=c=>`這是 ${UN(callHr(c))} 的電訪，你只能看`;
 /* 履歷：還沒有原檔時誰都能補（訊息班用書籤帶入），人上傳的原檔只有負責人能換 */
 const roRes=c=>!!c.resumeFile&&!c.resumeFile.auto;
-const RO_A=new Set(['callres','setcb','clrcb','called','noans','savesum','toMgr','sendmgr','aifill','aisum','gensum','kcai','kcfill','recai','aiscreen','handoff','setlater','reject','delcand','offer','to-phone','to-onboard','done','setstart','laterback','rcset','rcdone','resdel']);
+const RO_A=new Set(['callres','setcb','clrcb','called','noans','savesum','toMgr','sendmgr','aifill','aisum','gensum','kcai','kcfill','recai','aiscreen','handoff','setlater','reject','delcand','offer','to-phone','to-onboard','done','setstart','laterback','rcset','rcdone','resdel','liveuse']);
 /* 改約、改派、取消是訊息班的工作，訊息班仍可做 */
 const RO_B=new Set(['editappt','rebook','apconfirm','apcancel','book']);
 const roAct=(c,a)=>ro(c)&&(RO_A.has(a)||RO_B.has(a)&&!isMsg()||a==='resumeadd'&&!!c.resumeText);

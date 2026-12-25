@@ -34,7 +34,7 @@ async function pdfBuild(pages,W,H){const enc=new TextEncoder(),parts=[],off=[];l
     obj(o,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</I ${o+2} 0 R>>/Font<<${fonts}>>>>/Contents ${o+1} 0 R>>`);obj(o+1,`<</Length ${cs.length}>>`,cs);obj(o+2,`<</Type/XObject/Subtype/Image/Width ${iw}/Height ${ih}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>`,img)}
   const xr=len;add(`xref\n0 ${n}\n0000000000 65535 f \n${[...Array(n-1)].map((_,i)=>String(off[i+1]).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${n}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
   return new Blob(parts,{type:'application/pdf'})}
-const pdfHead=(d,k,c)=>{d.put(k,d.M,d.y+10,9.5,true,'#EC6C00');d.gap(18);d.put(c.name,d.M,d.y+20,21,true,'#111');d.gap(32);const l=locOf(c);d.text(`電話　${c.phone||'未填'}　　地區／門市　${locTxt(l)||'未確認'}`,{sz:10.5});d.gap(4);d.box(d.M,d.y,d.cw,2.5,'#EC6C00');d.gap(10)};
+const pdfHead=(d,k,c)=>{d.put(k,d.M,d.y+10,9.5,true,'#EC6C00');d.gap(18);d.put(c.name,d.M,d.y+20,21,true,'#111');d.gap(32);const l=locOf(c);d.text(`電話　${c.phone||'未填'}　　居住地區　${locTxt(l)||'未填'}`,{sz:10.5});d.gap(4);d.box(d.M,d.y,d.cw,2.5,'#EC6C00');d.gap(10)};
 /* 完整圖卡＝制式化圖卡＋推薦點、疑慮點、備註 */
 async function pdfCard(c){const k=kcOf(c),d=pdfDoc(`特力屋管家招募｜${c.name}｜${fmtD(Date.now())}`),J={yes:'#2E7D32',ask:'#9A6400',no:'#C4000F'};
   pdfHead(d,'特力屋管家｜完整圖卡',c);d.head('篩選標準');KC_CRIT.forEach(([x,t,s])=>d.row(t,s,[KC_M[k.m[x]][0],J[k.m[x]]],k.v[x]));d.head('地區、薪資與到職');KC_INFO.forEach(([x,t])=>d.row(t,'',null,k.v[x]));
