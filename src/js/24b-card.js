@@ -32,7 +32,7 @@ function kcPts(c,ed){const d=kcOf(c),busy=aiBusy.has('kc'+c.id),on=aiInfo.ok&&ai
 function kcPanel(c){if(!isHR()||rvLocked(c))return '';const has=kcHas(c),busy=aiBusy.has('kc'+c.id),on=aiInfo.ok&&aiInfo.configured!==false;
   return `<section class="card" id="kcp" data-kid="${c.id}" style="margin-top:14px"><div class="row"><h2>制式化圖卡</h2><span class="sp"></span>${has?`<button class="s" data-a="kcfill" data-id="${c.id}" ${busy||!on?'disabled':''}>${busy?'AI 整理中…':'AI 整理圖卡'}</button>`:''}</div>
   ${recOf(c)?`<details class="zd"><summary><b>電訪紀錄</b></summary>${recView(c)}</details>`:''}${has?`<p class="small mute" style="margin:4px 0 10px">由電訪紀錄和上面的回答帶出，請逐項判斷並修正，主管看到的就是這張。${on?'':'目前沒有連上 AI，內容是依回答直接帶出。'}</p>${kcBody(c,true)}${fitWhy(c)}<h3 style="margin:16px 0 0">推薦點與疑慮點</h3>${kcPts(c,true)}
-  ${c.review?'<p class="small mute" style="margin:10px 0 0">改好後，在下方「重點摘要」寫補問回覆並重新送審。</p>':'<div class="row" style="margin-top:12px"><span class="sp"></span><button class="p" data-a="sendmgr">確認送出給主管</button></div>'}`:'<p class="mute" style="margin:6px 0 0">上面的題目填好後，圖卡會出現在這裡。</p>'}</section>`}
+  ${c.review?'<p class="small mute" style="margin:10px 0 0">改好後，在下方「重點摘要」寫補問回覆並重新送審。</p>':judgeBox(c)+'<div class="row" style="margin-top:12px"><span class="sp"></span><button class="p" data-a="sendmgr">確認送出給主管</button></div>'}`:'<p class="mute" style="margin:6px 0 0">上面的題目填好後，圖卡會出現在這裡。</p>'}</section>`}
 function kcRefresh(c){const p=document.getElementById('kcp');if(p&&p.dataset.kid===c.id&&!p.contains(document.activeElement))p.outerHTML=kcPanel(c)}
 /* AI：依回答、逐字稿、履歷整理圖卡。只補沒有人改過的欄位；only='pc' 只重想推薦點與疑慮點 */
 const kcTr={};
