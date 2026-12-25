@@ -58,7 +58,7 @@ ACT_PARTS.push(({e,b,a,c})=>({
    async aifill(){const tr=val('f-tr').trim();if(!tr)return toast('請先貼上或選擇逐字稿');const qs=script(c);b.disabled=true;toast('AI 處理中…');
      try{const r=await aiCall('/api/ai/fill',{transcript:tr,questions:qs.map(q=>({id:q.id,q:q.key+'：'+q.q.split('\n')[0],opts:q.id==='q17'?q.opts:undefined}))});readAnswers(c);let n=0;
        for(const id in r.answers){const x=r.answers[id],a=c.call.answers[id]||(c.call.answers[id]={text:'',pick:''});if(x.text){a.text=x.text}if(x.pick)a.pick=x.pick;a.conf=x.conf;a.ok=false;n++}
-       log(c,`AI 依逐字稿填入 ${n} 題（${aiInfo.provider||''}）`,'AI');save();render();toast(`AI 已填入 ${n} 題，標黃的請核對；接著整理圖卡`);kcTr[c.id]=tr;if(n)await aiJob('kc'+c.id,async()=>{await kcAI(c.id);toast('圖卡已整理在下方，請逐項確認後送主管')})}
+       log(c,`AI 依逐字稿填入 ${n} 題（${aiInfo.provider||''}）`,'AI');save();render();toast(`AI 已填入 ${n} 題，標黃的請核對；接著整理圖卡`);kcTr[c.id]=tr;c.call.tr=tr;save();if(n)await aiJob('kc'+c.id,async()=>{await kcAI(c.id);toast('圖卡已整理在下方，請逐項確認後送主管')})}
      catch(e){b.disabled=false;toast('AI 失敗：'+e.message)}},
    async aisum(){readAnswers(c);const A=c.call.answers;const answers=script(c).map(q=>({key:q.key,text:A[q.id]?.text||'',pick:A[q.id]?.pick||''})).filter(a=>a.text||a.pick);if(!answers.length)return toast('還沒有填任何題目');b.disabled=true;toast('AI 處理中…');
      try{const r=await aiCall('/api/ai/summary',{answers});const keep=c.summary;c.summary={points:r.points,fit:r.fit,rec:r.rec,comment:r.comment,todo:r.todo,at:Date.now()};

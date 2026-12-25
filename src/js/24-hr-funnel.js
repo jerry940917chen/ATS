@@ -15,6 +15,7 @@ function hrTodo(){const now=Date.now(),msg=isMsg(),mine=S.cands.filter(c=>c.owne
   mine.filter(c=>c.callback&&c.callback<=now+4*H&&(msg?c.stage==='invite':c.stage==='phone')).forEach(c=>T.push([c.callback<=now?1:2,c.callback<=now?'r':'a',c.callback<=now?'回撥已到期':'即將回撥',c,fmt(c.callback),'',c.callback]));
   if(!msg){mine.filter(c=>c.review?.state==='pending'&&now-((c.review.esc||[]).slice(-1)[0]?.at||c.review.sentAt)>=24*H).forEach(c=>T.push([1,'r','主管未回覆，需追蹤',c,waitTxt(c),'',c.review.sentAt]));
     mine.filter(c=>c.review?.state==='followup').forEach(c=>T.push([1,'r','主管補問',c,c.review.ask||'','',c.review.sentAt]));
+    mine.filter(c=>c.review?.state==='pending'&&!c.call?.audio).forEach(c=>T.push([2,'a','還沒放電訪錄音',c,'主管審核時要聽','#cand-'+c.id,c.review.sentAt]));
     bellList().forEach(c=>T.push([1,'r','通過後滿 2 天，確認面談是否安排',c,days(passAt(c))+'通過','#confirm',passAt(c)]));
     S.cands.filter(c=>c.callAppt&&c.callAppt.confirmed!==false&&!c.callAppt.done&&c.callAppt.hr===me.id&&c.stage!=='reject'&&c.callAppt.at<=now).forEach(c=>T.push([0,'r','電訪時間已到',c,fmt(c.callAppt.at),'#phone-'+c.id,c.callAppt.at]))}
   let trk=[];

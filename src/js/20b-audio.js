@@ -6,10 +6,11 @@ const audSize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n
 const audLeft=a=>{const h=(audEnd(a)-Date.now())/H;return h>=24?`還剩 ${Math.floor(h/24)} 天`:h>=1?`還剩 ${Math.floor(h)} 小時`:'不到 1 小時'};
 const audCan=a=>isMgr()||a.by===me.id;/* 和 audio.sql 的讀取權限一致：主管、管理員、上傳的人 */
 const audBtn=(c,cls='s')=>{const a=c.call?.audio;return !a?'<span class="small mute">沒有錄音</span>':!audLive(a)?'<span class="small mute">錄音已刪除</span>':audCan(a)?`<button class="${cls} aud" data-a="audplay" data-id="${c.id}">▶ 播放錄音</button>`:'<span class="small mute">有錄音（上傳者與主管可聽）</span>'};
-function audCard(c){const a=c.call?.audio,busy=audUpId===c.id,can=isHR()||isMgr(),live=audLive(a);
+/* ro：審核頁只播放，不能上傳或刪除 */
+function audCard(c,ro){const a=c.call?.audio,busy=audUpId===c.id,can=!ro&&(isHR()||isMgr()),live=audLive(a);
   const pick=l=>`<label class="btn fbtn ${busy?'off':''}">${busy?'上傳中…':l}<input type="file" data-aud="${c.id}" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.webm,.mp4" ${busy?'disabled':''}></label>`;
-  return `<div class="audc"><div class="row"><b>電訪錄音</b>${live?`<span class="pill a">${audLeft(a)}</span>`:''}<span class="sp"></span>${live?audBtn(c):''}${can?pick(live?'換檔':'上傳錄音檔'):''}${live&&(isMgr()||a.by===me.id)?`<button class="s" data-a="auddel" data-id="${c.id}">刪除</button>`:''}</div>
-  <p class="small mute" style="margin:6px 0 0">${live?`${esc(a.name)}（${audSize(a.size)}）｜${esc(UN(a.by))} 於 ${fmt(a.at)} 上傳｜${fmt(audEnd(a))} 自動刪除`:a?`先前的錄音${a.gone?'已手動刪除':'已滿 7 天，於 '+fmt(audEnd(a))+' 失效並刪除'}。`:'mp3、m4a、wav 等，50 MB 以內。主管審核時可以直接播放，上傳滿 7 天自動刪除。'}</p></div>`}
+  return `<div class="audc"><div class="row"><b>電訪錄音</b>${live?`<span class="pill a">${audLeft(a)}</span>`:''}<span class="sp"></span>${live?audBtn(c):''}${can?pick(live?'換檔':'上傳錄音檔'):''}${!ro&&live&&(isMgr()||a.by===me.id)?`<button class="s" data-a="auddel" data-id="${c.id}">刪除</button>`:''}</div>
+  <p class="small mute" style="margin:6px 0 0">${live?`${esc(a.name)}（${audSize(a.size)}）｜${esc(UN(a.by))} 於 ${fmt(a.at)} 上傳｜${fmt(audEnd(a))} 自動刪除`:a?`先前的錄音${a.gone?'已手動刪除':'已滿 7 天，於 '+fmt(audEnd(a))+' 失效並刪除'}。`:ro?'實習生還沒放錄音檔。':'電訪結束就放上來。mp3、m4a、wav 等，50 MB 以內，主管審核時會聽，上傳滿 7 天自動刪除。'}</p></div>`}
 /* 先確認瀏覽器播得出來，避免主管端打不開（例如部分手機的 amr） */
 const audOk=f=>new Promise(r=>{const u=URL.createObjectURL(f),x=document.createElement('audio');let d=0;const end=v=>{if(d)return;d=1;clearTimeout(t);x.removeAttribute('src');URL.revokeObjectURL(u);r(v)};const t=setTimeout(()=>end({ok:true}),6000);x.preload='metadata';x.onloadedmetadata=()=>end({ok:true,dur:isFinite(x.duration)?Math.round(x.duration):0});x.onerror=()=>end({ok:false});x.src=u});
 const audErr=m=>/bucket not found|expired_audio|schema cache/i.test(m)?'資料庫還沒開錄音空間，請管理者在 Supabase 執行 audio.sql':/row-level security|not authorized|unauthorized/i.test(m)?'沒有權限，請確認已執行 audio.sql，或重新登入':/exceeded|too large|maximum/i.test(m)?'檔案超過大小上限':/mime/i.test(m)?'不支援這種檔案格式':m;

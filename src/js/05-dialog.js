@@ -4,6 +4,11 @@ function modal(title,body,ok,okLabel='確定'){dlgf.innerHTML=`<h2>${esc(title)}
 dlgf.addEventListener('submit',e=>{const sv=e.submitter?.value;if(sv==='ok'&&dlgOk){const fd=Object.fromEntries(new FormData(dlgf));const r=dlgOk(fd);if(r===false){e.preventDefault();return}save();render()}});
 const reasonBody=(list,extra='')=>`<label>原因<select name="reason" id="f-reason">${list.map(r=>`<option>${esc(r)}</option>`).join('')}</select></label><label>備註<textarea name="note" id="f-note" placeholder="補充說明"></textarea></label>${extra}`;
 
+const shiftSeg=()=>`<div class="seg full" role="group" aria-label="班別"><button data-a="setshift" data-v="phone" class="${isMsg()?'':'on'}">電話班</button><button data-a="setshift" data-v="msg" class="${isMsg()?'on':''}">訊息班</button></div>`;
+/* 左下角：帳號與設定。功能設定、備份、登出收在這裡 */
+const sideMenu=active=>`<details class="sm"><summary class="${active==='tools'?'on':''}"><span class="sma" aria-hidden="true">${esc(me.name.slice(0,1))}</span><span class="smn"><b>${esc(me.name)}</b><small>${ROLE_N[me.role]}${isHR()&&!isMsg()&&dutyList(Date.now()).includes(me.id)?'｜值班中':''}</small></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></summary><div class="smp">${isMsg()?`<a href="#tools">功能設定</a>`:''}<button type="button" data-a="backup">備份</button><button type="button" data-a="logout">登出</button></div></details>`;
+document.addEventListener('click',e=>{const d=document.querySelector('.sm[open]');if(d&&(!d.contains(e.target)||e.target.closest('.smp')))d.open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=document.querySelector('.sm[open]');if(d){d.open=false;d.querySelector('summary').focus()}}});
 function shell(active,body){
   if(isDir()||isAdm())return dirShell(body);
   if(isHR()&&active==='home')body=goalBar()+body;
@@ -13,7 +18,8 @@ function shell(active,body){
   if(isHR()){const hi=items.findIndex(x=>x[0]==='home');if(hi>=0)items.splice(hi+1,0,['perf','我的招募成效'])}
   {const li=items.findIndex(x=>x[0]==='list');if(li>=0)items.splice(li,0,['region','各地招募'],['mlog','主管訊息紀錄'])}
   {const li=items.findIndex(x=>x[0]==='list');if(li>=0)items.splice(li,1,['find','找人'],['list','候選人'],['hist','歷史人選庫'],['trash','刪除紀錄'])}
+  if(isHR()){const i=items.findIndex(x=>x[0]==='calls');items.splice(i+1,0,['roster','排班'])}
   navItems=items;navActive=active;
-  return `<div class="app"><aside class="side"><div class="logo">${logoHtml()}</div>
-  <nav>${items.map(([h,l,n])=>`<a href="#${h}" class="${active===h?'on':''}">${l}${n?`<b>${n}</b>`:''}</a>`).join('')}</nav></aside><div class="mainwrap"><header class="top"><a class="mlogo" href="#${land()}">${logoHtml()}</a>${topFind()}<div class="me"><span id="sync" class="sync ${syncState}" title="${esc(syncErr)}">${syncLabel()}</span><span class="who1">${esc(me.name)}｜${isHR()?`<i class="shn">${isMsg()?'訊息班':'電話班'}</i>`:''}<i class="rln">${ROLE_N[me.role]}</i>${isHR()&&!isMsg()&&dutyList(Date.now()).includes(me.id)?'｜<b>值班中</b>':''}</span>${bellBtn()}<div class="tact">${isHR()?`<div class="seg" role="group" aria-label="班別"><button data-a="setshift" data-v="phone" class="${isMsg()?'':'on'}">電話班</button><button data-a="setshift" data-v="msg" class="${isMsg()?'on':''}">訊息班</button></div><button data-a="goroster" class="${active==='roster'?'p':''}">排班</button>`:''}${isDir()?'':'<button data-a="backup">備份</button>'}<button data-a="logout">登出</button></div></div></header><main>${body}</main></div>${mobNav(items,active)}</div>`}
+  return `<div class="app"><aside class="side"><div class="logo">${logoHtml()}</div>${isHR()?shiftSeg():''}
+  <nav>${items.filter(x=>x[0]!=='tools').map(([h,l,n])=>`<a href="#${h}" class="${active===h?'on':''}">${l}${n?`<b>${n}</b>`:''}</a>`).join('')}</nav>${sideMenu(active)}</aside><div class="mainwrap"><header class="top"><a class="mlogo" href="#${land()}">${logoHtml()}</a>${topFind()}<div class="me"><span id="sync" class="sync ${syncState}" title="${esc(syncErr)}">${syncLabel()}</span><span class="who1">${esc(me.name)}｜${isHR()?`<i class="shn">${isMsg()?'訊息班':'電話班'}</i>`:''}<i class="rln">${ROLE_N[me.role]}</i>${isHR()&&!isMsg()&&dutyList(Date.now()).includes(me.id)?'｜<b>值班中</b>':''}</span>${bellBtn()}</div></header><main>${body}</main></div>${mobNav(items,active)}</div>`}
 

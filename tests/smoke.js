@@ -39,7 +39,7 @@ const NOISE=/\/api\/ai\/|ERR_CONNECTION_REFUSED|Failed to load resource/;
     await mp.locator('.mrow:has-text("歐陽芷涵") .mgo').click();await mp.waitForSelector('.dbtn [data-a=m-pass]');const zones=await mp.locator('.zones h2 i').count();
     const dl=[];mp.on('download',d=>dl.push(d));await mp.click('.dbtn [data-a=m-pass]');await mp.click('#dlgok');for(let i=0;i<40&&dl.length<2;i++)await mp.waitForTimeout(250);
     const heads=[];for(const d of dl)heads.push(require('fs').readFileSync(await d.path()).subarray(0,5).toString());
-    done('主管審核與兩份 PDF',none&&zones===3&&heads.length===2&&heads.every(h=>h==='%PDF-')&&!mp.errs.length,JSON.stringify([none,zones,heads,mp.errs]));
+    done('主管審核與兩份 PDF',none&&zones===4&&heads.length===2&&heads.every(h=>h==='%PDF-')&&!mp.errs.length,JSON.stringify([none,zones,heads,mp.errs]));
     await mp.evaluate(()=>{location.hash='find'});await mp.fill('#f-fq','五金 門市');await mp.waitForTimeout(300);const f=await mp.locator('#fres .fdc').count();done('找人',f>=1&&!mp.errs.length,'「五金 門市」'+f+' 位');
     await mp.click('[data-tb=bell]');const bl=await mp.locator('#tbbell a').count();await mp.fill('#tbq','鄭雅婷');const tr=await mp.locator('#tbres a[href^="#c"]').count();await mp.fill('#tbq','');done('鈴鐺與上方搜尋',bl>=1&&tr>=1&&!mp.errs.length,`待辦 ${bl}、結果 ${tr}`);
     await mp.evaluate(()=>{location.hash='find'});await mp.click('#f-lcq');await mp.locator('#f-lcq').pressSequentially('高雄');await mp.press('#f-lcq','Enter');await mp.waitForTimeout(200);done('縣市可輸入',await mp.inputValue('#f-lcq')==='高雄市'&&!mp.errs.length,await mp.inputValue('#f-lcq'));await mp.fill('#f-lcq','');await mp.press('#f-lcq','Enter');await mp.waitForTimeout(200);

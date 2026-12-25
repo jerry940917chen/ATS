@@ -12,8 +12,8 @@ const closeSheet=()=>{const s=document.getElementById('msheet');if(s?.open)s.clo
 function openSheet(){let s=document.getElementById('msheet');if(!s){s=document.createElement('dialog');s.id='msheet';s.setAttribute('aria-label','更多功能');document.body.appendChild(s);s.addEventListener('click',e=>{if(e.target===s||e.target.closest('a,[data-a]:not([data-a=setshift])'))setTimeout(()=>s.close(),0)})}
   const rest=navItems.filter(x=>!TABS().includes(x[0]));
   s.innerHTML=`<div class="shb"><div class="row"><b>${esc(me.name)}｜${ROLE_N[me.role]}</b><span class="sp"></span><button type="button" class="s" data-a="shclose">關閉</button></div>
-  ${isHR()?`<div class="seg full" role="group" aria-label="班別"><button data-a="setshift" data-v="phone" class="${isMsg()?'':'on'}">電話班</button><button data-a="setshift" data-v="msg" class="${isMsg()?'on':''}">訊息班</button></div>`:''}
-  <div class="shg">${rest.map(([h,l,n])=>`<a href="#${h}" class="${navActive===h?'on':''}">${l}${n?`<b>${n}</b>`:''}</a>`).join('')}${isHR()?`<a href="#roster" class="${navActive==='roster'?'on':''}">排班</a>`:''}</div>
+  ${isHR()?shiftSeg():''}
+  <div class="shg">${rest.map(([h,l,n])=>`<a href="#${h}" class="${navActive===h?'on':''}">${l}${n?`<b>${n}</b>`:''}</a>`).join('')}</div>
   <div class="shf"><button data-a="backup">備份</button><button data-a="logout">登出</button></div></div>`;
   if(!s.open)s.showModal()}
 /* 每次畫面更新後：頁籤多的在手機改成下拉；表格補上欄名，手機以卡片顯示 */
