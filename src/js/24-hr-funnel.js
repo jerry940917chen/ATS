@@ -18,6 +18,7 @@ function hrTodo(){const now=Date.now(),msg=isMsg(),mine=S.cands.filter(c=>c.owne
     mine.filter(c=>c.review?.state==='pending'&&!c.call?.audio).forEach(c=>T.push([2,'a','還沒放電訪錄音',c,'主管審核時要聽','#cand-'+c.id,c.review.sentAt]));
     bellList().forEach(c=>T.push([1,'r','通過後滿 2 天，確認面談是否安排',c,days(passAt(c))+'通過','#confirm',passAt(c)]));
     S.cands.filter(c=>c.callAppt&&c.callAppt.confirmed!==false&&!c.callAppt.done&&c.callAppt.hr===me.id&&c.stage!=='reject'&&c.callAppt.at<=now).forEach(c=>T.push([0,'r','電訪時間已到',c,fmt(c.callAppt.at),'#phone-'+c.id,c.callAppt.at]))}
+  S.cands.filter(c=>c.callAppt&&!c.callAppt.done&&c.stage!=='reject'&&c.callAppt[msg?'by':'hr']===me.id&&!c.resumeText&&!c.resumeFile?.path).forEach(c=>T.push([2,'a','已約電訪，還沒有履歷',c,'在 104 打開履歷按書籤就會存檔','',c.callAppt.at]));
   let trk=[];
   if(msg){S.cands.filter(c=>c.stage==='invite').forEach(c=>{const a=c.callAppt;
     if(a&&a.confirmed===false&&!a.done)trk.push([2,'a','暫定、待對方確認',c,fmt(a.at),'#calls',a.at]);

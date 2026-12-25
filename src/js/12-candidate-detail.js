@@ -26,8 +26,8 @@ function sumPanel(c){const s=c.summary;if(!s)return '';const r=c.review;const ed
   return `<section class="card"><div class="row"><h2>重點摘要（給主管）</h2><span class="sp"></span>${r?`<span class="pill ${r.state==='pending'?'a':r.state==='pass'?'gr':'r'}">${{pending:'審核中',pass:'主管通過',fail:'主管不通過',followup:'主管補問'}[r.state]}</span>`:''}</div>
   ${r?.state==='followup'?`<div class="banner r" style="margin-top:10px"><b>主管補問：</b>${esc(r.ask)}</div>`:''}
   ${editable?`<label class="small mute" style="display:block;margin-top:10px">重點（一行一點）<textarea id="f-pts" rows="5">${esc(s.points.join('\n'))}</textarea></label>
-   <div class="grid2" style="margin-top:8px;gap:10px"><label class="small mute">電訪匹配度 <b id="fitv" style="color:var(--ink)">${s.fit}</b><input type="range" id="f-fit" min="0" max="100" value="${s.fit}" style="padding:0;min-height:44px;accent-color:var(--red)"></label>
-   <label class="small mute">初判<select id="f-rec">${REC.map(x=>`<option ${x===s.rec?'selected':''}>${x}</option>`).join('')}</select></label></div>
+   <div class="grid2" style="margin-top:8px;gap:10px">${phRub(c)?`<div class="small mute">電訪匹配度 <b style="color:var(--ink)">${phFit(c)}</b>，依圖卡九項加總</div>`:`<label class="small mute">電訪匹配度 <b id="fitv" style="color:var(--ink)">${s.fit}</b><input type="range" id="f-fit" min="0" max="100" value="${s.fit}" style="padding:0;min-height:44px;accent-color:var(--red)"></label>`}
+   <label class="small mute">初判<select id="f-rec">${REC.map(x=>`<option ${x===s.rec?'selected':''}>${x}</option>`).join('')}</select></label></div>${fitWhy(c)}
    <label class="small mute" style="display:block;margin-top:8px">初判原因<textarea id="f-cmt">${esc(s.comment||'')}</textarea></label>
    <label class="small mute" style="display:block;margin-top:8px">待確認問題（要問主管或回覆候選人的事）<textarea id="f-todo">${esc(s.todo||'')}</textarea></label>
    ${r?.state==='followup'?`<label class="small mute" style="display:block;margin-top:8px">補問回覆（會一併給主管）<textarea id="f-reply" placeholder="例如：已再致電確認…">${esc(r.reply||'')}</textarea></label>`:''}
@@ -35,7 +35,7 @@ function sumPanel(c){const s=c.summary;if(!s)return '';const r=c.review;const ed
   :`${sumView(c)}${r.state==='pending'?`<p class="small mute">${light(c)} ${waitTxt(c)} ${escTxt(c)} ${escBtn(c)}</p>`:''}`}</section>`}
 function sumView(c){const s=c.summary,r=c.review||{};
   return `<ul style="margin:10px 0;padding-left:20px">${s.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
-  <div class="row"><span class="small mute">匹配度</span><b style="font-size:24px">${fitOf(c)}</b></div><div class="fit"><i style="width:${fitOf(c)}%"></i></div>${fitNote(c)}
+  <div class="row"><span class="small mute">匹配度</span><b style="font-size:24px">${fitOf(c)}</b></div><div class="fit"><i style="width:${fitOf(c)}%"></i></div>${fitNote(c)}${fitWhy(c)}
   <p style="margin:10px 0 0"><span class="pill ${recCls(s.rec)}">初判：${esc(s.rec)}</span> ${esc(s.comment||'')}</p>${s.todo?`<p class="small" style="margin:6px 0 0"><span class="mute">待確認：</span>${esc(s.todo)}</p>`:''}
   ${r.note?`<p class="small" style="margin:6px 0 0"><span class="mute">交接備註：</span>${esc(r.note)}</p>`:''}
   ${r.ask&&r.reply?`<p class="small" style="margin:6px 0 0"><span class="mute">先前補問：</span>${esc(r.ask)}<br><span class="mute">實習生 回覆：</span>${esc(r.reply)}</p>`:''}`}
@@ -51,7 +51,7 @@ function stagePanel(c){const s=c.stage;
    <div class="docs">${DOCS.map((d,i)=>`<label><input type="checkbox" data-doc="${i}" ${o.docs[d]?'checked':''} ${o.done?'disabled':''}> ${d}</label>`).join('')}</div>
    ${o.done?'':`<div class="row" style="margin-top:10px"><button data-a="reject">未報到</button><span class="sp"></span><button class="p" data-a="done" ${n===DOCS.length?'':'disabled'}>完成報到</button></div>`}</section>${o.done?'':contactPanel(c)}`}
   if(s==='later'){const l=c.later||{};return `<section class="card"><div class="row"><h2>後續聯絡</h2><span class="sp"></span><span class="pill ${l.mgr==='keep'?'gr':l.mgr==='drop'?'r':'a'}">${l.mgr==='keep'?'主管：保留追蹤':l.mgr==='drop'?'主管：不再追蹤':'待主管決定'}</span></div><p>預計可再聯絡／到職：<b>${l.date?fmtD(l.date):'未定'}</b>${l.tag?` <span class="pill">${esc(l.tag)}</span>`:''}<br>${esc(l.note||'')}<br><span class="small mute">原階段：${SL[c.prevStage]||'—'}</span></p><div class="row"><button data-a="setlater">改日期／備註</button><span class="sp"></span><button class="p" data-a="laterback">已聯絡，回到流程</button></div></section>`}
-  if(s==='reject'){const h=histCls(c);return `<section class="card"><div class="row"><h2>在歷史人選庫</h2><span class="pill ${HC_L[h.cls][1]}">${HC_L[h.cls][0]}</span><span class="small mute">${esc(h.why)}${h.until?`，${fmtD(h.until)} 後可再聯絡`:''}</span></div><p>原因：<b>${esc(c.reject.reason)}</b>${c.reject.note?'｜'+esc(c.reject.note):''}<br><span class="small mute">原階段：${SL[c.prevStage]||'—'}</span></p><div class="acts"><button class="p" data-a="histback" data-id="${c.id}">重新聯絡</button><button data-a="revive">放錯了，恢復到原階段</button></div></section>`}
+  if(s==='reject'){const h=histCls(c);return `<section class="card"><div class="row"><h2>在歷史人選庫</h2><span class="pill ${HC_L[h.cls][1]}">${HC_L[h.cls][0]}</span><span class="small mute">${esc(h.why)}${h.until?`，${fmtD(h.until)} 後可再聯絡`:''}</span></div><p>原因：<b>${esc(c.reject.reason)}</b>${c.reject.note?'｜'+esc(c.reject.note):''}<br><span class="small mute">原階段：${SL[c.prevStage]||'—'}</span></p><div class="acts"><button class="p" data-a="histback" data-id="${c.id}">重新聯絡</button>${undoOk(c)?`<button data-a="undoend" data-id="${c.id}">放錯了，${undoLbl(c)}</button>`:'<span class="small mute">主管未通過的人，要由主管改回待審核。</span>'}</div></section>`}
   return ''}
 function detail(id){const c=byId(id);if(!c)return shell('list','<p>找不到此候選人。<a href="#list">回列表</a></p>');
   if(!isHR())return mgrDetail(c);

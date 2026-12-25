@@ -40,8 +40,9 @@ async function pdfCard(c){const k=kcOf(c),d=pdfDoc(`特力屋管家招募｜${c.
   pdfHead(d,'特力屋管家｜完整圖卡',c);d.head('篩選標準');KC_CRIT.forEach(([x,t,s])=>d.row(t,s,[KC_M[k.m[x]][0],J[k.m[x]]],k.v[x]));d.head('地區、薪資與到職');KC_INFO.forEach(([x,t])=>d.row(t,'',null,k.v[x]));
   d.head('推薦點');d.bullets(k.pros);d.head('疑慮點');d.bullets(k.cons);d.head('備註');d.text(k.memo||'—',{c:k.memo?'#222':'#888'});return d.blob()}
 async function imgPdf(blob){const im=await createImageBitmap(blob),W=595,H=842,s=Math.min(W/im.width,H/im.height),r=Math.min(1,2000/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*r);cv.height=Math.round(im.height*r);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);return pdfBuild([{cv,tx:[],w:Math.round(im.width*s),h:Math.round(im.height*s)}],W,H)}
-/* 履歷：有上傳原檔就給原檔（照片轉成 PDF），沒有才用系統存的文字排版 */
+/* 履歷：有存檔案就給檔案（照片轉成 PDF），沒有就當場用 104 帶入的內容產生 */
+async function pdfResText(c){const d=pdfDoc(`特力屋管家招募｜${c.name}｜依 104 帶入的履歷內容排版`);pdfHead(d,'履歷',c);if(c.resume)d.text('104 履歷連結　'+c.resume,{sz:8.5,c:'#777'});d.gap(6);d.text(c.resumeText.replace(/\n{3,}/g,'\n\n'));return d.blob()}
 async function pdfResume(c){if(resHas(c)){const b=await resBlob(c);return /\.pdf$/i.test(c.resumeFile.path)?new Blob([b],{type:'application/pdf'}):imgPdf(b)}
-  if(!c.resumeText)return null;const d=pdfDoc(`特力屋管家招募｜${c.name}｜依系統留存的履歷文字排版，非 104 原檔`);pdfHead(d,'履歷',c);if(c.resume)d.text('104 履歷連結　'+c.resume,{sz:8.5,c:'#777'});d.gap(6);d.text(c.resumeText.replace(/\n{3,}/g,'\n\n'));return d.blob()}
+  return c.resumeText?pdfResText(c):null}
 async function pdfDl(id,kinds){const c=byId(id);if(!c)return;const out=[];for(const k of kinds){try{const b=await(k==='res'?pdfResume(c):pdfCard(c));if(!b){out.push('沒有履歷原檔也沒有文字，履歷 PDF 沒有產生');continue}if(out.ok)await new Promise(r=>setTimeout(r,700));dlBlob(pdfFile(c,k==='res'?'履歷':'完整圖卡'),b);out.ok=1}catch(e){out.push((k==='res'?'履歷':'圖卡')+' PDF 失敗：'+(e.message||e))}}
   toast(out.length?out.join('；'):kinds.length>1?'已產生履歷與完整圖卡兩份 PDF':'已下載')}

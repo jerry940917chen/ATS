@@ -17,7 +17,7 @@ function csv(){const L=filtered();const cols=['姓名','階段','狀態','職缺
 async function exportCsv(){return saveText(`特力屋ATS_候選人_${toLocalDate(Date.now())}.csv`,csv())}
 async function saveText(name,data){
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('已匯出 '+name)}catch(e){toast('匯出失敗')}}
-function readSummary(c){const s=c.summary;s.points=val('f-pts').split('\n').map(x=>x.trim()).filter(Boolean);s.fit=+val('f-fit');s.rec=val('f-rec');s.comment=val('f-cmt');s.todo=val('f-todo');if(c.review?.state==='followup')c.review.reply=val('f-reply')}
+function readSummary(c){const s=c.summary;s.points=val('f-pts').split('\n').map(x=>x.trim()).filter(Boolean);if(document.getElementById('f-fit'))s.fit=+val('f-fit');s.rec=val('f-rec');s.comment=val('f-cmt');s.todo=val('f-todo');if(c.review?.state==='followup')c.review.reply=val('f-reply')}
 function sched(c,t,store){if(!t)return toast('請選擇面試時間');const clash=S.cands.find(o=>o!==c&&o.interview?.at&&o.stage!=='reject'&&Math.abs(o.interview.at-t)<H);
   if(clash){toast(`時段衝突：${clash.name} 已排 ${fmt(clash.interview.at)}`);return false}
   const old=c.interview?.at;c.interview={at:t,store:store||c.interview?.store||''};if(store)setLoc(c,stOf(store)?.county||'',store);c.status='已排面試';log(c,(old?'面試改期 ':'排定面試 ')+fmt(t)+(c.interview.store?'｜'+c.interview.store:''));return true}
