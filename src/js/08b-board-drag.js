@@ -31,8 +31,8 @@ function kbMove(id,to){const c=byId(id);if(!c||c.stage===to||!SL[to]||!(isHR()||
   const old=JSON.stringify(c);if(to==='onboard'&&!c.onboard)c.onboard={start:c.offer.start,docs:{}};
   kbSet(c,to);kbUndo={id,old};save();render();kbSay(`${c.name} 已移到「${SL[to]}」，狀態「${c.status}」`,true)}
 /* 看板專用提示：停留久一點，可以帶「復原」 */
-function kbSay(m,undo){let n=document.getElementById('kbs');if(!n){n=document.createElement('div');n.id='kbs';n.setAttribute('role','status');document.body.appendChild(n)}
-  n.innerHTML=`<span>${esc(m)}</span>${undo?'<button data-a="kbundo">復原</button>':''}`;n.classList.add('on');clearTimeout(kbSay.h);kbSay.h=setTimeout(()=>n.classList.remove('on'),undo?8000:5000)}
+function kbSay(m,undo,id=''){let n=document.getElementById('kbs');if(!n){n=document.createElement('div');n.id='kbs';n.setAttribute('role','status');document.body.appendChild(n)}
+  n.innerHTML=`<span>${esc(m)}</span>${undo?`<button data-a="${undo===true?'kbundo':undo}" data-id="${id}">復原</button>`:''}`;n.classList.add('on');clearTimeout(kbSay.h);kbSay.h=setTimeout(()=>n.classList.remove('on'),undo?8000:5000)}
 function kbBack(){const u=kbUndo,c=u&&byId(u.id);document.getElementById('kbs')?.classList.remove('on');if(!c)return;kbUndo=null;const o=JSON.parse(u.old);for(const k in c)delete c[k];Object.assign(c,o);log(c,'復原看板移動，回到 '+SL[c.stage]);save();render()}
 const kbPick=c=>`<select class="kmv" data-kmv="${c.id}" aria-label="把${esc(c.name)}移到其他階段"><option value="">移到…</option>${STAGES.filter(([s])=>s!==c.stage).map(([s,l])=>`<option value="${s}">${s==='reject'?'歷史人選庫':l}</option>`).join('')}</select>`;
 const kbClr=()=>document.querySelectorAll('[data-drop].over').forEach(x=>x.classList.remove('over'));

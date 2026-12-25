@@ -13,7 +13,7 @@ ACT_PARTS.push(({e,b,a,c})=>({
    logmore(){view.lmax=(view.lmax||100)+100;render()},
    goalsave(){S.goal={text:val('f-goal').trim(),by:me.name,at:Date.now()};save();render();toast('已更新招募目標方向')},
    rmode(){view.rm=b.dataset.v;save();render()},
-   rgsel(){view.rgSel=b.dataset.n;render()},
+   rgsel(){rgGo(b.dataset.n)},
    sendmgr(){readAnswers(c);const A=c.call.answers;const answers=script(c).map(q=>({key:q.key,text:A[q.id]?.text||'',pick:A[q.id]?.pick||''})).filter(x=>x.text||x.pick);if(!answers.length)return toast('還沒有填任何題目');
      modal('確認送出給主管',`<div class="fl">對方可以去的縣市／門市（主管會看到）${geoSel(locOf(c).county,locOf(c).store,{id:'f-sg',cname:'gk',name:'gs'})}</div>`+'<label>給主管的備註<textarea name="note" placeholder="選填"></textarea></label><p class="small mute">主管會看到履歷、這張圖卡和推薦點／疑慮點。</p>'+(n=>n.length?`<div class="banner" style="margin:0"><b>圖卡還有 ${n.length} 項待確認：</b>${n.map(x=>x[1]).join('、')}。可以先送，也可以取消回去補。</div>`:'')(KC_CRIT.filter(([x])=>kcOf(c).m[x]==='ask'))+(audLive(c.call.audio)?'<p class="small" style="margin:0">已附電訪錄音，主管可以播放。</p>':'<p class="banner" style="margin:0">還沒有上傳錄音檔，主管會聽不到這通電訪。可以先送出，之後再到這位候選人的頁面補上傳。</p>')+rejCheck(),f=>{if(!f.gk){toast('請先選縣市，主管要知道是哪個地區');return false}setLoc(c,f.gk,f.gs);sendMgr(c,answers,f.note)},'確認送出')},
    dirread(){const m=S.msgs.find(x=>x.id===b.dataset.id);if(m){m.read=true;save();render()}},

@@ -381,6 +381,10 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
 @media(max-width:900px){.dbtn{bottom:calc(61px + env(safe-area-inset-bottom,0px));margin-left:-16px;margin-right:-16px;border-radius:0;border-left:0;border-right:0}.top .bell{flex:none}}
 @media(max-width:700px){.fc{padding:14px 12px}.fcr{grid-template-columns:minmax(0,1fr) 104px;gap:6px 10px}.fcr .fct{grid-column:1/-1}.fcr.nf{grid-template-columns:minmax(0,1fr)}.fcp2{grid-template-columns:minmax(0,1fr)}.fch dl{gap:6px 18px}.rst{max-height:380px}.lpk{min-height:40px}.mrow select{font-size:15px}
  .hct{gap:8px}.hct button{grid-template-columns:minmax(0,1fr);padding:10px;justify-items:center;text-align:center}.hct small{display:none}.hct span{font-size:14px}.fdf select{flex:1 1 140px}.fdf input{flex:1 1 100%}.hcr button{flex:1 1 100%}.hcr label{flex:1 1 100%}.hcr select{flex:1}.cfr .acts button{flex:1 1 40%}.cfr .acts .p{flex:1 1 100%}.cfr .ivw .p{width:100%}}
+/* 各地招募：先小地圖，點縣市放大 */
+.twsvg path[data-a=rgsel]{transition:filter .15s}.twsvg path[data-a=rgsel]:hover{filter:brightness(.93)}
+@media(min-width:1101px){.rgwrap:not(.big){grid-template-columns:minmax(0,1fr) 400px}}
+.rgwrap:not(.big) .twsvg{max-height:420px}
 </style>
 </head>
 <body>
@@ -618,12 +622,12 @@ const locBar=(all,shown)=>all.length?`<div class="row lfb">${locFilter(all)}${vi
 /* ---------- 資料：Supabase（四張表：candidates、duty、outreach、app_kv） ---------- */
 const cfg=(()=>{let c={};try{c=JSON.parse(localStorage.getItem(CKEY)||'{}')}catch(e){}return {url:SUPABASE_URL||c.url||'',key:SUPABASE_ANON_KEY||c.key||''}})();
 let sb=null;
-const emptyState=()=>({cands:[],duty:[],outreach:[],offers:[],msgs:[],bank:DEF_BANK.map(x=>({...x})),scripts:{'全職':DEF_BANK.map(b=>b.id),'兼職':DEF_BANK.map(b=>b.id)},statuses:DEF_STATUSES.slice(),templates:DEF_TPL.map(x=>({...x})),goal:{text:'',by:'',at:0},regions:{},storeHC:JSON.parse(JSON.stringify(DEF_STOREHC)),aiRej:{at:0},mig:0});
+const emptyState=()=>({cands:[],trash:[],duty:[],outreach:[],offers:[],msgs:[],bank:DEF_BANK.map(x=>({...x})),scripts:{'全職':DEF_BANK.map(b=>b.id),'兼職':DEF_BANK.map(b=>b.id)},statuses:DEF_STATUSES.slice(),templates:DEF_TPL.map(x=>({...x})),goal:{text:'',by:'',at:0},regions:{},storeHC:JSON.parse(JSON.stringify(DEF_STOREHC)),aiRej:{at:0},mig:0});
 let S=emptyState();
 let loaded=false,syncState='',syncErr='';
 const KV=['bank','scripts','statuses','templates','goal','regions','storeHC','aiRej','mig'];
 const dutyId=x=>`${x.u}|${x.d}|${x.s}${x.g?'|'+x.g:''}`;
-const COLL={candidates:{get:()=>S.cands,set:v=>S.cands=v,id:x=>x.id},duty:{get:()=>S.duty,set:v=>S.duty=v,id:dutyId},outreach:{get:()=>S.outreach,set:v=>S.outreach=v,id:x=>x.id},offers:{get:()=>S.offers,set:v=>S.offers=v,id:x=>x.id},msgs:{get:()=>S.msgs,set:v=>S.msgs=v,id:x=>x.id},
+const COLL={candidates:{get:()=>S.cands.concat(S.trash),set:v=>{S.cands=v.filter(x=>!x.del);S.trash=v.filter(x=>x.del)},id:x=>x.id},duty:{get:()=>S.duty,set:v=>S.duty=v,id:dutyId},outreach:{get:()=>S.outreach,set:v=>S.outreach=v,id:x=>x.id},offers:{get:()=>S.offers,set:v=>S.offers=v,id:x=>x.id},msgs:{get:()=>S.msgs,set:v=>S.msgs=v,id:x=>x.id},
   app_kv:{get:()=>KV.map(k=>({id:k,v:S[k]})),set:v=>v.forEach(x=>{if(KV.includes(x.id))S[x.id]=x.v}),id:x=>x.id,wrap:x=>x.v,unwrap:(id,d)=>({id,v:d})}};
 const synced={};for(const t in COLL)synced[t]=new Map();
 const snap=(t,x)=>JSON.stringify(COLL[t].wrap?COLL[t].wrap(x):x);
@@ -631,7 +635,7 @@ async function fetchAll(t){const out=[];for(let from=0;;from+=1000){const {data,
 async function loadAll(){
   const [P,...R]=await Promise.all([sb.from('profiles').select('id,name,role,base,active'),...Object.keys(COLL).map(fetchAll)]);
   if(P.error)throw P.error;USERS=P.data.filter(u=>u.active).map(u=>({...u,shift:u.base}));
-  const fresh=emptyState();S.cands=[];S.duty=[];S.outreach=[];S.offers=[];S.msgs=[];KV.forEach(k=>S[k]=fresh[k]);
+  const fresh=emptyState();S.cands=[];S.trash=[];S.duty=[];S.outreach=[];S.offers=[];S.msgs=[];KV.forEach(k=>S[k]=fresh[k]);
   Object.keys(COLL).forEach((t,i)=>{synced[t].clear();const C=COLL[t];const items=R[i].map(r=>C.unwrap?C.unwrap(r.id,r.data):r.data);
     if(t==='app_kv'){C.set(items);items.forEach(x=>synced[t].set(x.id,JSON.stringify(x.v)))}
     else{C.set(items);items.forEach(x=>synced[t].set(C.id(x),JSON.stringify(x)))}});
@@ -661,10 +665,11 @@ let rtQ=[];
 function applyRemote(t,p){if(document.getElementById('dlg')?.open){rtQ.push([t,p]);return}const C=COLL[t];const id=(p.new&&p.new.id)||(p.old&&p.old.id);if(!id)return;
   const items=C.get(),i=items.findIndex(x=>C.id(x)===id),local=i>=0?snap(t,items[i]):null;
   if(i>=0&&local!==synced[t].get(id))return;/* 本機有未存的修改，以本機為準 */
-  if(p.eventType==='DELETE'){if(t==='app_kv')return;if(i>=0)items.splice(i,1);synced[t].delete(id)}
+  if(p.eventType==='DELETE'){if(t==='app_kv')return;if(i>=0)items.splice(i,1);if(t==='candidates')C.set(items);synced[t].delete(id)}
   else{const s=JSON.stringify(p.new.data);if(local===s)return;
     if(t==='app_kv'){if(KV.includes(id))S[id]=p.new.data}
     else if(i>=0)items[i]=p.new.data;else items.unshift(p.new.data);
+    if(t==='candidates')C.set(items);
     synced[t].set(id,s)}
   if(t==='offers'&&isMgr())setTimeout(()=>{if(applyOffers())save()},0);
   laterRender()}
@@ -700,7 +705,7 @@ async function enter(user){
   const p=USERS.find(u=>u.id===user.id);
   if(!p){authMsg=`帳號 ${user.email} 還沒有設定角色，請管理者在 Supabase 的 profiles 表新增這個人。`;loaded=false;await sb.auth.signOut();me=null;await loadRoster();render();return}
   me={...p};if(me.role==='hr'){let s='';try{s=localStorage.getItem(SKEY)||''}catch(e){}me.shift=s||me.base}
-  authMsg='';aiCheck().then(()=>{if(/^(phone|cand|card)/.test(location.hash.slice(1)))render()});if(me.role!=='dir'){if(applyOffers())save();if(migQ())save();if(!synced.app_kv.size)push(true)}view.ch=defCh();listen();audPurge();if(!location.hash)location.hash=land();render()}
+  authMsg='';aiCheck().then(()=>{if(/^(phone|cand|card)/.test(location.hash.slice(1)))render()});if(me.role!=='dir'){if(applyOffers())save();if(migQ())save();if(trSweep())save();if(!synced.app_kv.size)push(true)}view.ch=defCh();listen();audPurge();if(!location.hash)location.hash=land();render()}
 const byId=id=>S.cands.find(c=>c.id===id);
 const log=(c,text,by)=>{c.timeline.unshift({t:Date.now(),by:by||me?.name||'系統',text})};
 const toast=m=>{const de=document.getElementById('dlgerr');if(de&&document.getElementById('dlg').open)de.textContent=m;const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)};
@@ -849,7 +854,7 @@ function shell(active,body){
   const items=isDir()?[['dash','整體概況']]:isMsg()?[['home','首頁'],['import','104 一鍵帶入'],['calls','電訪行事曆'],['sent','發送登記'],['list','候選人'],['tools','功能設定']]:isHR()?[['home','首頁'],['calls','電訪行事曆'],['phone','電訪頁'],['list','候選人']]:[['pending','待審核',pend],['confirm','待確認',cfmList().length],['result','面談結果',resTodo().length],['review','已完成電訪'],['calls','電訪行事曆'],['calendar','面試行事曆'],['msgs','訊息',unread],['roster','排班'],['list','候選人'],['log','操作紀錄'],...(isAdm()?[['admin','版本還原']]:[])];
   if(isHR()){const hi=items.findIndex(x=>x[0]==='home');if(hi>=0)items.splice(hi+1,0,['perf','我的招募成效'])}
   {const li=items.findIndex(x=>x[0]==='list');if(li>=0)items.splice(li,0,['region','各地招募'],['mlog','主管訊息紀錄'])}
-  {const li=items.findIndex(x=>x[0]==='list');if(li>=0)items.splice(li,1,['find','找人'],['list','候選人'],['hist','歷史人選庫'])}
+  {const li=items.findIndex(x=>x[0]==='list');if(li>=0)items.splice(li,1,['find','找人'],['list','候選人'],['hist','歷史人選庫'],['trash','刪除紀錄'])}
   navItems=items;navActive=active;
   return `<div class="app"><aside class="side"><div class="logo">${logoHtml()}</div>
   <nav>${items.map(([h,l,n])=>`<a href="#${h}" class="${active===h?'on':''}">${l}${n?`<b>${n}</b>`:''}</a>`).join('')}</nav></aside><div class="mainwrap"><header class="top"><a class="mlogo" href="#${land()}">${logoHtml()}</a><div class="me"><span id="sync" class="sync ${syncState}" title="${esc(syncErr)}">${syncLabel()}</span><span class="who1">${esc(me.name)}｜${isHR()?`<i class="shn">${isMsg()?'訊息班':'電話班'}</i>`:''}<i class="rln">${ROLE_N[me.role]}</i>${isHR()&&!isMsg()&&dutyList(Date.now()).includes(me.id)?'｜<b>值班中</b>':''}</span>${bellBtn()}<div class="tact">${isHR()?`<div class="seg" role="group" aria-label="班別"><button data-a="setshift" data-v="phone" class="${isMsg()?'':'on'}">電話班</button><button data-a="setshift" data-v="msg" class="${isMsg()?'on':''}">訊息班</button></div><button data-a="goroster" class="${active==='roster'?'p':''}">排班</button>`:''}${isDir()?'':(isHR()?'<button data-a="dirwrite">寫給主管</button>':'')+'<button data-a="backup">備份</button>'}<button data-a="logout">登出</button></div></div></header><main>${body}</main></div>${mobNav(items,active)}</div>`}
@@ -979,8 +984,8 @@ function kbMove(id,to){const c=byId(id);if(!c||c.stage===to||!SL[to]||!(isHR()||
   const old=JSON.stringify(c);if(to==='onboard'&&!c.onboard)c.onboard={start:c.offer.start,docs:{}};
   kbSet(c,to);kbUndo={id,old};save();render();kbSay(`${c.name} 已移到「${SL[to]}」，狀態「${c.status}」`,true)}
 /* 看板專用提示：停留久一點，可以帶「復原」 */
-function kbSay(m,undo){let n=document.getElementById('kbs');if(!n){n=document.createElement('div');n.id='kbs';n.setAttribute('role','status');document.body.appendChild(n)}
-  n.innerHTML=`<span>${esc(m)}</span>${undo?'<button data-a="kbundo">復原</button>':''}`;n.classList.add('on');clearTimeout(kbSay.h);kbSay.h=setTimeout(()=>n.classList.remove('on'),undo?8000:5000)}
+function kbSay(m,undo,id=''){let n=document.getElementById('kbs');if(!n){n=document.createElement('div');n.id='kbs';n.setAttribute('role','status');document.body.appendChild(n)}
+  n.innerHTML=`<span>${esc(m)}</span>${undo?`<button data-a="${undo===true?'kbundo':undo}" data-id="${id}">復原</button>`:''}`;n.classList.add('on');clearTimeout(kbSay.h);kbSay.h=setTimeout(()=>n.classList.remove('on'),undo?8000:5000)}
 function kbBack(){const u=kbUndo,c=u&&byId(u.id);document.getElementById('kbs')?.classList.remove('on');if(!c)return;kbUndo=null;const o=JSON.parse(u.old);for(const k in c)delete c[k];Object.assign(c,o);log(c,'復原看板移動，回到 '+SL[c.stage]);save();render()}
 const kbPick=c=>`<select class="kmv" data-kmv="${c.id}" aria-label="把${esc(c.name)}移到其他階段"><option value="">移到…</option>${STAGES.filter(([s])=>s!==c.stage).map(([s,l])=>`<option value="${s}">${s==='reject'?'歷史人選庫':l}</option>`).join('')}</select>`;
 const kbClr=()=>document.querySelectorAll('[data-drop].over').forEach(x=>x.classList.remove('over'));
@@ -1630,7 +1635,7 @@ async function snapRestore(id){try{toast('還原中…');const {data,error}=awai
   for(const t in COLL){const C=COLL[t];const rows=data.data[t]||[];C.set(rows.map(r=>C.unwrap?C.unwrap(r.id,r.data):r.data))}
   push(true);toast('已還原到 '+fmt(+new Date(data.at))+' 的版本');snapList=null;render()}catch(e){toast('還原失敗：'+(e.message||e))}}
 function logBody(){const q=(view.lq||'').trim().toLowerCase(),who=view.lw||'';
-  let E=[];S.cands.forEach(c=>(c.timeline||[]).forEach(e=>E.push({t:e.t,by:e.by||'系統',text:e.text,c})));
+  let E=[];S.cands.concat(S.trash.filter(c=>c.timeline)).forEach(c=>(c.timeline||[]).forEach(e=>E.push({t:e.t,by:e.by||'系統',text:e.text,c})));
   const people=[...new Set(E.map(e=>e.by))].sort();
   E=E.filter(e=>(!who||e.by===who)&&(!q||(e.text+e.c.name+e.by).toLowerCase().includes(q))).sort((a,b)=>b.t-a.t);
   const n=view.lmax||100,show=E.slice(0,n);
@@ -1971,6 +1976,28 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='f-hq'){view.h
   const id=t.dataset.hcls;if(!id)return;const c=byId(id);if(!c)return;
   if(t.value!=='wait'){c.hist={cls:t.value,by:me.name,at:Date.now()};log(c,'歷史人選分類：'+HC_L[t.value][0]);save();render();return}
   modal('暫不聯絡｜'+c.name,`<label>什麼時候可以再聯絡<input type="date" name="d" required value="${toLocalDate(Date.now()+HC_WAIT*D)}"></label>`,f=>{if(!f.d){toast('請選日期');return false}c.hist={cls:'wait',until:parseDate(f.d),by:me.name,at:Date.now()};log(c,'歷史人選分類：暫不聯絡，'+f.d+' 後可再聯絡')},'儲存');document.getElementById('dlg').addEventListener('close',()=>render(),{once:true})});
+/* ---------- 刪除紀錄：刪除的人先放這裡，30 天內可復原（同一張 candidates 表，用 c.del 標記，不進 S.cands） ---------- */
+/* c.del={at,by,stage,why}；滿 30 天或主管按「永久刪除」後只留 {id,name,del:{…,gone}}，個資與檔案清掉 */
+const TR_DAYS=30;
+const trOf=id=>S.trash.find(x=>x.id===id);
+const trLeft=c=>Math.max(0,Math.ceil((c.del.at+TR_DAYS*D-Date.now())/D));
+function trDel(c,why){if(audNow===c.id)audStop();log(c,'刪除候選人'+(why?'：'+why:''));c.del={at:Date.now(),by:me.name,stage:SL[c.stage]||'',why:why||''};S.cands=S.cands.filter(k=>k.id!==c.id);S.trash.unshift(c)}
+function trBack(id){const c=trOf(id);if(!c||c.del.gone)return null;S.trash=S.trash.filter(x=>x.id!==id);delete c.del;log(c,'從刪除紀錄復原');S.cands.unshift(c);S.cands.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));return c}
+function trPurge(c){const a=c.call?.audio;if(a?.path&&!a.gone)audRemove([a.path]);resRemove(c.resumeFile?.path);const keep={id:c.id,name:c.name,del:{...c.del,gone:Date.now()}};S.trash=S.trash.map(x=>x.id===c.id?keep:x)}
+/* 登入時清掉滿 30 天的 */
+function trSweep(){const L=S.trash.filter(c=>!c.del.gone&&c.del.at+TR_DAYS*D<=Date.now());L.forEach(trPurge);return L.length}
+/* 復原時提醒：系統裡已經有同一個人，或電訪時段已被排走 */
+function trWarn(c){const w=[],same=S.cands.find(k=>(c.id104&&k.id104===c.id104)||(c.phone&&k.phone===c.phone)||k.name===c.name),a=c.callAppt;
+  if(same)w.push(`候選人裡已經有「${same.name}」，復原後會有兩筆`);
+  if(a&&!a.done&&a.at>Date.now()&&S.cands.some(k=>k.callAppt&&!k.callAppt.done&&k.callAppt.hr===a.hr&&Math.abs(k.callAppt.at-a.at)<15*6e4))w.push(`${fmt(a.at)} 的電訪時段已經排給別人，復原後請改約`);return w}
+function trashPage(){const q=(view.tq||'').trim(),A=S.trash.slice().sort((a,b)=>b.del.at-a.del.at),L=A.filter(c=>!q||[c.name,c.phone,c.del.by,c.del.why].join(' ').includes(q)),mx=view.tmax||50;
+  const row=c=>{const d=c.del;return `<article class="card trr"><div class="row"><b class="nm">${esc(c.name)}</b>${d.stage?`<span class="pill">${esc(d.stage)}</span>`:''}<span class="sp"></span><span class="small mute">${d.gone?'資料已清除，不能復原':`還可復原 ${trLeft(c)} 天`}</span></div>
+   <p class="small" style="margin:8px 0 0"><b>${esc(d.by)}</b> 於 ${fmt(d.at)} 刪除${d.why?`｜原因：${esc(d.why)}`:''}${d.gone?'':`<br><span class="mute">${[c.phone,c.owner?'負責 '+UN(c.owner):'',c.status].filter(Boolean).map(esc).join('｜')}</span>`}</p>
+   ${d.gone?'':`<div class="acts"><button class="p" data-a="trback" data-id="${c.id}">復原</button>${isMgr()?`<button data-a="trpurge" data-id="${c.id}">永久刪除</button>`:''}</div>`}</article>`};
+  return shell('trash',`<div class="hdr"><h1>刪除紀錄</h1><span class="sp"></span><span class="small mute">刪除後 ${TR_DAYS} 天內可以復原，之後只留姓名與刪除紀錄</span></div>
+  ${A.length?`<input id="f-tq" type="search" placeholder="搜尋姓名、電話、刪除的人，按 Enter" aria-label="搜尋刪除紀錄" value="${esc(q)}" style="margin-bottom:12px">`:''}
+  <div class="stack">${L.slice(0,mx).map(row).join('')||`<p class="mute">${A.length?'沒有符合的紀錄。':'目前沒有刪除紀錄。'}</p>`}</div>${L.length>mx?'<div class="acts"><button data-a="trmore">再看 50 位</button></div>':''}`)}
+document.addEventListener('change',e=>{if(e.target.id==='f-tq'){view.tq=e.target.value.trim();save();render()}});
 /* ---------- 台灣地圖：缺額／已招募／重點地區 ---------- */
 const TWM=[['桃園市',1,0,'桃園'],['新北市',2,0,'新北'],['基隆市',3,0,'基隆'],['新竹市',0,1,'新竹市'],['新竹縣',1,1,'新竹縣'],['臺北市',2,1,'台北'],['宜蘭縣',3,1,'宜蘭'],['苗栗縣',1,2,'苗栗'],['臺中市',2,2,'台中'],['彰化縣',1,3,'彰化'],['南投縣',2,3,'南投'],['花蓮縣',3,3,'花蓮'],['雲林縣',1,4,'雲林'],['嘉義縣',2,4,'嘉義縣'],['嘉義市',0,5,'嘉義市'],['臺南市',1,5,'台南'],['高雄市',2,5,'高雄'],['臺東縣',3,5,'台東'],['屏東縣',2,6,'屏東']];
 const twCounty=r=>{const s=String(r||'').replace(/台/g,'臺');for(const [n] of TWM)if(s.startsWith(n))return n;const k=TWM.find(([n])=>s.startsWith(n.slice(0,2)));return k?k[0]:''};
@@ -2046,11 +2073,24 @@ function rgMap(st,sel){let [x0,y0,w,h]=TW_VB,sh='',tx='',dt='';const bx=sel&&cnt
 function rgStores(n){const hc=hcRows(),L=ST_ALL.filter(s=>s.county===n);if(!L.length)return '<p class="small mute" style="margin:0">這個縣市目前沒有門市</p>';const act=S.cands.filter(c=>!['reject','later','onboard'].includes(c.stage));
   const R=L.map(s=>{const h=hc.find(x=>x.name===s.name),k=act.filter(c=>locOf(c).store===s.name).length,g=h?Math.max(0,h.target-h.cur):0;return {s,h,k,g}}).sort((a,b)=>b.g-a.g);
   return `<details class="rgst" data-rgst="${n}" ${view.rgOpen===n?'open':''}><summary>門市 ${L.length} 間${R.some(x=>x.g)?`，${R.filter(x=>x.g).length} 間有缺`:''}</summary><ul>${R.map(({s,h,k,g})=>`<li><span><b>${s.name}</b> <span class="small mute">${s.dist}｜${s.type}</span></span><span class="small">${h?`${h.cur}／${h.target} 人`:'未列編制'}${g?` <span class="pill r">缺 ${g}</span>`:''}${k?` <span class="pill o">候選 ${k}</span>`:''}</span></li>`).join('')}</ul></details>`}
-function regionView(){const st=twStats(),ed=isMgr(),all=Object.values(st),need=all.reduce((a,x)=>a+x.need,0),hired=all.reduce((a,x)=>a+x.hired,0),sel=view.rgSel||'',focusN=all.filter(x=>x.focus).length;
+/* 目前放大的縣市。不存檔：每次進頁面都先看全台小地圖 */
+let rgSel='';
+/* 切換縣市：地圖卡片從原本位置長大，視野同時移到選的縣市（或退回全台） */
+function rgGo(n){const o=document.querySelector('.twsvg'),card=o?.closest('.dcard')||o,r0=card?.getBoundingClientRect(),v0=o?.getAttribute('viewBox').split(' ').map(Number),home=!!o?.closest('.rgmini');rgSel=n;
+  const play=()=>{const s=document.querySelector('.rgright .twsvg');if(!s)return;const c=s.closest('.dcard');if(isM()&&n&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start'});
+    if(!v0||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const r=c.getBoundingClientRect(),T=520,ez='cubic-bezier(.22,.8,.3,1)';
+    if(r0.width&&r0.bottom>0)c.animate([{transformOrigin:'0 0',transform:`translate(${r0.left-r.left}px,${r0.top-r.top}px) scale(${r0.width/r.width})`},{transformOrigin:'0 0',transform:'none'}],{duration:T,easing:ez});
+    s.querySelectorAll('text,line').forEach(x=>x.animate([{opacity:0},{opacity:0,offset:.6},{opacity:1}],{duration:T+160}));
+    const v1=s.getAttribute('viewBox').split(' ').map(Number),t0=performance.now(),step=t=>{const p=Math.min(1,Math.max(0,(t-t0)/T)),e=1-Math.pow(1-p,3);s.setAttribute('viewBox',v1.map((x,i)=>(v0[i]+(x-v0[i])*e).toFixed(2)).join(' '));if(p<1&&s.isConnected)requestAnimationFrame(step)};step(t0)};
+  if(home){addEventListener('hashchange',()=>requestAnimationFrame(play),{once:true});rgKeep=true;location.hash='region'}else{render();play()}}
+let rgKeep=false;
+addEventListener('hashchange',()=>{if(!rgKeep&&rgSel){rgSel='';if(/^#(region|dash)/.test(location.hash))render()}rgKeep=false});
+function regionView(){const st=twStats(),ed=isMgr(),all=Object.values(st),need=all.reduce((a,x)=>a+x.need,0),hired=all.reduce((a,x)=>a+x.hired,0),sel=rgSel,focusN=all.filter(x=>x.focus).length;
   const left=RG_GROUPS.map(([t,L])=>{const sn=L.reduce((a,n)=>a+st[n].need,0),sh=L.reduce((a,n)=>a+st[n].hired,0);return `<div class="rgg"><div class="rgh"><b>${t}</b><span class="small mute">缺 ${sn}｜已錄取 ${sh}</span></div>${L.map(n=>{const g=st[n];return `<div class="rgr ${g.focus?'f':''} ${sel===n?'on':''}"><div class="rgn" data-a="rgsel" data-n="${n}"><b>${n}</b><span class="small mute">缺 ${g.need}｜錄取 ${g.hired}</span>${g.focus?'<span class="pill o">重點</span>':''}</div>${rgFields(n,g,ed)}${rgStores(n)}</div>`}).join('')}</div>`}).join('');
   const sg=sel&&st[sel]?`<div class="rgsel"><div class="rgh"><b>${sel}</b><span class="small mute">缺 ${st[sel].need}｜已錄取 ${st[sel].hired}</span></div>${ed?rgFields(sel,st[sel],true):`<p class="small">${st[sel].focus?'<b style="color:#EC6C00">主管重點著重地區</b><br>':''}${st[sel].note?esc(st[sel].note):'尚無備註'}</p>`}</div>`:`<p class="small mute" style="margin:10px 0 0">${ed?'點地圖上的縣市，可直接在這裡填缺額、勾重點、寫狀況。':'點地圖上的縣市查看狀況。'}</p>`;
   return `<div class="hdr"><h1>各地招募概況</h1><span class="sp"></span><span class="small mute">全台缺額 <b>${need}</b>｜已錄取 <b>${hired}</b>｜重點地區 <b>${focusN}</b></span></div>
-  <div class="rgwrap"><div class="rgleft">${left}</div><div class="rgright"><div class="dcard" style="margin:0"><div class="row rgtop"><b>${sel&&st[sel]?tw2(sel)+'門市':'全台門市'}</b><span class="sp"></span>${sel?'<button class="s" data-a="rgall">看全台</button>':'<span class="small mute">點縣市放大看店名</span>'}</div>${rgMap(st,sel)}<div class="rglg"><span><i style="background:#EC6C00"></i>重點著重</span><span><i style="background:#F6B779"></i>有缺額</span><span><i style="background:#EDE7DC"></i>無缺額</span><span><i class="dot" style="background:#C4000F"></i>門市有缺</span><span><i class="dot" style="background:#1F5D50"></i>門市滿編</span></div><p class="small mute" style="margin:4px 0 0">門市點依行政區標示，不是門牌位置。澎湖、金門門市不在地圖上。</p>${sg}</div></div></div>${hcView(ed)}`}
+  <div class="rgwrap ${sel?'big':''}"><div class="rgleft">${left}</div><div class="rgright"><div class="dcard" style="margin:0"><div class="row rgtop"><b>${sel&&st[sel]?tw2(sel)+'門市':'全台門市'}</b><span class="sp"></span>${sel?'<button class="s" data-a="rgall">看全台</button>':'<span class="small mute">點縣市放大看店名</span>'}</div>${rgMap(st,sel)}<div class="rglg"><span><i style="background:#EC6C00"></i>重點著重</span><span><i style="background:#F6B779"></i>有缺額</span><span><i style="background:#EDE7DC"></i>無缺額</span><span><i class="dot" style="background:#C4000F"></i>門市有缺</span><span><i class="dot" style="background:#1F5D50"></i>門市滿編</span></div><p class="small mute" style="margin:4px 0 0">門市點依行政區標示，不是門牌位置。澎湖、金門門市不在地圖上。</p>${sg}</div></div></div>${hcView(ed)}`}
 function hcView(ed){const hc=S.storeHC&&S.storeHC.rows?S.storeHC:DEF_STOREHC,R=hcRows(),AR=['北區','中區','南區'],sum=L=>[L.reduce((a,x)=>a+x.target,0),L.reduce((a,x)=>a+x.cur,0)];
   const dcol=d=>d<0?'color:#E60012':d>0?'color:#2E7D32':'';const df=d=>`<b style="${dcol(d)}">${d>0?'+'+d:d}</b>`;
   const [T,C]=sum(R),pct=T?Math.round(C/T*100):0;
@@ -2172,7 +2212,7 @@ function render(){if(/^#offer=/.test(location.hash))return;const app=document.ge
   if(!me){app.innerHTML=login();return}
   let h=location.hash.slice(1)||'home';const route=h.split('-')[0];
   const allow=isAdm()?['admin']:isDir()?['dash']:isMgr()?['pending','confirm','result','review','calendar','calls','list','cand','card','msgs','roster','log',...(isAdm()?['admin']:[])]:isMsg()?['home','helper','calls','sent','roster','list','cand']:isMgr()?['review','calendar','list','cand']:['home','list','calls','roster','phone','cand'];
-  allow.push('region','mlog','find');if(isHR()||isMgr())allow.push('hist','confirm');if(isHR())allow.push('perf');if(isHR())allow.push('import','tools');
+  allow.push('region','mlog','find');if(isHR()||isMgr())allow.push('hist','trash','confirm');if(isHR())allow.push('perf');if(isHR())allow.push('import','tools');
   if(!allow.includes(route)){h=land();history.replaceState(null,'','#'+h)}
   let html;
   if(h.startsWith('cand-'))html=detail(h.slice(5));
@@ -2186,6 +2226,7 @@ function render(){if(/^#offer=/.test(location.hash))return;const app=document.ge
   else if(h==='mlog')html=mlogPage();
   else if(h==='find')html=findPage();
   else if(h==='hist')html=histPage();
+  else if(h==='trash')html=trashPage();
   else if(h==='confirm')html=confirmPage();
   else if(h==='result'&&isMgr())html=resultPage();
   else if(h==='review')html=review();
@@ -2319,7 +2360,10 @@ ACT_PARTS.push(({e,b,a,c})=>({
    mlogdel(){const k=byId(b.dataset.id);if(!k)return;const isAsk=b.dataset.k==='ask';modal('刪除主管訊息',`<p>刪除 <b>${esc(k.name)}</b> 的這則${isAsk?'補問':'不通過說明'}？</p>${isAsk&&k.review?.state==='followup'?'<p class="small mute">目前還在等 HR 回覆，刪除後這位候選人會回到「待主管審核」。</p>':''}`,()=>{if(isAsk){const wasOpen=k.review.state==='followup';k.review.ask='';k.review.reply='';if(wasOpen){k.review.state='pending';k.status='待主管審核'}}else k.reject.note='';log(k,'主管訊息已刪除');save();render();toast('已刪除')},'確定刪除')},
    resumeadd(){const k=byId(b.dataset.id);if(!k)return;modal('補上履歷｜'+k.name,`<label>履歷連結（104 履歷表網址，選填）<input name="u" value="${esc(k.resume||'')}" placeholder="https://..."></label><label>履歷內容（從履歷頁複製貼上，選填）<textarea name="t" rows="8" placeholder="貼上履歷文字">${esc(k.resumeText||'')}</textarea></label>`,f=>{const u=f.u.trim(),t=f.t.trim();if(!u&&!t){toast('請至少填一項');return false}if(u&&!/^https?:\/\//i.test(u)){toast('連結要以 http 開頭');return false}if(u)k.resume=u;if(t)k.resumeText=t.slice(0,6000);log(k,'補上履歷'+(u?'連結':'')+(t?'內容':''));save();render();toast('已儲存')},'儲存')},
    escalate(){const k=byId(b.dataset.id);if(!k||k.review?.state!=='pending')return;modal('上報催審｜'+k.name,`<p class="small mute">會記錄這次上報的時間，之後系統會算出上層多久沒回覆，提醒你再追蹤。</p><label>想提醒的內容（選填）<textarea name="n" rows="3" placeholder="例：這位 12/25 要面試，想先確認"></textarea></label>`,f=>{const r=k.review;r.esc=r.esc||[];r.esc.push({at:Date.now(),by:me.id,note:f.n.trim()});log(k,'上報催審（第 '+r.esc.length+' 次）'+(f.n.trim()?'：'+f.n.trim():''));save();render();toast('已上報，會記錄上層回覆時間')},'上報')},
-   delcand(){if(!c)return;modal('刪除候選人',`<p>要永久刪除 <b>${esc(c.name)}</b> 嗎？</p><p class="small mute">所有紀錄（電訪、審核、面試）都會一起刪掉，其他人的畫面也會同步移除。刪除無法在這裡復原；管理員只能靠「版本還原」回到較早的存檔（約每 30 分鐘一份）。</p>`,()=>{const id=c.id,nm=c.name;if(audNow===id)audStop();if(audLive(c.call?.audio))audRemove([c.call.audio.path]);resRemove(c.resumeFile?.path);S.cands=S.cands.filter(k=>k.id!==id);save();location.hash='list';toast('已刪除 '+nm)},'確定刪除')},
+   delcand(){if(!c)return;modal('刪除候選人',`<p style="margin:0">要刪除 <b>${esc(c.name)}</b> 嗎？會從所有頁面移除，放到「刪除紀錄」，${TR_DAYS} 天內可以復原。</p><label>原因（選填）<input name="why" placeholder="例：重複建檔、抓錯人"></label>`,f=>{trDel(c,f.why.trim());location.hash='list';kbSay('已刪除 '+c.name,'trback',c.id)},'刪除')},
+   trback(){const k=trOf(b.dataset.id);if(!k)return;const go=()=>{const r=trBack(k.id);document.getElementById('kbs')?.classList.remove('on');if(r)toast('已復原 '+r.name+'，回到「'+SL[r.stage]+'」')},w=trWarn(k);if(w.length)return modal('復原 '+k.name,`<ul style="margin:0;padding-left:20px">${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,go,'仍要復原');go();save();render()},
+   trpurge(){const k=trOf(b.dataset.id);if(!k||!isMgr())return;modal('永久刪除 '+k.name,'<p style="margin:0">電話、履歷、電訪、錄音等資料會立即清除，無法復原。只留下姓名和刪除紀錄。</p>',()=>{trPurge(k);toast('已永久刪除')},'永久刪除')},
+   trmore(){view.tmax=(view.tmax||50)+50;render()},
    setlater(){const l=c.later||{};modal('後續聯絡｜'+c.name,`<label>預計可再聯絡／可上班日<input type="date" name="d" value="${l.date?toLocalDate(l.date):''}" required></label><label>標籤（例：過年後可上班）<input name="tag" value="${esc(l.tag||'')}" placeholder="例：過年後可上班"></label><label>備註<textarea name="note" rows="3" placeholder="對方說明、何時再聯絡">${esc(l.note||'')}</textarea></label>`,f=>{if(!f.d){toast('請選日期');return false}const was=c.stage;if(was!=='later')c.prevStage=was;c.later=Object.assign({},c.later,{date:parseDate(f.d),tag:f.tag.trim(),note:f.note.trim(),by:me.name,mgr:c.later?.mgr||''});setStage(c,'later');c.status='後續聯絡';log(c,`設為後續聯絡：${fmtD(c.later.date)}${c.later.tag?'｜'+c.later.tag:''}`);save();render();toast('已設為後續聯絡')},'儲存')},
    snaprefresh(){snapList=null;render()},
    snapnew(){modal('建立還原點','<label>名稱<input name="label" placeholder="例：週五下班前" value="手動還原點"></label>',f=>{snapSave(f.label||'手動還原點').then(()=>{toast('已建立還原點');snapList=null;render()}).catch(e=>toast('建立失敗：'+(e.message||e)))},'建立')},
@@ -2349,7 +2393,7 @@ ACT_PARTS.push(({e,b,a,c})=>({
    logmore(){view.lmax=(view.lmax||100)+100;render()},
    goalsave(){S.goal={text:val('f-goal').trim(),by:me.name,at:Date.now()};save();render();toast('已更新招募目標方向')},
    rmode(){view.rm=b.dataset.v;save();render()},
-   rgsel(){view.rgSel=b.dataset.n;render()},
+   rgsel(){rgGo(b.dataset.n)},
    sendmgr(){readAnswers(c);const A=c.call.answers;const answers=script(c).map(q=>({key:q.key,text:A[q.id]?.text||'',pick:A[q.id]?.pick||''})).filter(x=>x.text||x.pick);if(!answers.length)return toast('還沒有填任何題目');
      modal('確認送出給主管',`<div class="fl">對方可以去的縣市／門市（主管會看到）${geoSel(locOf(c).county,locOf(c).store,{id:'f-sg',cname:'gk',name:'gs'})}</div>`+'<label>給主管的備註<textarea name="note" placeholder="選填"></textarea></label><p class="small mute">主管會看到履歷、這張圖卡和推薦點／疑慮點。</p>'+(n=>n.length?`<div class="banner" style="margin:0"><b>圖卡還有 ${n.length} 項待確認：</b>${n.map(x=>x[1]).join('、')}。可以先送，也可以取消回去補。</div>`:'')(KC_CRIT.filter(([x])=>kcOf(c).m[x]==='ask'))+(audLive(c.call.audio)?'<p class="small" style="margin:0">已附電訪錄音，主管可以播放。</p>':'<p class="banner" style="margin:0">還沒有上傳錄音檔，主管會聽不到這通電訪。可以先送出，之後再到這位候選人的頁面補上傳。</p>')+rejCheck(),f=>{if(!f.gk){toast('請先選縣市，主管要知道是哪個地區');return false}setLoc(c,f.gk,f.gs);sendMgr(c,answers,f.note)},'確認送出')},
    dirread(){const m=S.msgs.find(x=>x.id===b.dataset.id);if(m){m.read=true;save();render()}},
@@ -2444,7 +2488,7 @@ ACT_PARTS.push(({b,a})=>{const k=b.dataset.id?byId(b.dataset.id):null;return {
    histmore(){view.hmax=(view.hmax||40)+40;render()},
    histclr(){view.hq=view.ftag=view.lc=view.ls='';save();render()},
    histback(){modal('重新聯絡｜'+k.name,`<p>會回到「邀約」階段重新開始${isHR()?'，由你負責':''}。先前的電訪、圖卡與審核結果會收在這個人的「前次紀錄」。</p>`,()=>{histBack(k);toast('已回到邀約階段，可以重新聯絡')},'重新聯絡')},
-   rgall(){view.rgSel='';render()},
+   rgall(){rgGo('')},
 }});
 /* 動作表（AI 輔助、電訪範圍切換）：由 29z-actions-dispatch.js 合併 */
 ACT_PARTS.push(({b,c})=>({

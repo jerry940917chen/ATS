@@ -16,7 +16,7 @@ async function snapRestore(id){try{toast('還原中…');const {data,error}=awai
   for(const t in COLL){const C=COLL[t];const rows=data.data[t]||[];C.set(rows.map(r=>C.unwrap?C.unwrap(r.id,r.data):r.data))}
   push(true);toast('已還原到 '+fmt(+new Date(data.at))+' 的版本');snapList=null;render()}catch(e){toast('還原失敗：'+(e.message||e))}}
 function logBody(){const q=(view.lq||'').trim().toLowerCase(),who=view.lw||'';
-  let E=[];S.cands.forEach(c=>(c.timeline||[]).forEach(e=>E.push({t:e.t,by:e.by||'系統',text:e.text,c})));
+  let E=[];S.cands.concat(S.trash.filter(c=>c.timeline)).forEach(c=>(c.timeline||[]).forEach(e=>E.push({t:e.t,by:e.by||'系統',text:e.text,c})));
   const people=[...new Set(E.map(e=>e.by))].sort();
   E=E.filter(e=>(!who||e.by===who)&&(!q||(e.text+e.c.name+e.by).toLowerCase().includes(q))).sort((a,b)=>b.t-a.t);
   const n=view.lmax||100,show=E.slice(0,n);

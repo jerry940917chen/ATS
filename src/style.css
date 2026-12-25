@@ -372,3 +372,7 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
 @media(max-width:900px){.dbtn{bottom:calc(61px + env(safe-area-inset-bottom,0px));margin-left:-16px;margin-right:-16px;border-radius:0;border-left:0;border-right:0}.top .bell{flex:none}}
 @media(max-width:700px){.fc{padding:14px 12px}.fcr{grid-template-columns:minmax(0,1fr) 104px;gap:6px 10px}.fcr .fct{grid-column:1/-1}.fcr.nf{grid-template-columns:minmax(0,1fr)}.fcp2{grid-template-columns:minmax(0,1fr)}.fch dl{gap:6px 18px}.rst{max-height:380px}.lpk{min-height:40px}.mrow select{font-size:15px}
  .hct{gap:8px}.hct button{grid-template-columns:minmax(0,1fr);padding:10px;justify-items:center;text-align:center}.hct small{display:none}.hct span{font-size:14px}.fdf select{flex:1 1 140px}.fdf input{flex:1 1 100%}.hcr button{flex:1 1 100%}.hcr label{flex:1 1 100%}.hcr select{flex:1}.cfr .acts button{flex:1 1 40%}.cfr .acts .p{flex:1 1 100%}.cfr .ivw .p{width:100%}}
+/* 各地招募：先小地圖，點縣市放大 */
+.twsvg path[data-a=rgsel]{transition:filter .15s}.twsvg path[data-a=rgsel]:hover{filter:brightness(.93)}
+@media(min-width:1101px){.rgwrap:not(.big){grid-template-columns:minmax(0,1fr) 400px}}
+.rgwrap:not(.big) .twsvg{max-height:420px}
