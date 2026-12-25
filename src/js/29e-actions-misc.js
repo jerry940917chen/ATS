@@ -79,7 +79,6 @@ ACT_PARTS.push(({e,b,a,c})=>({
    delst(){S.statuses.splice(+b.dataset.i,1);save();render()},
    copyweek(){const mon=weekMon();let n=0;for(let i=0;i<7;i++){const t=mon+i*D;if(t<dayStart(Date.now()))continue;const k=dkey(t+12*H),k0=dkey(t-7*D+12*H);for(let q=0;q<26;q++)if(S.duty.some(x=>x.u===me.id&&x.d===k0&&x.s===q&&!x.g===!isMsg())&&!S.duty.some(x=>x.u===me.id&&x.d===k&&x.s===q&&!x.g===!isMsg())){S.duty.push(Object.assign({u:me.id,d:k,s:q},(isMsg()?{g:'m'}:{})));n++}}save();render();toast(n?`已複製上週 ${n/2} 小時`:'沒有可複製的班（上週沒登記，或今天以後都已登記）')},
    clearweek(){const mon=weekMon();let n=0,skip=0;for(let i=0;i<7;i++){const t=mon+i*D;if(t<dayStart(Date.now()))continue;const k=dkey(t+12*H);for(let q=0;q<26;q++){const j=S.duty.findIndex(x=>x.u===me.id&&x.d===k&&x.s===q&&!x.g===!isMsg());if(j<0)continue;if(!isMsg()&&dutyBusy(me.id,k,q).length){skip++;continue}S.duty.splice(j,1);n++}}save();render();toast(`已清除 ${n/2} 小時${skip?`，${skip} 個半小時已有電訪預約，保留`:''}`)},
-   wkto(){weekOff=Math.round((dayStart(+b.dataset.v)-wdOf(+b.dataset.v)*D-(dayStart(Date.now())-wdOf(Date.now())*D))/(7*D));view.cd=wdOf(+b.dataset.v);render()},
    goroster(){location.hash='roster'},
    addsent(){const d=val('f-sd'),n=Math.floor(+val('f-sn'));if(!d||d>toLocalDate(Date.now()))return toast('日期不可空白或晚於今天');if(!(n>=1&&n<=500))return toast('人數請填 1–500');S.outreach.push({id:uid('o'),d,u:me.id,n,kind:val('f-sk'),note:val('f-snote').trim()});save();render();toast(`已登記 ${n} 人`)},
    delsent(){S.outreach=S.outreach.filter(x=>!(x.id===b.dataset.id&&x.u===me.id));save();render()},

@@ -352,7 +352,7 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
  .cdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 10px;position:sticky;top:calc(48px + env(safe-area-inset-top,0px));z-index:12;background:var(--bg);padding:6px 0}.cdays button{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 0;min-height:52px;border-radius:12px;line-height:1.25}.cdays small{font-size:12px;color:var(--mute)}.cdays b{font-size:17px}.cdays .td b{color:var(--red)}.cdays .on{background:var(--red);border-color:var(--red);color:#fff}.cdays .on small,.cdays .on b{color:#fff}.cdays i{position:absolute;top:-4px;right:-1px;font-style:normal;font-size:11px;font-weight:700;background:#2B2622;color:#fff;border-radius:9px;min-width:18px;line-height:18px}
  .cal{min-width:0;grid-template-columns:52px minmax(0,1fr)}.cal>div{display:none}.cal>div:nth-child(8n+1){display:block}
  .cal.d0>div:nth-child(8n+2),.cal.d1>div:nth-child(8n+3),.cal.d2>div:nth-child(8n+4),.cal.d3>div:nth-child(8n+5),.cal.d4>div:nth-child(8n+6),.cal.d5>div:nth-child(8n+7),.cal.d6>div:nth-child(8n+8){display:block}
- .cal .slot.off{min-height:30px}.cal .slot.off::before{content:'沒有人上班';font-size:12px;color:var(--mute)}.cal div{min-height:44px;font-size:14px}.ev{padding:6px 8px;font-size:15px}
+ .cal .slot.off{min-height:30px}.cal .slot.off::before{content:'已過';font-size:12px;color:var(--mute)}.cal div{min-height:44px;font-size:14px}.ev{padding:6px 8px;font-size:15px}
  .cal.rost>div,.cal.rost>.h{display:none;min-height:44px}.cal.rost>div:nth-child(8n+1){display:flex}.cal.rost.d0>div:nth-child(8n+2),.cal.rost.d1>div:nth-child(8n+3),.cal.rost.d2>div:nth-child(8n+4),.cal.rost.d3>div:nth-child(8n+5),.cal.rost.d4>div:nth-child(8n+6),.cal.rost.d5>div:nth-child(8n+7),.cal.rost.d6>div:nth-child(8n+8){display:flex}.cal.rost>.h:nth-child(-n+8){flex-direction:column;justify-content:center}.cal.rost .h .blk{gap:8px}.cal.rost .h .blk .s{min-height:40px;padding:0 18px;font-size:15px}
  /* 候選人 */
  .filters>input{flex:1 1 100%;order:-1}.filters .seg{display:flex;flex:1}.filters .seg button{flex:1}.fltd{flex:1 1 auto}.fltd>summary{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 16px;font-weight:500;cursor:pointer;list-style:none}.fltd[open]{flex:1 1 100%}.fltb{display:grid;grid-template-columns:1fr 1fr;margin-top:8px}.fltb select{width:100%;min-width:0}
@@ -414,10 +414,12 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
 .smp{position:absolute;left:0;right:0;bottom:calc(100% - 4px);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(43,38,34,.18);padding:6px;display:grid;z-index:40}.smp a,.smp button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-radius:10px;font:inherit;color:inherit;text-decoration:none}.smp a:hover,.smp button:hover{background:var(--redbg)}
 /* 待審核列表：一人一列 */
 .mrow.mlite{grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center}.mlite .fz{white-space:nowrap;text-align:right}.mar{font-size:26px;line-height:1;color:var(--mute)}
-/* 電訪行事曆 */
-.cal .slot.past{cursor:default;color:var(--mute);background:none}.cal .slot.past::after,.cal .slot.past:hover::after{content:none}.cal .slot.past:hover{background:none}.cal .slot.past .ini{opacity:.55}
-.callno{margin-bottom:16px}.callg{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 8px}.callg span{display:inline-flex;align-items:center;gap:6px}.callg i{width:16px;height:16px;border-radius:4px;border:1px solid var(--line);background:var(--panel)}.callg .on{background:var(--redbg)}.callg .off{background:repeating-linear-gradient(135deg,transparent 0 4px,var(--mute) 4px 5px)}
-.cal .slot.on.bk{background:none}
+/* 左側欄：搜尋與鈴鐺在上方；可收成窄條 */
+.sdh{display:flex;align-items:center;gap:2px}.sdh .logo{flex:1;min-width:0}.side .bell{border:0;background:none;padding:0;width:36px;height:36px;min-height:36px;flex:none}.side .bell.on{background:var(--redbg)}.side .sdb:hover{background:var(--chip)}.sdq{display:flex;align-items:center;gap:6px}.side .tfd{flex:1;margin:0;min-width:0}.side .tfd input{font-size:14px;padding:6px 10px 6px 38px}.side .tfx{display:none}.smn .sync{align-self:flex-start;font-size:12px;margin-top:2px}
+@media(min-width:901px){.side .tbw .tpop{left:0;right:auto}.rgright,.ml{top:20px;max-height:calc(100vh - 40px)}
+ .app:has(.side.sc){grid-template-columns:60px minmax(0,1fr)}.side.sc{padding-left:8px;padding-right:8px;align-items:center}.side.sc .logo,.side.sc nav,.side.sc>.seg.full,.side.sc .tfd,.side.sc .smn,.side.sc .sm summary>svg{display:none}
+ .side.sc .sdq{flex-direction:column;gap:8px}.side.sc .bell.tfo{display:inline-flex!important}.side.sc .sm{margin-top:auto}.side.sc .smp{left:0;right:auto;width:180px}.side.sc:has(.sync.err) .sma{box-shadow:0 0 0 3px var(--ald)}
+ .side.sc .tbw .tpop{left:calc(100% + 18px);top:0}.side.sc.fdon .tfd{display:block;position:absolute;left:66px;top:10px;width:380px;z-index:41;background:var(--panel);border-radius:999px;box-shadow:0 12px 32px rgba(43,38,34,.18)}}
 </style>
 </head>
 <body>
@@ -881,7 +883,7 @@ const reasonBody=(list,extra='')=>`<label>原因<select name="reason" id="f-reas
 
 const shiftSeg=()=>`<div class="seg full" role="group" aria-label="班別"><button data-a="setshift" data-v="phone" class="${isMsg()?'':'on'}">電話班</button><button data-a="setshift" data-v="msg" class="${isMsg()?'on':''}">訊息班</button></div>`;
 /* 左下角：帳號與設定。功能設定、備份、登出收在這裡 */
-const sideMenu=active=>`<details class="sm"><summary class="${active==='tools'?'on':''}"><span class="sma" aria-hidden="true">${esc(me.name.slice(0,1))}</span><span class="smn"><b>${esc(me.name)}</b><small>${ROLE_N[me.role]}${isHR()&&!isMsg()&&dutyList(Date.now()).includes(me.id)?'｜值班中':''}</small></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></summary><div class="smp">${isMsg()?`<a href="#tools">功能設定</a>`:''}<button type="button" data-a="backup">備份</button><button type="button" data-a="logout">登出</button></div></details>`;
+const sideMenu=active=>`<details class="sm"><summary class="${active==='tools'?'on':''}"><span class="sma" aria-hidden="true">${esc(me.name.slice(0,1))}</span><span class="smn"><b>${esc(me.name)}</b><small>${ROLE_N[me.role]}${isHR()&&!isMsg()&&dutyList(Date.now()).includes(me.id)?'｜值班中':''}</small>${isM()?'':`<span id="sync" class="sync ${syncState}" title="${esc(syncErr)}">${syncLabel()}</span>`}</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></summary><div class="smp">${isMsg()?`<a href="#tools">功能設定</a>`:''}<button type="button" data-a="backup">備份</button><button type="button" data-a="logout">登出</button></div></details>`;
 document.addEventListener('click',e=>{const d=document.querySelector('.sm[open]');if(d&&(!d.contains(e.target)||e.target.closest('.smp')))d.open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=document.querySelector('.sm[open]');if(d){d.open=false;d.querySelector('summary').focus()}}});
 function shell(active,body){
@@ -895,8 +897,8 @@ function shell(active,body){
   {const li=items.findIndex(x=>x[0]==='list');if(li>=0)items.splice(li,1,['find','找人'],['list','候選人'],['hist','歷史人選庫'],['trash','刪除紀錄'])}
   if(isHR()){const i=items.findIndex(x=>x[0]==='calls');items.splice(i+1,0,['roster','排班'])}
   navItems=items;navActive=active;
-  return `<div class="app"><aside class="side"><div class="logo">${logoHtml()}</div>${isHR()?shiftSeg():''}
-  <nav>${items.filter(x=>x[0]!=='tools').map(([h,l,n])=>`<a href="#${h}" class="${active===h?'on':''}">${l}${n?`<b>${n}</b>`:''}</a>`).join('')}</nav>${sideMenu(active)}</aside><div class="mainwrap"><header class="top"><a class="mlogo" href="#${land()}">${logoHtml()}</a>${topFind()}<div class="me"><span id="sync" class="sync ${syncState}" title="${esc(syncErr)}">${syncLabel()}</span><span class="who1">${esc(me.name)}｜${isHR()?`<i class="shn">${isMsg()?'訊息班':'電話班'}</i>`:''}<i class="rln">${ROLE_N[me.role]}</i>${isHR()&&!isMsg()&&dutyList(Date.now()).includes(me.id)?'｜<b>值班中</b>':''}</span>${bellBtn()}</div></header><main>${body}</main></div>${mobNav(items,active)}</div>`}
+  return `<div class="app"><aside class="side ${view.sc?'sc':''}"><div class="sdh"><div class="logo">${logoHtml()}</div>${isM()?'':sideBtn()}</div>${isM()?'':`<div class="sdq">${topFind()}${bellBtn()}</div>`}${isHR()?shiftSeg():''}
+  <nav>${items.filter(x=>x[0]!=='tools').map(([h,l,n])=>`<a href="#${h}" class="${active===h?'on':''}">${l}${n?`<b>${n}</b>`:''}</a>`).join('')}</nav>${sideMenu(active)}</aside><div class="mainwrap">${isM()?`<header class="top"><a class="mlogo" href="#${land()}">${logoHtml()}</a>${topFind()}<div class="me"><span id="sync" class="sync ${syncState}" title="${esc(syncErr)}">${syncLabel()}</span><span class="who1">${esc(me.name)}｜${isHR()?`<i class="shn">${isMsg()?'訊息班':'電話班'}</i>`:''}<i class="rln">${ROLE_N[me.role]}</i>${isHR()&&!isMsg()&&dutyList(Date.now()).includes(me.id)?'｜<b>值班中</b>':''}</span>${bellBtn()}</div></header>`:''}<main>${body}</main></div>${mobNav(items,active)}</div>`}
 
 /* ---------- 手機版：底部選單、更多選單、頁籤改下拉、表格改卡片 ---------- */
 const mqM=matchMedia('(max-width:900px)'),isM=()=>mqM.matches;
@@ -1062,12 +1064,13 @@ const kbEnd=()=>{kbId='';kbClr();document.body.classList.remove('kbd');document.
 document.addEventListener('dragend',kbEnd);
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.kmv&&t.value){const v=t.value;t.value='';kbMove(t.dataset.kmv,v)}});
 /* ---------- call booking ---------- */
-function dutyOpts(t,sel){const L=dutyList(t);if(!L.length)return '<option value="">（該時段無人上班）</option>';const cur=L.includes(sel)?sel:pickDuty(t);return L.map(u=>`<option value="${u}" ${u===cur?'selected':''}>${esc(UN(u))}</option>`).join('')}
-const dutyTxt=t=>{if(!t||isNaN(t))return '';const si=slotIdx(t);if(si<0)return '<span class="pill r">電訪時段為 9:00–22:00</span>';const L=dutyList(t);return L.length?`${slotTxt(si)} 上班：<b>${L.map(u=>esc(UN(u))).join('、')}</b>`:`<span class="pill r">${slotTxt(si)} 沒有電話班登記上班</span> 請改時間，或請電話班先到「排班」登記`};
+const callers=()=>USERS.filter(u=>u.role==='hr').map(u=>u.id);
+function dutyOpts(t,sel){const L=dutyList(t);if(!L.length)return `<option value="">請選撥打人</option>${callers().map(u=>`<option value="${u}" ${u===sel?'selected':''}>${esc(UN(u))}</option>`).join('')}`;const cur=L.includes(sel)?sel:pickDuty(t);return L.map(u=>`<option value="${u}" ${u===cur?'selected':''}>${esc(UN(u))}</option>`).join('')}
+const dutyTxt=t=>{if(!t||isNaN(t))return '';const si=slotIdx(t);if(si<0)return '<span class="pill r">電訪時段為 9:00–22:00</span>';const L=dutyList(t);return L.length?`${slotTxt(si)} 上班：<b>${L.map(u=>esc(UN(u))).join('、')}</b>`:`<span class="pill a">${slotTxt(si)} 還沒有人排班</span> 請選由誰撥打`};
 const upBlock=()=>'';
 const readInfo=()=>null;
 function bookPanel(c){const t0=at(1,11);
-  return `<section class="card"><h2>登記電訪預約</h2><p class="small mute" style="margin:4px 0 10px">只能選有電話班登記上班的時段，系統自動指派上班的電話班 實習生，也可手動指定。</p>
+  return `<section class="card"><h2>登記電訪預約</h2><p class="small mute" style="margin:4px 0 10px">有電話班排班的時段會自動指派，也可手動指定；沒有人排班時請選撥打人。</p>
   <div class="grid2" style="gap:10px"><label class="small mute">電訪時間<input type="datetime-local" id="f-bk" step="900" value="${toLocalInput(t0)}"></label>
   <label class="small mute">撥打人<select id="f-bkhr">${dutyOpts(t0)}</select></label></div>
   <p class="small" id="bkduty" style="margin:8px 0">${dutyTxt(t0)}</p>
@@ -1080,7 +1083,7 @@ function apptCard(c){const a=c.callAppt;if(!a)return '';const tent=a.confirmed==
   ${tent&&!a.done?`<div class="banner" style="margin:0 0 8px">暫定：對方還沒在 104 確認這個時間，確認前先不要撥打。<button class="s" data-a="apconfirm" data-id="${c.id}">對方已確認</button></div>`:''}
   ${a.note?`<p class="small" style="margin:0 0 8px"><span class="mute">備註：</span>${esc(a.note)}</p>`:''}
   ${a.info?`<div id="apinfo" style="background:var(--redbg);border-radius:8px;padding:8px 12px;margin:0 0 8px"><b>候選人資料摘要（AI）</b>${a.info.file?`<span class="small mute">｜${esc(a.info.file)}</span>`:''}<div style="white-space:pre-wrap;margin-top:4px">${esc(a.info.summary)}</div></div>`:''}
-  ${a.done?'':isMsg()?`<div class="row"><label class="small mute" style="flex:1 1 160px">改派（限該時段上班的人）<select id="f-rehr">${[...new Set([a.hr,...dutyList(a.at)])].map(u=>`<option value="${u}" ${u===a.hr?'selected':''}>${esc(UN(u))}</option>`).join('')}</select></label><button data-a="rebook" style="align-self:end">改派／重新登記</button></div>`:`<div class="row"><span class="sp"></span><button data-a="noans">未接，改約</button><button class="p" data-a="called" ${tent?'disabled':''}>已撥打</button></div>`}</section>`}
+  ${a.done?'':isMsg()?`<div class="row"><label class="small mute" style="flex:1 1 160px">改派<select id="f-rehr">${[...new Set([a.hr,...(dutyList(a.at).length?dutyList(a.at):callers())])].map(u=>`<option value="${u}" ${u===a.hr?'selected':''}>${esc(UN(u))}</option>`).join('')}</select></label><button data-a="rebook" style="align-self:end">改派／重新登記</button></div>`:`<div class="row"><span class="sp"></span><button data-a="noans">未接，改約</button><button class="p" data-a="called" ${tent?'disabled':''}>已撥打</button></div>`}</section>`}
 /* 手機一次只看一天：上方選日期，下面只留那一天的欄位 */
 const calDay=mon=>{const t=Math.round((dayStart(Date.now())-mon)/D);return view.cd>=0&&view.cd<7?view.cd:t>=0&&t<7?t:0};
 const dayChips=(mon,cnt)=>`<div class="cdays" role="group" aria-label="選日期">${[...Array(7)].map((_,i)=>{const d=mon+i*D,n=cnt?cnt(d):0;return `<button type="button" data-a="cday" data-v="${i}" class="${i===calDay(mon)?'on':''} ${d===dayStart(Date.now())?'td':''}"><small>週${WK[i]}</small><b>${new Date(d).getDate()}</b>${n?`<i>${n}</i>`:''}</button>`}).join('')}</div>`;
@@ -1099,17 +1102,15 @@ function calls(){const today=dayStart(Date.now());const mon=weekMon();const msg=
     const who=msg&&U.length?`<span class="who">${U.map(u=>{const full=L1.includes(u)&&L2.includes(u);return `<i class="ini ${u===me.id?'me':''} ${full?'':'part'}" title="${esc(UN(u))}${full?'':'（只有半小時）'}">${esc(UN(u))}</i>`}).join('')}</span>`:'';
     const oth=evAll.length-ev.length?evAll.filter(c=>!callVis(c)&&c.callAppt.at>=d+h*H&&c.callAppt.at<d+(h+.5)*H).length:0;
     return who+pendCell(d,h)+(oth?`<span class="small mute" title="切換到「全部人」可看明細">其他人 ${oth} 通</span>`:'')+ev.filter(c=>c.callAppt.at>=d+h*H&&c.callAppt.at<d+(h+.5)*H).map(c=>{const a=c.callAppt,inner=`${a.confirmed===false?'暫定 ':''}${fmt(a.at).slice(6)} ${esc(c.name)}<br><span class="small">→ ${esc(UN(a.hr))}</span>`,cl=`ev ${a.done?'x':''} ${a.confirmed===false&&!a.done?'tent':''} ${!msg&&a.hr===me.id&&a.confirmed!==false&&!a.done?'mine':''} ${!msg&&a.hr!==me.id&&!a.done&&a.confirmed!==false?'other':''}`,st='';return (1)?`<span class="${cl}" style="${st};cursor:pointer" data-a="editappt" data-id="${c.id}" title="點擊修改">${inner}</span>`:`<span class="${cl}" style="${st}">${inner}</span>`}).join('')};
-  const slot=ts=>{if(!msg)return ' class="slot ro"';if(evAll.some(c=>c.callAppt.at>=ts&&c.callAppt.at<ts+H/2))return ` class="slot ${ts+H/2>Date.now()?'on ':'past '}bk"`;if(ts+H/2<=Date.now())return ' class="slot past" title="已經過了"';const a=dutyList(ts),b2=[],L=[...new Set([...a,...b2])],t0=ts;return L.length&&ts+H/2>Date.now()?` class="slot on${L.includes(me.id)?' mine':''}${msg?'':' ro'}"${msg?` data-slot="${t0}"`:''} title="上班：${esc(L.map(UN).join('、'))}${msg?'｜點擊登記電訪':''}"`:` class="slot off" data-off="1" title="這個時段沒有電話班上班"`};
-  /* 這一週接下來沒有可登記的時段時，直接說原因和下一個有人上班的時間 */
-  const now=Date.now(),open=x=>{const p=x.d.split('-').map(Number);return +new Date(p[0],p[1]-1,p[2],9)+x.s*H/2},O=S.duty.filter(x=>!x.g).map(open).filter(t=>t+H/2>now).sort((a,b)=>a-b),wkEnd=mon+7*D,here=O.some(t=>t>=mon&&t<wkEnd),nx=O.find(t=>t>=wkEnd);
-  const tip=msg&&!here&&wkEnd>now?`<div class="banner callno" role="status"><b>${weekOff?'這一週':'本週接下來'}沒有電話班登記上班，所以不能登記電訪。</b><br><span class="small">${nx?`下一個有人上班的時段是 ${fmt(nx)}。`:'之後幾週也還沒有人排班，請電話班先到「排班」登記時段。'}</span><div class="acts">${nx?`<button class="p" data-a="wkto" data-v="${nx}">跳到那一週</button>`:''}<a class="btn" href="#roster">看排班</a></div></div>`:'';
-  const lg=msg?'<p class="small mute callg"><span><i class="on"></i>可登記</span><span><i class="off"></i>沒有電話班上班</span><span><i></i>已經過了</span></p>':'';
+  /* 訊息班：未來的時段都能點來登記；有人排班就自動指派，沒有排班則登記時選撥打人 */
+  const slot=ts=>{if(!msg)return ' class="slot ro"';if(ts<Date.now()-5*60e3)return ' class="slot off"';const L=dutyList(ts),bk=evAll.some(c=>!c.callAppt.done&&c.callAppt.at>=ts&&c.callAppt.at<ts+H/2);
+    return ` class="slot on${L.includes(me.id)?' mine':''}${bk?' bk2':''}" data-slot="${ts}" title="${L.length?'上班：'+esc(L.map(UN).join('、')):'還沒有人排班，登記時選撥打人'}｜點擊登記電訪"`};
   return shell('calls',`<div class="hdr"><h1>電訪行事曆</h1><span class="sp"></span>${callSeg()}<span class="seg"><button data-a="wk" data-v="-1">← 上週</button><button data-a="wk" data-v="0">本週</button><button data-a="wk" data-v="1">下週 →</button></span></div>
-  ${tip}${agenda}${lg}${weekGrid(mon,[...Array(26)].map((_,i)=>9+i/2),cell,today,slot,d=>ev.filter(c=>!c.callAppt.done&&dayStart(c.callAppt.at)===d).length)}`)}
+  ${agenda}${weekGrid(mon,[...Array(26)].map((_,i)=>9+i/2),cell,today,slot,d=>ev.filter(c=>!c.callAppt.done&&dayStart(c.callAppt.at)===d).length)}`)}
 
 function bookErr(c,t,sel){if(!t||isNaN(t))return '請選擇電訪時間';if(t<Date.now()-5*60e3)return '不能登記已過去的時間';const si=slotIdx(t);if(si<0)return '電訪時段為 9:00–22:00';const L=dutyList(t);
-  if(!L.length)return `${fmtD(t)} ${slotTxt(si)} 沒有電話班登記上班，請改時間，或請電話班先到「排班」登記`;
-  if(sel&&!L.includes(sel))return `${UN(sel)} 在這個時段沒有登記上班`;const hr=sel||pickDuty(t);
+  if(!L.length&&!sel)return '這個時段還沒有人排班，請選撥打人';
+  if(sel&&L.length&&!L.includes(sel))return `${UN(sel)} 在這個時段沒有登記上班`;const hr=sel||pickDuty(t);
   const clash=S.cands.find(o=>o!==c&&o.callAppt&&!o.callAppt.done&&o.callAppt.hr===hr&&Math.abs(o.callAppt.at-t)<15*60e3);
   if(clash)return `${UN(hr)} 在 ${fmt(clash.callAppt.at)} 已有電訪（${clash.name}），請錯開 15 分鐘`;return ''}
 function doBook(c,t,sel,note,conf,info){const err=bookErr(c,t,sel);if(err)return err;const hr=sel||pickDuty(t);
@@ -1119,8 +1120,8 @@ function doBook(c,t,sel,note,conf,info){const err=bookErr(c,t,sel);if(err)return
 function openBook(t,cid,note){const cs=S.cands.filter(c=>c.stage==='invite'&&!c.callAppt).sort((a,b)=>(b.owner===me.id)-(a.owner===me.id));if(cid&&!cs.find(x=>x.id===cid)){const x=byId(cid);if(x)cs.unshift(x)}
   modal('登記電訪',`<label>電訪人<select name="cid" id="f-cid">${cs.map(c=>`<option value="${c.id}" ${c.id===cid?'selected':''}>${esc(c.name)}</option>`).join('')}<option value="new">＋ 新增電訪人（手動建檔）</option></select></label>
   <div id="newc" style="display:${cs.length?'none':'grid'};gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><label>姓名<input name="nn" id="f-nn" placeholder="例：王大明"></label><label>電話<input name="np" id="f-np" inputmode="tel" placeholder="0912-555-000"></label><label>職缺類型<select name="nt" id="f-nt"><option>全職</option><option>兼職</option></select></label><label>TA 族群<select name="nta" id="f-nta">${opts(TAS,'','（未分類）')}</select></label><div class="fl" style="grid-column:1/-1">工作地區／門市（知道再填）${geoSel('','',{id:'f-ng',cname:'gk',name:'gs'})}</div></div>
-  <label>電訪時間（電話班有上班的時段）${slotPicker(t)}</label>
-  <select name="hr" id="f-bthr" style="display:none">${dutyOpts(t)}</select>
+  <label>電訪時間${slotPicker(t)}</label>
+  <label id="bthrw" style="display:${dutyList(t).length?'none':'grid'}">撥打人<select name="hr" id="f-bthr">${dutyOpts(t)}</select></label>
   <p class="small" id="bkduty2" style="margin:0">${dutyTxt(t)}</p>
   <input type="checkbox" name="conf" id="f-btc" checked hidden>
   <label>給電話班的備註<textarea name="note" id="f-btn" placeholder="例如：候選人下班後才方便接">${esc(note||'')}</textarea></label>${upBlock()}`,f=>{
@@ -1397,12 +1398,13 @@ async function offerPage(){const app=document.getElementById('app'),tok=decodeUR
 /* ===== 104 訊息助手、暫緩聯絡 ===== */
 let hlp={msg:'',name:'',res:null,busy:false,err:'',slots:[]};
 const INTENT={agree:['願意電訪','gr'],pick:['已選時段','gr'],other_time:['想改時間','a'],later:['之後才能聯絡','a'],decline:['婉拒','r'],question:['有問題','a'],unclear:['無法判斷','a']};
+/* 近兩週的所有未來時段；有人排班但已約滿的不列 */
 function openSlots(sel){const now=Date.now(),t0=dayStart(now),out=[];
-  for(let d=0;d<14;d++)for(let q=0;q<26;q++){const t=t0+d*D+9*H+q*H/2;if(t<now-5*60e3)continue;const L=dutyList(t);if(!L.length)continue;const bk=S.cands.filter(c=>c.callAppt&&!c.callAppt.done&&c.callAppt.at===t).length;if(bk>=L.length&&t!==sel)continue;out.push(t)}
-  if(sel&&!out.includes(sel)&&!isNaN(sel)&&dutyList(sel).length){out.push(sel);out.sort((a,b)=>a-b)}
+  for(let d=0;d<14;d++)for(let q=0;q<26;q++){const t=t0+d*D+9*H+q*H/2;if(t<now-5*60e3)continue;const L=dutyList(t),bk=S.cands.filter(c=>c.callAppt&&!c.callAppt.done&&c.callAppt.at===t).length;if(L.length&&bk>=L.length&&t!==sel)continue;out.push(t)}
+  if(sel&&!out.includes(sel)&&!isNaN(sel)&&slotIdx(sel)>=0){out.push(sel);out.sort((a,b)=>a-b)}
   return out}
-function dayOpts(list,selDay){const days=[...new Set(list.map(dayStart))];return days.length?days.map(d=>`<option value="${d}" ${d===selDay?'selected':''}>${fmtD(d).slice(5)}（週${WK[wdOf(d)]}）</option>`).join(''):'<option value="">（近兩週沒有電話班登記上班）</option>'}
-function timeOpts(day,list,sel){return list.filter(t=>dayStart(t)===+day).map(t=>`<option value="${toLocalInput(t)}" ${t===sel?'selected':''}>${fmt(t).slice(6)}｜${dutyList(t).map(UN).join('、')||'無人上班'}</option>`).join('')}
+function dayOpts(list,selDay){const days=[...new Set(list.map(dayStart))];return days.length?days.map(d=>`<option value="${d}" ${d===selDay?'selected':''}>${fmtD(d).slice(5)}（週${WK[wdOf(d)]}）</option>`).join(''):'<option value="">（近兩週時段都滿了）</option>'}
+function timeOpts(day,list,sel){return list.filter(t=>dayStart(t)===+day).map(t=>`<option value="${toLocalInput(t)}" ${t===sel?'selected':''}>${fmt(t).slice(6)}｜${dutyList(t).map(UN).join('、')||'未排班'}</option>`).join('')}
 function slotPicker(sel){const list=openSlots(sel),d0=list.length?dayStart(sel&&list.includes(sel)?sel:list[0]):'';
   return `<span class="row" style="gap:8px"><select id="f-bd" style="flex:1">${dayOpts(list,d0)}</select><select name="t" id="f-bt" style="flex:1">${d0===''?'<option value="">—</option>':timeOpts(d0,list,sel)}</select></span>`}
 function freeSlots(){const out=[],now=Date.now(),t0=dayStart(now);
@@ -2073,9 +2075,12 @@ function trashPage(){const q=(view.tq||'').trim(),A=S.trash.slice().sort((a,b)=>
   ${A.length?`<input id="f-tq" type="search" placeholder="搜尋姓名、電話、刪除的人，按 Enter" aria-label="搜尋刪除紀錄" value="${esc(q)}" style="margin-bottom:12px">`:''}
   <div class="stack">${L.slice(0,mx).map(row).join('')||`<p class="mute">${A.length?'沒有符合的紀錄。':'目前沒有刪除紀錄。'}</p>`}</div>${L.length>mx?'<div class="acts"><button data-a="trmore">再看 50 位</button></div>':''}`)}
 document.addEventListener('change',e=>{if(e.target.id==='f-tq'){view.tq=e.target.value.trim();save();render()}});
-/* ---------- 上方工具：搜尋直接跳到人選、鈴鐺列出待辦與時間 ---------- */
+/* ---------- 搜尋直接跳到人選、鈴鐺列出待辦與時間：桌機在左側欄上方，手機在頁首 ---------- */
 const tbIco=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const TB_Q='M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16 16l5 5',TB_B='M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4';
+/* 左側欄收合：只記在這台電腦（view.sc） */
+const sideBtn=()=>`<button type="button" class="bell sdb" data-tb="side" aria-expanded="${!view.sc}" aria-label="${view.sc?'展開選單':'收起選單'}" title="${view.sc?'展開選單':'收起選單'}">${tbIco('M4 5h16v14H4zM9 5v14')}</button>`;
+const tbHost=()=>document.querySelector(isM()?'.app .top':'.app .side');
 /* 不存檔：關掉頁面就清空 */
 let tbQ='',tbOpen='',tbI=-1;
 const tbLi=(href,l,at,sub)=>`<a href="${href}"><b>${l}</b><time>${at?fmt(at):''}</time>${sub?`<small>${sub}</small>`:''}</a>`;
@@ -2091,10 +2096,10 @@ function bellBtn(){if(!isMgr()&&!isHR())return '';const {todo,today}=bellItems()
   return `<button type="button" class="bell tfo" data-tb="find" aria-label="搜尋人選">${tbIco(TB_Q)}</button><div class="tbw"><button type="button" class="bell ${n?'on':''}" data-tb="bell" aria-expanded="${on}" aria-label="${t}" title="${t}">${tbIco(TB_B)}${n?`<b>${n>99?'99+':n}</b>`:''}</button>${on?`<div class="tpop" id="tbbell"><h3>待辦事項 ${n}</h3>${todo.map(x=>tbLi(x.href,x.l,x.at,x.sub)).join('')||'<p class="mute">目前沒有待辦</p>'}${today.length?`<h3>${isHR()?'今天稍後的電訪':'今天稍後的面談'}</h3>${today.map(x=>tbLi(x.href,x.l,x.at,x.sub)).join('')}`:''}</div>`:''}</div>`}
 function tbRes(){const q=tbQ.trim();if(!q)return '';const P=fdParse(q),R=S.cands.map(c=>[c,fdMatch(c,P)]).filter(x=>x[1]).sort((a,b)=>b[1].sc-a[1].sc||(b[0].contactAt||0)-(a[0].contactAt||0));
   return `<div class="tpop" id="tbres">${R.slice(0,7).map(([c,m])=>{const h=m.hit.find(x=>x[1]!=='基本資料');return `<a href="${fdLink(c)}"><b>${fdMark(c.name,m.hit.map(x=>x[0]))}</b><time>${SL[c.stage]}</time>${h?`<small>${esc(h[1])}：${esc(h[2].slice(Math.max(0,h[3]-10),h[3]+30).replace(/\s+/g,' '))}</small>`:''}</a>`}).join('')||'<p class="mute">找不到符合的人</p>'}${R.length?`<a href="#find" data-tb="all"><b>看全部 ${R.length} 位</b><time></time></a>`:''}</div>`}
-const topFind=()=>`<div class="tfd" role="search">${tbIco(TB_Q).replace('width="22" height="22"','width="18" height="18"')}<input id="tbq" type="search" enterkeyhint="search" autocomplete="off" aria-label="搜尋人選" placeholder="搜尋姓名、地區、經歷" value="${esc(tbQ)}"><button type="button" class="tfx" data-tb="close" aria-label="關閉搜尋">×</button><div id="tbrw">${tbOpen==='find'?tbRes():''}</div></div>`;
+const topFind=()=>`<div class="tfd" role="search">${tbIco(TB_Q).replace('width="22" height="22"','width="18" height="18"')}<input id="tbq" type="search" enterkeyhint="search" autocomplete="off" aria-label="搜尋人選" placeholder="${isM()?'搜尋姓名、地區、經歷':'搜尋人選'}" value="${esc(tbQ)}"><button type="button" class="tfx" data-tb="close" aria-label="關閉搜尋">×</button><div id="tbrw">${tbOpen==='find'?tbRes():''}</div></div>`;
 const tbDraw=()=>{const w=document.getElementById('tbrw');tbI=-1;if(w)w.innerHTML=tbOpen==='find'?tbRes():''};
 function tbBell(){const w=document.querySelector('.tbw');if(!w)return;const t=document.createElement('div');t.innerHTML=bellBtn();w.replaceWith(t.querySelector('.tbw'))}
-function tbClose(clear){const was=tbOpen;tbOpen='';if(clear){tbQ='';const i=document.getElementById('tbq');if(i)i.value=''}document.querySelector('.top')?.classList.remove('fdon');tbDraw();if(was==='bell')tbBell()}
+function tbClose(clear){const was=tbOpen;tbOpen='';if(clear){tbQ='';const i=document.getElementById('tbq');if(i)i.value=''}tbHost()?.classList.remove('fdon');tbDraw();if(was==='bell')tbBell()}
 function tbAll(){view.fq=tbQ.trim();view.fmax=30;view.lc=view.fst=view.ftag=view.fany='';document.activeElement?.blur();tbClose(true);save();if(location.hash==='#find')render();else location.hash='find'}
 document.addEventListener('input',e=>{if(e.target.id!=='tbq')return;tbQ=e.target.value;tbOpen='find';if(!e.isComposing)tbDraw()});
 document.addEventListener('compositionend',e=>{if(e.target.id==='tbq'){tbQ=e.target.value;tbDraw()}});
@@ -2105,7 +2110,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tbOpen){const b=tbO
   else if(e.key==='Enter'){e.preventDefault();if(L[tbI])L[tbI].click();else if(tbQ.trim())tbAll()}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tb]'),k=t?.dataset.tb;
   if(k==='bell'){const o=tbOpen==='bell';tbClose();if(!o){tbOpen='bell';tbBell()}return}
-  if(k==='find'){tbClose();document.querySelector('.top').classList.add('fdon');document.getElementById('tbq').focus();return}
+  if(k==='side'){tbClose();view.sc=!view.sc;try{localStorage.setItem(VKEY,JSON.stringify(view))}catch(x){}document.querySelector('.app .side').classList.toggle('sc',view.sc);const l=view.sc?'展開選單':'收起選單';t.setAttribute('aria-expanded',!view.sc);t.setAttribute('aria-label',l);t.title=l;return}
+  if(k==='find'){tbClose();tbHost().classList.add('fdon');document.getElementById('tbq').focus();return}
   if(k==='close')return tbClose(true);
   if(k==='all'){e.preventDefault();return tbAll()}
   if(e.target.closest('.tpop a')){document.activeElement?.blur();return tbClose(true)}
@@ -2576,7 +2582,6 @@ ACT_PARTS.push(({e,b,a,c})=>({
    delst(){S.statuses.splice(+b.dataset.i,1);save();render()},
    copyweek(){const mon=weekMon();let n=0;for(let i=0;i<7;i++){const t=mon+i*D;if(t<dayStart(Date.now()))continue;const k=dkey(t+12*H),k0=dkey(t-7*D+12*H);for(let q=0;q<26;q++)if(S.duty.some(x=>x.u===me.id&&x.d===k0&&x.s===q&&!x.g===!isMsg())&&!S.duty.some(x=>x.u===me.id&&x.d===k&&x.s===q&&!x.g===!isMsg())){S.duty.push(Object.assign({u:me.id,d:k,s:q},(isMsg()?{g:'m'}:{})));n++}}save();render();toast(n?`已複製上週 ${n/2} 小時`:'沒有可複製的班（上週沒登記，或今天以後都已登記）')},
    clearweek(){const mon=weekMon();let n=0,skip=0;for(let i=0;i<7;i++){const t=mon+i*D;if(t<dayStart(Date.now()))continue;const k=dkey(t+12*H);for(let q=0;q<26;q++){const j=S.duty.findIndex(x=>x.u===me.id&&x.d===k&&x.s===q&&!x.g===!isMsg());if(j<0)continue;if(!isMsg()&&dutyBusy(me.id,k,q).length){skip++;continue}S.duty.splice(j,1);n++}}save();render();toast(`已清除 ${n/2} 小時${skip?`，${skip} 個半小時已有電訪預約，保留`:''}`)},
-   wkto(){weekOff=Math.round((dayStart(+b.dataset.v)-wdOf(+b.dataset.v)*D-(dayStart(Date.now())-wdOf(Date.now())*D))/(7*D));view.cd=wdOf(+b.dataset.v);render()},
    goroster(){location.hash='roster'},
    addsent(){const d=val('f-sd'),n=Math.floor(+val('f-sn'));if(!d||d>toLocalDate(Date.now()))return toast('日期不可空白或晚於今天');if(!(n>=1&&n<=500))return toast('人數請填 1–500');S.outreach.push({id:uid('o'),d,u:me.id,n,kind:val('f-sk'),note:val('f-snote').trim()});save();render();toast(`已登記 ${n} 人`)},
    delsent(){S.outreach=S.outreach.filter(x=>!(x.id===b.dataset.id&&x.u===me.id));save();render()},
@@ -2629,8 +2634,7 @@ ACT_PARTS.push(({b,c})=>({
 /* 點擊分派：把各 29x-actions-*.js 的動作表合併後依 data-a 執行 */
 document.addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');if(go&&!e.target.closest('select')){location.hash='cand-'+go.dataset.go;return}
-  const off=e.target.closest('[data-off]');if(off){toast('這個時段沒有電話班上班，請先看「排班」');return}
-  const sl=e.target.closest('[data-slot]');if(sl&&!e.target.closest('a')){openBook(+sl.dataset.slot);return}
+  const sl=e.target.closest('[data-slot]');if(sl&&!e.target.closest('a,[data-a]')){openBook(+sl.dataset.slot);return}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;const c=cur();
   const A=Object.assign({},...ACT_PARTS.map(f=>f({e,b,a,c})));
   if(A[a]){e.preventDefault&&a!=='poolview'&&e.preventDefault();A[a]()}
@@ -2656,7 +2660,7 @@ document.addEventListener('change',e=>{const t=e.target;const c=cur();
   if(t.dataset.hc){const H0=S.storeHC&&S.storeHC.rows?S.storeHC:(S.storeHC=JSON.parse(JSON.stringify(DEF_STOREHC)));H0.rows=hcRows().map(x=>({...x}));const r=H0.rows.find(x=>x.code===t.dataset.c);if(r){r[t.dataset.hc]=Math.max(0,+t.value||0);save();rgRe()}return}
   if(t.dataset.rg){const n=t.dataset.n,es=S.regions||(S.regions={}),g=es[n]||(es[n]={need:hcNeed()[n]||0,focus:false,note:''});if(t.dataset.rg==='need'){g.need=Math.max(0,+t.value||0);g.manual=true}else if(t.dataset.rg==='focus')g.focus=t.checked;else g.note=t.value.trim();save();rgRe();return}
   if(t.id==='f-bd'){const bt=document.getElementById('f-bt');if(bt){bt.innerHTML=timeOpts(t.value,openSlots(),0);bt.dispatchEvent(new Event('change',{bubbles:true}))}return}
-  if(t.id==='f-bt'){const el=document.getElementById('bkduty2'),sh=document.getElementById('f-bthr');if(el&&t.value){const ts=+new Date(t.value);el.innerHTML=dutyTxt(ts);if(sh)sh.innerHTML=dutyOpts(ts,sh.value)}return}
+  if(t.id==='f-bt'){const el=document.getElementById('bkduty2'),sh=document.getElementById('f-bthr');if(el&&t.value){const ts=+new Date(t.value);el.innerHTML=dutyTxt(ts);if(sh)sh.innerHTML=dutyOpts(ts,sh.value);const w=document.getElementById('bthrw');if(w)w.style.display=dutyList(ts).length?'none':'grid'}return}
   if(t.id==='f-bk'){const el=document.getElementById('bkduty'),sh=document.getElementById('f-bkhr');if(el&&t.value){const ts=+new Date(t.value);el.innerHTML=dutyTxt(ts);if(sh)sh.innerHTML=dutyOpts(ts,sh.value)}return}
   if(t.dataset.scr){const arr=S.scripts[t.dataset.scr];if(t.checked)arr.push(t.dataset.q);else S.scripts[t.dataset.scr]=arr.filter(x=>x!==t.dataset.q);save();render()}
 });

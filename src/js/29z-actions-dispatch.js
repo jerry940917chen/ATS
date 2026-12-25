@@ -1,8 +1,7 @@
 /* 點擊分派：把各 29x-actions-*.js 的動作表合併後依 data-a 執行 */
 document.addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');if(go&&!e.target.closest('select')){location.hash='cand-'+go.dataset.go;return}
-  const off=e.target.closest('[data-off]');if(off){toast('這個時段沒有電話班上班，請先看「排班」');return}
-  const sl=e.target.closest('[data-slot]');if(sl&&!e.target.closest('a')){openBook(+sl.dataset.slot);return}
+  const sl=e.target.closest('[data-slot]');if(sl&&!e.target.closest('a,[data-a]')){openBook(+sl.dataset.slot);return}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;const c=cur();
   const A=Object.assign({},...ACT_PARTS.map(f=>f({e,b,a,c})));
   if(A[a]){e.preventDefault&&a!=='poolview'&&e.preventDefault();A[a]()}
@@ -28,7 +27,7 @@ document.addEventListener('change',e=>{const t=e.target;const c=cur();
   if(t.dataset.hc){const H0=S.storeHC&&S.storeHC.rows?S.storeHC:(S.storeHC=JSON.parse(JSON.stringify(DEF_STOREHC)));H0.rows=hcRows().map(x=>({...x}));const r=H0.rows.find(x=>x.code===t.dataset.c);if(r){r[t.dataset.hc]=Math.max(0,+t.value||0);save();rgRe()}return}
   if(t.dataset.rg){const n=t.dataset.n,es=S.regions||(S.regions={}),g=es[n]||(es[n]={need:hcNeed()[n]||0,focus:false,note:''});if(t.dataset.rg==='need'){g.need=Math.max(0,+t.value||0);g.manual=true}else if(t.dataset.rg==='focus')g.focus=t.checked;else g.note=t.value.trim();save();rgRe();return}
   if(t.id==='f-bd'){const bt=document.getElementById('f-bt');if(bt){bt.innerHTML=timeOpts(t.value,openSlots(),0);bt.dispatchEvent(new Event('change',{bubbles:true}))}return}
-  if(t.id==='f-bt'){const el=document.getElementById('bkduty2'),sh=document.getElementById('f-bthr');if(el&&t.value){const ts=+new Date(t.value);el.innerHTML=dutyTxt(ts);if(sh)sh.innerHTML=dutyOpts(ts,sh.value)}return}
+  if(t.id==='f-bt'){const el=document.getElementById('bkduty2'),sh=document.getElementById('f-bthr');if(el&&t.value){const ts=+new Date(t.value);el.innerHTML=dutyTxt(ts);if(sh)sh.innerHTML=dutyOpts(ts,sh.value);const w=document.getElementById('bthrw');if(w)w.style.display=dutyList(ts).length?'none':'grid'}return}
   if(t.id==='f-bk'){const el=document.getElementById('bkduty'),sh=document.getElementById('f-bkhr');if(el&&t.value){const ts=+new Date(t.value);el.innerHTML=dutyTxt(ts);if(sh)sh.innerHTML=dutyOpts(ts,sh.value)}return}
   if(t.dataset.scr){const arr=S.scripts[t.dataset.scr];if(t.checked)arr.push(t.dataset.q);else S.scripts[t.dataset.scr]=arr.filter(x=>x!==t.dataset.q);save();render()}
 });

@@ -1,6 +1,9 @@
-/* ---------- 上方工具：搜尋直接跳到人選、鈴鐺列出待辦與時間 ---------- */
+/* ---------- 搜尋直接跳到人選、鈴鐺列出待辦與時間：桌機在左側欄上方，手機在頁首 ---------- */
 const tbIco=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const TB_Q='M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16 16l5 5',TB_B='M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4';
+/* 左側欄收合：只記在這台電腦（view.sc） */
+const sideBtn=()=>`<button type="button" class="bell sdb" data-tb="side" aria-expanded="${!view.sc}" aria-label="${view.sc?'展開選單':'收起選單'}" title="${view.sc?'展開選單':'收起選單'}">${tbIco('M4 5h16v14H4zM9 5v14')}</button>`;
+const tbHost=()=>document.querySelector(isM()?'.app .top':'.app .side');
 /* 不存檔：關掉頁面就清空 */
 let tbQ='',tbOpen='',tbI=-1;
 const tbLi=(href,l,at,sub)=>`<a href="${href}"><b>${l}</b><time>${at?fmt(at):''}</time>${sub?`<small>${sub}</small>`:''}</a>`;
@@ -16,10 +19,10 @@ function bellBtn(){if(!isMgr()&&!isHR())return '';const {todo,today}=bellItems()
   return `<button type="button" class="bell tfo" data-tb="find" aria-label="搜尋人選">${tbIco(TB_Q)}</button><div class="tbw"><button type="button" class="bell ${n?'on':''}" data-tb="bell" aria-expanded="${on}" aria-label="${t}" title="${t}">${tbIco(TB_B)}${n?`<b>${n>99?'99+':n}</b>`:''}</button>${on?`<div class="tpop" id="tbbell"><h3>待辦事項 ${n}</h3>${todo.map(x=>tbLi(x.href,x.l,x.at,x.sub)).join('')||'<p class="mute">目前沒有待辦</p>'}${today.length?`<h3>${isHR()?'今天稍後的電訪':'今天稍後的面談'}</h3>${today.map(x=>tbLi(x.href,x.l,x.at,x.sub)).join('')}`:''}</div>`:''}</div>`}
 function tbRes(){const q=tbQ.trim();if(!q)return '';const P=fdParse(q),R=S.cands.map(c=>[c,fdMatch(c,P)]).filter(x=>x[1]).sort((a,b)=>b[1].sc-a[1].sc||(b[0].contactAt||0)-(a[0].contactAt||0));
   return `<div class="tpop" id="tbres">${R.slice(0,7).map(([c,m])=>{const h=m.hit.find(x=>x[1]!=='基本資料');return `<a href="${fdLink(c)}"><b>${fdMark(c.name,m.hit.map(x=>x[0]))}</b><time>${SL[c.stage]}</time>${h?`<small>${esc(h[1])}：${esc(h[2].slice(Math.max(0,h[3]-10),h[3]+30).replace(/\s+/g,' '))}</small>`:''}</a>`}).join('')||'<p class="mute">找不到符合的人</p>'}${R.length?`<a href="#find" data-tb="all"><b>看全部 ${R.length} 位</b><time></time></a>`:''}</div>`}
-const topFind=()=>`<div class="tfd" role="search">${tbIco(TB_Q).replace('width="22" height="22"','width="18" height="18"')}<input id="tbq" type="search" enterkeyhint="search" autocomplete="off" aria-label="搜尋人選" placeholder="搜尋姓名、地區、經歷" value="${esc(tbQ)}"><button type="button" class="tfx" data-tb="close" aria-label="關閉搜尋">×</button><div id="tbrw">${tbOpen==='find'?tbRes():''}</div></div>`;
+const topFind=()=>`<div class="tfd" role="search">${tbIco(TB_Q).replace('width="22" height="22"','width="18" height="18"')}<input id="tbq" type="search" enterkeyhint="search" autocomplete="off" aria-label="搜尋人選" placeholder="${isM()?'搜尋姓名、地區、經歷':'搜尋人選'}" value="${esc(tbQ)}"><button type="button" class="tfx" data-tb="close" aria-label="關閉搜尋">×</button><div id="tbrw">${tbOpen==='find'?tbRes():''}</div></div>`;
 const tbDraw=()=>{const w=document.getElementById('tbrw');tbI=-1;if(w)w.innerHTML=tbOpen==='find'?tbRes():''};
 function tbBell(){const w=document.querySelector('.tbw');if(!w)return;const t=document.createElement('div');t.innerHTML=bellBtn();w.replaceWith(t.querySelector('.tbw'))}
-function tbClose(clear){const was=tbOpen;tbOpen='';if(clear){tbQ='';const i=document.getElementById('tbq');if(i)i.value=''}document.querySelector('.top')?.classList.remove('fdon');tbDraw();if(was==='bell')tbBell()}
+function tbClose(clear){const was=tbOpen;tbOpen='';if(clear){tbQ='';const i=document.getElementById('tbq');if(i)i.value=''}tbHost()?.classList.remove('fdon');tbDraw();if(was==='bell')tbBell()}
 function tbAll(){view.fq=tbQ.trim();view.fmax=30;view.lc=view.fst=view.ftag=view.fany='';document.activeElement?.blur();tbClose(true);save();if(location.hash==='#find')render();else location.hash='find'}
 document.addEventListener('input',e=>{if(e.target.id!=='tbq')return;tbQ=e.target.value;tbOpen='find';if(!e.isComposing)tbDraw()});
 document.addEventListener('compositionend',e=>{if(e.target.id==='tbq'){tbQ=e.target.value;tbDraw()}});
@@ -30,7 +33,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tbOpen){const b=tbO
   else if(e.key==='Enter'){e.preventDefault();if(L[tbI])L[tbI].click();else if(tbQ.trim())tbAll()}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tb]'),k=t?.dataset.tb;
   if(k==='bell'){const o=tbOpen==='bell';tbClose();if(!o){tbOpen='bell';tbBell()}return}
-  if(k==='find'){tbClose();document.querySelector('.top').classList.add('fdon');document.getElementById('tbq').focus();return}
+  if(k==='side'){tbClose();view.sc=!view.sc;try{localStorage.setItem(VKEY,JSON.stringify(view))}catch(x){}document.querySelector('.app .side').classList.toggle('sc',view.sc);const l=view.sc?'展開選單':'收起選單';t.setAttribute('aria-expanded',!view.sc);t.setAttribute('aria-label',l);t.title=l;return}
+  if(k==='find'){tbClose();tbHost().classList.add('fdon');document.getElementById('tbq').focus();return}
   if(k==='close')return tbClose(true);
   if(k==='all'){e.preventDefault();return tbAll()}
   if(e.target.closest('.tpop a')){document.activeElement?.blur();return tbClose(true)}
