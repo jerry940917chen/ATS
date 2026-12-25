@@ -9,6 +9,8 @@ const call = async (method, path, body) => {
 };
 module.exports = async (req, res) => {
   res.setHeader('cache-control', 'no-store');
+  // 若在 Vercel 設了 CRON_SECRET，只接受排程帶的 Authorization: Bearer <CRON_SECRET>（Vercel Cron 會自動帶）；沒設則維持原行為
+  if (process.env.CRON_SECRET && req.headers.authorization !== 'Bearer ' + process.env.CRON_SECRET) return res.status(401).json({ ok: false, error: '未授權' });
   try {
     let deleted = 0, left = 0;
     for (let i = 0; i < 5; i++) {

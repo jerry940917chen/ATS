@@ -45,7 +45,7 @@ ACT_PARTS.push(({e,b,a,c})=>({
    impfill(){const t=val('f-chat');if(!t.trim())return toast('沒有內容');const x=window.__amMode?window.__amx:impData()?.list?.[+b.dataset.i];
      const cp=()=>navigator.clipboard.writeText(t).then(()=>true,()=>false);
      if(x&&x.url){cp().then(ok=>{toast(ok?'訊息已複製，在 104 輸入框貼上後確認並自己按傳送':'請自行複製上方訊息');});if(!window.open(x.url+'#atsfill='+encodeURIComponent(t),'_blank'))toast('瀏覽器擋住了新分頁，請允許彈出視窗')}
-     else if(window.opener&&!window.opener.closed){window.opener.postMessage({ats:'fill',name:x?.name||'',text:t},'*');toast('已填入 104 輸入框，請確認後自己按傳送')}
+     else if(window.opener&&!window.opener.closed){['https://vip.104.com.tw','https://pda.104.com.tw','https://www.104.com.tw'].forEach(o=>window.opener.postMessage({ats:'fill',name:x?.name||'',text:t},o));toast('已填入 104 輸入框，請確認後自己按傳送')}
      else cp().then(()=>toast('已複製，請到 104 貼上'),()=>toast('請手動複製'))},
    chatcopy(){navigator.clipboard.writeText(val('f-chat')).then(()=>toast('已複製'),()=>toast('無法自動複製，請手動選取'))},
    impsent(){const d=window.__amMode?{list:[window.__amx]}:impData();if(!d)return;const ix=+b.dataset.i,x=d.list[ix],cat=(!window.__amMode&&impK[ix]===3)||(window.__amMode?window.__amcl:(impCls.res?.[ix]||{})).cat===3?3:2;
