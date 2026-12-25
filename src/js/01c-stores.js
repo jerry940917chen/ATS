@@ -12,6 +12,20 @@ const tw2=n=>String(n||'').replace(/臺/g,'台');
 /* 地區標籤：只用人選定的地區（或已排面談的門市），不從居住地、回答推測。電訪時一定要問到並選好 */
 const cntyIn=s=>{const t=tw2(s);return COUNTIES.map(n=>{const a=tw2(n),i=t.indexOf(a),j=/^(新竹|嘉義)/.test(a)?-1:t.indexOf(a.slice(0,2));return [n,i>=0?i:j]}).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1]).map(x=>x[0])};
 const cntyOk=s=>{for(const p of String(s||'').split(/[，,。；;\n｜]|但是?/)){if(/不行|不可|無法|不能|不方便|沒辦法|太遠|不考慮|除了/.test(p))continue;const k=cntyIn(p)[0];if(k)return k}return ''};
+/* 電訪時對方明講的縣市／行政區／門市（先講的優先，跳過說不行的）；只用來預先帶入通過視窗，主管可以換，不看居住地 */
+const NO_LOC=/不行|不可|無法|不能|不方便|沒辦法|太遠|不考慮|除了|不想|不要/;
+const PRE2=COUNTIES.map(n=>tw2(n).slice(0,2));
+function locSaid(s,only=''){for(const p of tw2(s).split(/[，,。；;\n｜]|但是?/)){if(NO_LOC.test(p))continue;
+    const c0=cntyIn(p)[0]||'',ci=c0?p.indexOf(tw2(c0).slice(0,2)):-1,L=ST_ALL.filter(x=>!only||x.county===only),hit=[];
+    L.forEach(x=>{const n=tw2(x.name),b=n.slice(0,-1),d=tw2(x.dist).slice(0,-1);let i=p.indexOf(n);if(i<0&&b.length>2)i=p.indexOf(b);if(i>=0)return hit.push([i,x.county,x.name]);
+      if(d.length<2||d==='中正'||PRE2.includes(d))return;i=p.indexOf(d);if(i>=0)hit.push([i,x.county,L.filter(y=>tw2(y.dist)===tw2(x.dist)&&y.county===x.county).length===1?x.name:''])});
+    hit.sort((a,b)=>a[0]-b[0]||b[2].length-a[2].length);
+    const h=hit.find(x=>!c0||x[1]===c0||x[0]<ci);if(h)return {county:h[1],store:h[2]};if(c0&&(!only||c0===only))return {county:c0,store:''}}
+  return {county:'',store:''}}
+function phoneLoc(c){const l=locOf(c);if(l.store)return {...l,src:''};
+  const T=[kcOf(c).v.area,pcAns(c,'q11'),(recOf(c)?.items||[]).filter(x=>/地區|交通/.test(x.k||'')).map(x=>x.t||'').join('。')].filter(t=>t&&!/沒有提到/.test(t));
+  for(const t of T){const g=locSaid(t,l.county);if(g.county)return {county:l.county||g.county,store:g.store,src:t}}
+  return {...l,src:T[0]||''}}
 function locOf(c){const s=c.store||'',k=c.county||stOf(s)?.county||'';if(k||s)return {county:k,store:s,sure:true};
   const iv=c.interview?.store;if(iv&&iv!=='其他')return {county:stOf(iv)?.county||'',store:iv,sure:true};
   return {county:'',store:'',sure:false}}

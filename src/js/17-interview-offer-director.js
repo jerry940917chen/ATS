@@ -25,7 +25,7 @@ function mgCards(c){if(!isMgr())return '';if(c.stage==='later')return laterCard(
   let oc;
   if(o){const mail=c.email?`mailto:${c.email}?subject=${encodeURIComponent('特力屋面試時間邀請')}&body=${encodeURIComponent(offMsg(c,o))}`:'';
     oc=`<p class="small" style="margin:4px 0">門市：<b>${esc(o.store)}</b></p><ul style="margin:0;padding-left:20px">${o.slots.map(t=>`<li>${offFull(t)}${o.chosen===t?' <span class="pill gr">應徵者已選</span>':''}</li>`).join('')}</ul>
-    <p class="small" style="margin:6px 0">${o.chosen?'已排入面試行事曆。':o.answeredAt?'應徵者表示這些時間不方便，請重新提供時段或聯絡對方。':'等待應徵者選擇。'}${o.reply?`<br>應徵者留言：${esc(o.reply)}`:''}</p>
+    <p class="small" style="margin:6px 0">${o.chosen?'已存為面談時間。':o.answeredAt?'應徵者表示這些時間不方便，請重新提供時段或聯絡對方。':'等待應徵者選擇。'}${o.reply?`<br>應徵者留言：${esc(o.reply)}`:''}</p>
     <div class="acts"><button data-a="offcopy" data-id="${c.id}">複製通知訊息</button>${mail?`<a class="btn" href="${esc(mail)}">用 Email 寄出</a>`:'<span class="small mute">填 Email 後可直接寄信</span>'}<button data-a="offnew" data-id="${c.id}">重新提供時段</button></div>
     <p class="small mute" style="margin:6px 0 0">連結：${esc(offLink(o))}</p>`}
   else oc=passed?`<p class="small mute" style="margin:4px 0 8px">選擇門市與可面試時段，系統產生通知訊息與選時間連結。</p><div class="acts"><button class="p" data-a="offnew" data-id="${c.id}">選門市並提供面試時段</button></div>`:'<p class="small mute" style="margin:4px 0">通過後可在這裡選門市與面試時段。</p>';

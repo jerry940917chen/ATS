@@ -12,9 +12,8 @@ function bellItems(){const now=Date.now(),td=dayStart(now),row=([,,l,c,d,hr,at])
   if(isHR()){const {T,trk}=hrTodo();return {todo:T.concat(trk).map(row),today:isMsg()?[]:S.cands.filter(c=>c.callAppt&&!c.callAppt.done&&c.callAppt.hr===me.id&&c.stage!=='reject'&&c.callAppt.at>now&&dayStart(c.callAppt.at)===td).sort((a,b)=>a.callAppt.at-b.callAppt.at).map(c=>({href:'#phone-'+c.id,l:esc(c.name)+'｜電訪',at:c.callAppt.at,sub:c.callAppt.confirmed===false?'暫定':''}))}}
   const L=[];
   S.cands.filter(c=>c.review?.state==='pending').sort((a,b)=>a.review.sentAt-b.review.sentAt).forEach(c=>L.push({href:fdLink(c),l:esc(c.name)+'｜待審核',at:c.review.sentAt,sub:esc(UN(c.owner))+' 送審'}));
-  bellList().forEach(c=>L.push({href:'#confirm',l:esc(c.name)+'｜通過滿 2 天還沒排面談',at:passAt(c),sub:''}));
-  resTodo().forEach(c=>L.push({href:'#result',l:esc(c.name)+'｜待填面談結果',at:c.interview.at,sub:esc(c.interview.store||'')}));
-  return {todo:L,today:S.cands.filter(c=>c.stage==='interview'&&c.interview?.at>now&&dayStart(c.interview.at)===td).sort((a,b)=>a.interview.at-b.interview.at).map(c=>({href:'#calendar',l:esc(c.name)+'｜面談',at:c.interview.at,sub:esc(c.interview.store||'')}))}}
+  resTodo().forEach(c=>L.push({href:'#result-todo',l:esc(c.name)+(c.interview?.at?'｜待填面談結果':'｜通過滿 2 天，確認進度'),at:resT(c),sub:esc(c.interview?.store||'')}));
+  return {todo:L,today:S.cands.filter(c=>c.stage==='interview'&&c.interview?.at>now&&dayStart(c.interview.at)===td).sort((a,b)=>a.interview.at-b.interview.at).map(c=>({href:'#result-soon',l:esc(c.name)+'｜面談',at:c.interview.at,sub:esc(c.interview.store||'')}))}}
 const findBtn=()=>isMgr()||isHR()?`<button type="button" class="bell tfo" data-tb="find" aria-label="搜尋人選" title="搜尋人選">${tbIco(TB_Q)}</button>`:'';
 function bellBtn(){if(!isMgr()&&!isHR())return '';const {todo,today}=bellItems(),n=todo.length,on=tbOpen==='bell',t=n?`待辦 ${n} 件`:'沒有待辦';
   return `<div class="tbw"><button type="button" class="bell ${n?'on':''}" data-tb="bell" aria-expanded="${on}" aria-label="${t}" title="${t}">${tbIco(TB_B)}${n?`<b>${n>99?'99+':n}</b>`:''}</button>${on?`<div class="tpop" id="tbbell"><h3>待辦事項 ${n}</h3>${todo.map(x=>tbLi(x.href,x.l,x.at,x.sub)).join('')||'<p class="mute">目前沒有待辦</p>'}${today.length?`<h3>${isHR()?'今天稍後的電訪':'今天稍後的面談'}</h3>${today.map(x=>tbLi(x.href,x.l,x.at,x.sub)).join('')}`:''}</div>`:''}</div>`}
