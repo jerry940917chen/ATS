@@ -4,38 +4,37 @@ const AI_TAG='<span class="aitag">AI 生成</span>';
 const aiBusy=new Set();
 async function aiJob(key,fn){if(aiBusy.has(key))return;aiBusy.add(key);render();try{await fn()}catch(e){toast('AI 失敗：'+(e.message||e))}finally{aiBusy.delete(key);render()}}
 /* 履歷預審 */
-const FIT_W=.3;/* 匹配度＝電訪 70%＋履歷預審 30%；沒有預審分數時只看電訪 */
-const scrOf=c=>c.ai?.screen||null;
-/* 電訪分數：由圖卡九項判斷加總，符合拿滿分、待確認一半、不符 0 分。改判斷，分數跟著變 */
-const KC_W={exp:20,drive:15,field:15,shift:15,mode:10,car:10,talk:5,heart:5,diy:5},KC_P={yes:1,ask:.5,no:0};
+/* 配分、比重、門檻都來自評分標準（27b-rubric.js），改了標準，分數立刻跟著變 */
+const scrOf=(c,R)=>{const s=c.ai?.screen;return !s?null:s.crit?{...s,score:rbScr(s.crit,rbR(R))}:s};
+/* 電訪分數：由圖卡九項判斷加總，符合拿滿分、待確認依評分標準、不符 0 分。改判斷，分數跟著變 */
 const phRub=c=>!!(c.kc?.aiAt||kcHas(c));
-const phFit=c=>{if(!phRub(c))return +c.summary?.fit||0;const m=kcOf(c).m;return Math.round(Object.entries(KC_W).reduce((a,[k,w])=>a+w*KC_P[m[k]],0))};
-function fitWhy(c){const rows=[],J=m=>`<span class="pill ${KC_M[m][1]}">${KC_M[m][0]}</span>`,row=(t,m,w,ev)=>`<tr><td><b>${esc(t)}</b></td><td>${J(m)}</td><td class="nw">${w*KC_P[m]}／${w}</td><td>${ev}</td></tr>`,tb=r=>`<table class="keep fwt"><thead><tr><th>項目</th><th>判斷</th><th>得分</th><th>依據</th></tr></thead><tbody>${r.join('')}</tbody></table>`,sc=scrOf(c),f=phFit(c);
-  if(phRub(c)){const d=kcOf(c),R=c.kc?.r||{},E=c.kc?.ed||{};KC_CRIT.forEach(([k,t])=>{const ev=(!E[k]&&R[k]||[]).map(x=>`<div>${esc(x.t)}${x.s?`<span class="mute">原話「${esc(x.s)}」</span>`:''}</div>`).join('')||(d.v[k]?esc(d.v[k]):'<span class="mute">電訪沒有提到</span>');rows.push(row(t,d.m[k],KC_W[k],ev+(E['m_'+k]?`<div class="mute">${esc(c.kc.by||'')} 改過判斷</div>`:'')))})}
+const phFit=(c,R)=>{if(!phRub(c))return +c.summary?.fit||0;const m=kcOf(c).m,r=rbR(R);return Math.round(RB_PH.reduce((a,[k])=>a+rbPt(m[k],r.ph[k],r),0))};
+function fitWhy(c){const B=rb(),rows=[],J=m=>`<span class="pill ${KC_M[m][1]}">${KC_M[m][0]}</span>`,row=(t,m,w,ev)=>`<tr><td><b>${esc(t)}</b></td><td>${J(m)}</td><td class="nw">${rbN(rbPt(m,w,B))}／${w}</td><td>${ev}</td></tr>`,tb=r=>`<table class="keep fwt"><thead><tr><th>項目</th><th>判斷</th><th>得分</th><th>依據</th></tr></thead><tbody>${r.join('')}</tbody></table>`,sc=scrOf(c),f=phFit(c);
+  if(phRub(c)){const d=kcOf(c),R=c.kc?.r||{},E=c.kc?.ed||{};KC_CRIT.forEach(([k,t])=>{const ev=(!E[k]&&R[k]||[]).map(x=>`<div>${esc(x.t)}${x.s?`<span class="mute">原話「${esc(x.s)}」</span>`:''}</div>`).join('')||(d.v[k]?esc(d.v[k]):'<span class="mute">電訪沒有提到</span>');rows.push(row(t,d.m[k],B.ph[k],ev+(E['m_'+k]?`<div class="mute">${esc(c.kc.by||'')} 改過判斷</div>`:'')))})}
   return `<details class="zd fww"><summary><b>分數怎麼算</b></summary><h4>電訪 ${f} 分</h4>${rows.length?tb(rows):'<p class="small mute">這是舊的 AI 分數，沒有逐項依據。貼上逐字稿整理圖卡後，會改成逐項計分。</p>'}
-  ${sc?.score!=null?`<h4>履歷 ${sc.score} 分</h4>${sc.crit?tb(sc.crit.map(x=>row(x.t,x.m,x.w,x.e?`履歷寫「${esc(x.e)}」`:'<span class="mute">履歷沒有寫到</span>'))):'<p class="small mute">這是舊的 AI 分數，沒有逐項依據。按「重新預審」會改成逐項計分。</p>'}`:''}
-  <p class="small mute">符合拿滿分，待確認拿一半，不符 0 分，由系統加總。${sc?.score!=null?`匹配度＝電訪 ${f}×70%＋履歷 ${sc.score}×30%＝${fitOf(c)}。`:'還沒有履歷分數，匹配度就是電訪分數。'}</p></details>`}
-const fitOf=c=>{const f=phFit(c),r=scrOf(c)?.score;return r==null?f:Math.round(f*(1-FIT_W)+r*FIT_W)};
-const fitNote=c=>{const r=scrOf(c)?.score;return r==null||!c.summary?'':`<div class="small mute">電訪 ${phFit(c)}×70%＋履歷 ${r}×30%</div>`};
+  ${sc?.score!=null?`<h4>履歷 ${sc.score} 分</h4>${sc.crit?tb(sc.crit.map(x=>row(x.t,x.m,B.rs[x.k]??x.w,x.e?`履歷寫「${esc(x.e)}」`:'<span class="mute">履歷沒有寫到</span>'))):'<p class="small mute">這是舊的 AI 分數，沒有逐項依據。按「重新預審」會改成逐項計分。</p>'}`:''}
+  <p class="small mute">符合拿滿分，待確認拿 ${B.ask}%，不符 0 分，由系統加總。${sc?.score!=null?`匹配度＝電訪 ${f}×${100-B.rw}%＋履歷 ${sc.score}×${B.rw}%＝${fitOf(c)}。`:'還沒有履歷分數，匹配度就是電訪分數。'}<a href="#rubric">${isMgr()?'調整評分標準':'看評分標準'}</a></p></details>`}
+const fitOf=(c,R)=>{const B=rbR(R),f=phFit(c,B),r=scrOf(c,B)?.score;return r==null?f:Math.round((f*(100-B.rw)+r*B.rw)/100)};
+const fitNote=c=>{const r=scrOf(c)?.score;return r==null||!c.summary?'':`<div class="small mute">電訪 ${phFit(c)}×${100-rb().rw}%＋履歷 ${r}×${rb().rw}%</div>`};
 const resumeSrc=c=>[c.resumeText,c.pre].map(x=>String(x||'').trim()).filter(Boolean).join('\n').split(c.name).join('');
 const canScreen=c=>resumeSrc(c).length>=30;
 const rvLocked=c=>!!c.review&&c.review.state!=='followup';
 const aiQs=c=>(scrOf(c)?.qs||[]).map(x=>({id:x.id,key:'AI 追問｜'+x.q.slice(0,40),q:x.q,why:x.why,ai:true}));
 async function screenOne(id){const c=byId(id);if(!c||!canScreen(c))return false;
-  const r=await aiCall('/api/ai/screen',{jobType:c.jobType,resume:resumeSrc(c),chat:((c.msgHist||[]).slice(-1)[0]?.text||'').split(c.name).join('')});
+  const r=await aiCall('/api/ai/screen',{jobType:c.jobType,resume:resumeSrc(c),std:rb().rt,chat:((c.msgHist||[]).slice(-1)[0]?.text||'').split(c.name).join('')});
   const k=byId(id);if(!k)return false;const A=k.call?.answers||{};
   /* 重新預審時，已經有答案的追問題要留著 */
   const keep=(scrOf(k)?.qs||[]).filter(q=>A[q.id]?.text),room=Math.max(0,5-keep.length);
   const qs=keep.concat(rvLocked(k)?[]:r.questions.slice(0,room).map(q=>({id:uid('aq'),q:q.q,why:q.why})));
   k.ai=Object.assign({},k.ai,{screen:{at:Date.now(),by:me.name,score:r.score,crit:r.crit||null,match:r.match,confirm:r.confirm,reason:r.reason,qs}});
-  log(k,`AI 履歷預審（${r.score==null?'資料不足，未評分':'履歷 '+r.score+' 分'}，僅供參考）`,'AI');save();return true}
+  log(k,`AI 履歷預審（${scrOf(k).score==null?'資料不足，未評分':'履歷 '+scrOf(k).score+' 分'}，僅供參考）`,'AI');save();return true}
 const scrLv=s=>s.score==null?['資料不足','']:s.score>=75?['優先聯絡','gr']:s.score>=55?['一般','a']:['先確認條件','r'];
 const scrBody=s=>`<div class="row" style="gap:8px;margin-top:8px"><span class="pill ${scrLv(s)[1]}">${scrLv(s)[0]}</span><b>${s.score==null?'未評分':'履歷 '+s.score+' 分'}</b><span class="small">${esc(s.reason)}</span></div>
   <div class="pcn" style="margin-top:8px"><div><h4>符合</h4>${s.match.length?`<ul class="pp">${s.match.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<span class="mute small">—</span>'}</div><div><h4>待確認</h4>${s.confirm.length?`<ul class="pq">${s.confirm.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<span class="mute small">—</span>'}</div></div>`;
 function screenCard(c){const s=scrOf(c),busy=aiBusy.has('scr'+c.id),ok=canScreen(c),show=isHR()||isMgr();
   const btn=show&&(!s||!s.crit||!rvLocked(c))?`<button class="s" data-a="aiscreen" data-id="${c.id}" ${busy||!ok?'disabled':''}>${busy?'AI 預審中…':s?'重新預審':'開始預審'}</button>`:'';
   return `<section class="aibox" style="margin-top:10px"><div class="row"><b>AI 履歷預審</b>${AI_TAG}<span class="sp"></span>${btn}</div>${s?scrBody(s):`<p class="small mute" style="margin:6px 0 0">${ok?'讀已存的履歷，列出符合與待確認的地方'+(rvLocked(c)?'。':'，並產生 3 到 5 題追問。'):'還沒有履歷內容。請按「補上」貼上履歷文字，或用 104 書籤帶入。'}</p>`}<p class="small mute" style="margin:6px 0 0">只給建議，不會自動淘汰。</p></section>`}
-function screenRank(L){const done=L.filter(scrOf).sort((a,b)=>(scrOf(b).score??-1)-(scrOf(a).score??-1)),todo=L.filter(c=>!scrOf(c)&&canScreen(c)),no=L.filter(c=>!scrOf(c)&&!canScreen(c)),busy=aiBusy.has('scrall');
+function screenRank(L){const done=L.filter(x=>scrOf(x)).sort((a,b)=>(scrOf(b).score??-1)-(scrOf(a).score??-1)),todo=L.filter(c=>!scrOf(c)&&canScreen(c)),no=L.filter(c=>!scrOf(c)&&!canScreen(c)),busy=aiBusy.has('scrall');
   return `<details class="card" style="margin-bottom:12px" ${view.rankOpen?'open':''} id="rankdet"><summary style="cursor:pointer"><b>優先聯絡順序</b> ${AI_TAG} <span class="small mute">已預審 ${done.length}／${L.length} 人</span></summary>
   <div class="row" style="margin-top:8px"><span class="small mute">依履歷預審分數排序，約好的時間仍要準時打。${no.length?`${no.length} 人沒有履歷內容，無法預審。`:''}</span><span class="sp"></span>${todo.length?`<button class="s p" data-a="aiscreenall" ${busy?'disabled':''}>${busy?'AI 預審中…':'預審其餘 '+todo.length+' 人'}</button>`:''}</div>
   <ul class="todo">${done.map((c,i)=>{const s=scrOf(c);return `<li><b>${i+1}</b><a href="#phone-${c.id}">${esc(c.name)}</a><span class="pill ${scrLv(s)[1]}">${scrLv(s)[0]}${s.score==null?'':' '+s.score}</span><span class="small mute">${c.callAppt?fmt(c.callAppt.at)+'｜':''}${esc(s.reason)}</span></li>`}).join('')||'<li class="mute">還沒有人做過預審</li>'}</ul></details>`}

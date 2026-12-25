@@ -5,7 +5,7 @@ function render(){if(/^#offer=/.test(location.hash))return;const app=document.ge
   if(!me){app.innerHTML=login();return}
   let h=location.hash.slice(1)||'home';const route=h.split('-')[0];
   const allow=isAdm()?['admin']:isDir()?['dash']:isMgr()?['pending','confirm','result','review','calendar','calls','list','cand','card','msgs','roster','log',...(isAdm()?['admin']:[])]:isMsg()?['home','helper','calls','sent','roster','list','cand']:isMgr()?['review','calendar','list','cand']:['home','list','calls','roster','phone','cand'];
-  allow.push('region','mlog','find');if(isHR()||isMgr())allow.push('hist','trash','confirm');if(isHR())allow.push('perf');if(isHR())allow.push('import','tools');
+  allow.push('region','mlog','find');if(isHR()||isMgr())allow.push('hist','trash','confirm','rubric');if(isHR())allow.push('perf');if(isHR())allow.push('import','tools');
   if(!allow.includes(route)){h=land();history.replaceState(null,'','#'+h)}
   let html;
   if(h.startsWith('cand-'))html=detail(h.slice(5));
@@ -33,6 +33,7 @@ function render(){if(/^#offer=/.test(location.hash))return;const app=document.ge
   else if(h==='log'&&isMgr())html=logPage();
   else if(h==='admin'&&isAdm())html=adminPage();
   else if(h==='msgs'&&isMgr())html=msgsPage();
+  else if(h==='rubric'&&(isMgr()||isHR()))html=rubricPage();
   else html=isHR()?homeX():home();
   const det=detHash===location.hash?new Map(detMap().map(([k,d])=>[k,d.open])):null;detHash=location.hash;
   app.innerHTML=html;if(det)detMap().forEach(([k,d])=>{if(det.has(k))d.open=det.get(k)});enhance();

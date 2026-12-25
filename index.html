@@ -433,6 +433,9 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
 /* 選單分組 */
 .ng{display:flex;flex-direction:column}.ng h3,.shh{margin:0;font-size:12px;font-weight:500;color:var(--mute)}.ng h3{padding:8px 12px 2px}.shh{padding:14px 2px 6px}
 @media(min-width:901px){.side nav{gap:0}.side nav a{min-height:36px;padding:5px 12px}}
+/* 評分標準 */
+.rbl{list-style:none;margin:10px 0 0;padding:0}.rbl li{display:grid;grid-template-columns:minmax(140px,230px) minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.rbl textarea{width:100%;min-height:0;field-sizing:content}.rbn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.rbn input{width:76px;text-align:right}
+@media(max-width:700px){.rbl li{grid-template-columns:minmax(0,1fr) auto}.rbl li>span:nth-child(2){grid-column:1/-1;order:3}}
 </style>
 </head>
 <body>
@@ -671,13 +674,14 @@ const locBar=(all,shown)=>all.length?`<div class="row lfb">${locFilter(all)}${vi
 /* ---------- 資料：Supabase（四張表：candidates、duty、outreach、app_kv） ---------- */
 const cfg=(()=>{let c={};try{c=JSON.parse(localStorage.getItem(CKEY)||'{}')}catch(e){}return {url:SUPABASE_URL||c.url||'',key:SUPABASE_ANON_KEY||c.key||''}})();
 let sb=null;
-const emptyState=()=>({cands:[],trash:[],duty:[],outreach:[],offers:[],msgs:[],bank:DEF_BANK.map(x=>({...x})),scripts:{'全職':DEF_BANK.map(b=>b.id),'兼職':DEF_BANK.map(b=>b.id)},statuses:DEF_STATUSES.slice(),templates:DEF_TPL.map(x=>({...x})),goal:{text:'',by:'',at:0},regions:{},storeHC:JSON.parse(JSON.stringify(DEF_STOREHC)),aiRej:{at:0},mig:0});
+const emptyState=()=>({cands:[],trash:[],duty:[],outreach:[],offers:[],msgs:[],bank:DEF_BANK.map(x=>({...x})),scripts:{'全職':DEF_BANK.map(b=>b.id),'兼職':DEF_BANK.map(b=>b.id)},statuses:DEF_STATUSES.slice(),templates:DEF_TPL.map(x=>({...x})),goal:{text:'',by:'',at:0},regions:{},storeHC:JSON.parse(JSON.stringify(DEF_STOREHC)),aiRej:{at:0},rubric:{at:0},mig:0});
 let S=emptyState();
 let loaded=false,syncState='',syncErr='';
-const KV=['bank','scripts','statuses','templates','goal','regions','storeHC','aiRej','mig'];
+const KV=['bank','scripts','statuses','templates','goal','regions','storeHC','aiRej','rubric','mig'];
 const dutyId=x=>`${x.u}|${x.d}|${x.s}${x.g?'|'+x.g:''}`;
 const COLL={candidates:{get:()=>S.cands.concat(S.trash),set:v=>{S.cands=v.filter(x=>!x.del);S.trash=v.filter(x=>x.del)},id:x=>x.id},duty:{get:()=>S.duty,set:v=>S.duty=v,id:dutyId},outreach:{get:()=>S.outreach,set:v=>S.outreach=v,id:x=>x.id},offers:{get:()=>S.offers,set:v=>S.offers=v,id:x=>x.id},msgs:{get:()=>S.msgs,set:v=>S.msgs=v,id:x=>x.id},
-  app_kv:{get:()=>KV.map(k=>({id:k,v:S[k]})),set:v=>v.forEach(x=>{if(KV.includes(x.id))S[x.id]=x.v}),id:x=>x.id,wrap:x=>x.v,unwrap:(id,d)=>({id,v:d})}};
+  /* 評分標準還沒人存過就不送出預設值，免得蓋掉主管剛存的 */
+  app_kv:{get:()=>KV.filter(k=>k!=='rubric'||S.rubric?.at||synced.app_kv.has(k)).map(k=>({id:k,v:S[k]})),set:v=>v.forEach(x=>{if(KV.includes(x.id))S[x.id]=x.v}),id:x=>x.id,wrap:x=>x.v,unwrap:(id,d)=>({id,v:d})}};
 const synced={};for(const t in COLL)synced[t]=new Map();
 const snap=(t,x)=>JSON.stringify(COLL[t].wrap?COLL[t].wrap(x):x);
 async function fetchAll(t){const out=[];for(let from=0;;from+=1000){const {data,error}=await sb.from(t).select('id,data').order('id').range(from,from+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
@@ -694,7 +698,7 @@ function push(now){clearTimeout(pushT);if(now)return doPush();pushT=setTimeout(d
 async function doPush(){if(!sb||!loaded)return;if(pushing){again=true;return}pushing=true;setSync('saving');autoSnap();
   try{for(const t in COLL){const C=COLL[t],cur=new Map(C.get().map(x=>[C.id(x),x])),ups=[],dels=[];
       cur.forEach((x,id)=>{const s=snap(t,x);if(synced[t].get(id)!==s)ups.push({id,data:JSON.parse(s),_s:s})});
-      synced[t].forEach((_,id)=>{if(!cur.has(id))dels.push(id)});
+      if(t!=='app_kv')synced[t].forEach((_,id)=>{if(!cur.has(id))dels.push(id)});
       for(let i=0;i<ups.length;i+=200){const part=ups.slice(i,i+200);const {error}=await sb.from(t).upsert(part.map(({id,data})=>({id,data})));if(error)throw error;part.forEach(u=>synced[t].set(u.id,u._s))}
       for(let i=0;i<dels.length;i+=200){const part=dels.slice(i,i+200);const {error}=await sb.from(t).delete().in('id',part);if(error)throw error;part.forEach(id=>synced[t].delete(id))}}
     setSync('ok')}
@@ -714,7 +718,7 @@ let rtQ=[];
 function applyRemote(t,p){if(document.getElementById('dlg')?.open){rtQ.push([t,p]);return}const C=COLL[t];const id=(p.new&&p.new.id)||(p.old&&p.old.id);if(!id)return;
   const items=C.get(),i=items.findIndex(x=>C.id(x)===id),local=i>=0?snap(t,items[i]):null;
   if(i>=0&&local!==synced[t].get(id))return;/* 本機有未存的修改，以本機為準 */
-  if(p.eventType==='DELETE'){if(t==='app_kv')return;if(i>=0)items.splice(i,1);if(t==='candidates')C.set(items);synced[t].delete(id)}
+  if(p.eventType==='DELETE'){if(t==='app_kv'){/* 還開著舊版網頁的人不認得新設定，會把它刪掉；這裡補存回去 */if(KV.includes(id)&&synced[t].delete(id))push();return}if(i>=0)items.splice(i,1);if(t==='candidates')C.set(items);synced[t].delete(id)}
   else{const s=JSON.stringify(p.new.data);if(local===s)return;
     if(t==='app_kv'){if(KV.includes(id))S[id]=p.new.data}
     else if(i>=0)items[i]=p.new.data;else items.unshift(p.new.data);
@@ -878,7 +882,7 @@ function openRestore(){
 function restoreFile(){}
 
 const land=()=>isDir()?'dash':isAdm()?'admin':isMgr()?'pending':'home';
-const grade=c=>{const s=c.summary;if(!s)return 'C';const f=fitOf(c);return s.rec!=='不推薦'&&f>=80?'A':s.rec!=='不推薦'&&f>=65?'B':'C'};
+const grade=(c,R)=>{const s=c.summary;if(!s)return 'C';const r=rbR(R),f=fitOf(c,r);return s.rec!=='不推薦'&&f>=r.a?'A':s.rec!=='不推薦'&&f>=r.b?'B':'C'};
 const light=c=>{if(!c.review||c.review.state!=='pending')return '';const h=(Date.now()-c.review.sentAt)/H;const k=h>48?'r':h>24?'y':'g';return `<span class="light ${k}" title="已等待 ${Math.floor(h)} 小時"></span>`};
 const escTxt=c=>{const L=c.review?.esc||[];if(!L.length)return '';const h=Math.floor((Date.now()-L[L.length-1].at)/H);return `<span class="pill ${h>=24?'r':'a'}">已上報 ${L.length} 次｜最近 ${h<1?'剛剛':h+' 小時前'}${h>=24?'，上層仍未回覆，請再追蹤':'，等上層回覆'}</span>`};
 const escBtn=c=>c.review?.state==='pending'&&isHR()?`<button class="s" data-a="escalate" data-id="${c.id}">上報催審</button>`:'';
@@ -901,9 +905,9 @@ document.addEventListener('click',e=>{const d=document.querySelector('.sm[open]'
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=document.querySelector('.sm[open]');if(d){d.open=false;d.querySelector('summary').focus()}}});
 /* 選單依使用場景分組，組內照工作先後排。手機「更多」用同一份 */
 const navGroups=pend=>{const P=['人選',[['find','找人'],['list','候選人'],['hist','歷史人選庫']]],roster=['roster','排班'],calls=['calls','電訪行事曆'];
-  if(isMsg())return [['',[['home','首頁']]],['邀約與約時間',[['import','104 一鍵帶入'],calls,roster,['sent','發送登記']]],P,['招募方向',[['region','各地招募'],['mlog','主管訊息紀錄']]],['紀錄與成效',[['perf','我的招募成效'],['trash','刪除紀錄'],['tools','功能設定']]]];
-  if(isHR())return [['',[['home','首頁']]],['電訪',[calls,['phone','電訪頁'],roster]],P,['招募方向',[['region','各地招募'],['mlog','主管訊息紀錄']]],['紀錄與成效',[['perf','我的招募成效'],['trash','刪除紀錄']]]];
-  return [['審核與面談',[['pending','待審核',pend],['confirm','待確認',cfmList().length],['calendar','面試行事曆'],['result','面談結果',resTodo().length]]],['電訪',[['calls','電訪行事曆'],['review','已完成電訪'],roster]],P,['招募方向',[['region','各地招募'],['msgs','訊息'],['mlog','主管訊息紀錄']]],['紀錄',[['log','操作紀錄'],['trash','刪除紀錄']]]]};
+  if(isMsg())return [['',[['home','首頁']]],['邀約與約時間',[['import','104 一鍵帶入'],calls,roster,['sent','發送登記']]],P,['招募方向',[['region','各地招募'],['mlog','主管訊息紀錄'],['rubric','評分標準']]],['紀錄與成效',[['perf','我的招募成效'],['trash','刪除紀錄'],['tools','功能設定']]]];
+  if(isHR())return [['',[['home','首頁']]],['電訪',[calls,['phone','電訪頁'],roster]],P,['招募方向',[['region','各地招募'],['mlog','主管訊息紀錄'],['rubric','評分標準']]],['紀錄與成效',[['perf','我的招募成效'],['trash','刪除紀錄']]]];
+  return [['審核與面談',[['pending','待審核',pend],['confirm','待確認',cfmList().length],['calendar','面試行事曆'],['result','面談結果',resTodo().length],['rubric','評分標準']]],['電訪',[['calls','電訪行事曆'],['review','已完成電訪'],roster]],P,['招募方向',[['region','各地招募'],['msgs','訊息'],['mlog','主管訊息紀錄']]],['紀錄',[['log','操作紀錄'],['trash','刪除紀錄']]]]};
 function shell(active,body){
   if(isDir()||isAdm())return dirShell(body);
   if(isHR()&&active==='home')body=goalBar()+body;
@@ -1926,7 +1930,7 @@ async function kcAI(id,o={}){const c=byId(id);if(!c)return;const un=t=>String(t|
   /* 圖卡只依電訪得出：AI 整理的電訪紀錄＋電訪人員填的回答 */
   const src=(rec?rec.items.map(x=>({k:x.k,t:x.t,s:x.s})):[]).concat(answers.length?answers.map(x=>({k:x.key,t:[x.pick,x.text].filter(Boolean).join('｜')})):rec?[]:(c.summary?.points||[]).map(x=>({k:'電訪重點',t:x}))).slice(0,120);
   if(!src.length)throw new Error('還沒有電訪回答或逐字稿');
-  const r=await aiCall('/api/ai/card',{facts:src.map(x=>({k:x.k,t:un(x.t)})),...(o.only==='pc'?{card:KC_CRIT.map(([k,t])=>({項目:t,判斷:KC_M[d.m[k]][0],內容:un(d.v[k])}))}:{})});
+  const r=await aiCall('/api/ai/card',{std:rb().pt,facts:src.map(x=>({k:x.k,t:un(x.t)})),...(o.only==='pc'?{card:KC_CRIT.map(([k,t])=>({項目:t,判斷:KC_M[d.m[k]][0],內容:un(d.v[k])}))}:{})});
   const k=byId(id);if(!k)return;const q=k.kc||(k.kc={}),ed=q.ed||(q.ed={});
   if(o.only!=='pc'){q.v={...q.v};q.m={...q.m};KC_CRIT.concat(KC_INFO).forEach(([x])=>{if(!ed[x]&&r.v[x])q.v[x]=r.v[x];if(!ed['m_'+x]&&r.m[x]&&(r.v[x]||!d.v[x]))q.m[x]=r.m[x]})}
   if(o.only!=='pc'&&r.r)q.r=Object.fromEntries(Object.entries(r.r).map(([x,L])=>[x,L.map(i=>src[i]).filter(Boolean).map(y=>({t:y.t,s:y.s||''}))]));
@@ -2343,44 +2347,100 @@ function evalPC0(c){const s=c.summary||{};if((s.pros&&s.pros.length)||(s.cons&&s
   return {pros:pros.slice(0,4),cons:cons.slice(0,4),ask:ask.slice(0,3)}}
 const pcLists=(c,n=3)=>{const e=evalPC(c),li=(a,cl)=>a.length?`<ul class="${cl}">${a.slice(0,n).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<span class="mute small">—</span>';return `<div class="pcn"><div><h4>推薦點</h4>${li(e.pros,'pp')}</div><div><h4>疑慮點</h4>${li(e.cons,'pq')}</div>${e.ask.length?`<div class="pca"><h4>待確認</h4><span class="small">${esc(e.ask.join('、'))}</span></div>`:''}</div>`};
 
+/* ---------- 評分標準：主管可改配分、判斷條件、比重與評級門檻；存在 app_kv 的 rubric ---------- */
+/* [代號, 項目, 預設配分, 怎樣算符合] */
+const RB_PH=[['exp','業務銷售／服務消費者經驗',20,'曾直接面對一般消費者，了解需求並建議商品或方案，打工、兼職也算'],
+  ['drive','業績企圖心',15,'能接受業績目標與獎金制，或說得出過去的達成狀況'],
+  ['field','可否外勤、體力負荷',15,'本人表示可以跑外勤、搬東西或長時間移動'],
+  ['shift','可否配合輪班',15,'可以配合輪班與平假日上班'],
+  ['mode','工作型態經驗',10,'做過外勤、到府服務、業績制或輪班的工作'],
+  ['car','自備交通工具',10,'有機車或汽車可以用來跑外勤'],
+  ['talk','溝通能力順暢',5,'表達清楚，回答有對到問題'],
+  ['heart','服務熱忱',5,'說得出主動幫助客人或處理客訴的具體例子'],
+  ['diy','DIY 經驗',5,'自己做過修繕、組裝家具或居家設計']];
+const RB_RS=[['exp','面對客人、銷售或商品介紹經驗',40,'履歷寫到門市、專櫃、業務、客服等直接面對客人的工作'],
+  ['mode','外勤到府、業績制或輪班經驗',25,'履歷寫到外勤、到府、業績目標或輪班'],
+  ['diy','居家修繕、裝修、施工或相關商品背景',20,'履歷寫到修繕、裝潢、水電、五金、家具或居家商品'],
+  ['care','處理客人問題或客訴的具體例子',15,'履歷寫到處理客訴或替客人解決問題的事例']];
+const rbMap=(L,i)=>Object.fromEntries(L.map(x=>[x[0],x[i]]));
+const RB_DEF={ph:rbMap(RB_PH,2),rs:rbMap(RB_RS,2),pt:rbMap(RB_PH,3),rt:rbMap(RB_RS,3),ask:50,rw:30,a:80,b:65};
+const rbClone=x=>JSON.parse(JSON.stringify(x));
+let rbC=[null,RB_DEF];
+const rb=()=>{const r=S.rubric;if(!r?.at)return RB_DEF;if(rbC[0]!==r)rbC=[r,{...RB_DEF,...r,ph:{...RB_DEF.ph,...r.ph},rs:{...RB_DEF.rs,...r.rs},pt:{...RB_DEF.pt,...r.pt},rt:{...RB_DEF.rt,...r.rt}}];return rbC[1]};
+const rbR=R=>R&&R.ph?R:rb();
+const rbPt=(m,w,R)=>m==='yes'?w:m==='no'?0:w*R.ask/100;
+const rbN=n=>+n.toFixed(1);
+const rbScr=(L,R)=>L.every(x=>x.m==='ask')?null:Math.round(L.reduce((a,x)=>a+rbPt(x.m,R.rs[x.k]??x.w,R),0));
+/* 正在改、還沒存的內容；別人存資料造成重畫時不會不見 */
+let rbD=null;
+const rbSum=o=>Object.values(o).reduce((a,n)=>a+n,0);
+const rbErr=d=>{const n=[...Object.values(d.ph),...Object.values(d.rs),d.ask,d.rw,d.a,d.b];
+  return n.some(x=>!Number.isInteger(x)||x<0||x>100)?'分數請填 0 到 100 的整數':rbSum(d.ph)!==100?`電訪配分合計要剛好 100，現在是 ${rbSum(d.ph)}`:rbSum(d.rs)!==100?`履歷配分合計要剛好 100，現在是 ${rbSum(d.rs)}`:d.a<=d.b?'A 級門檻要高於 B 級':[...Object.values(d.pt),...Object.values(d.rt)].some(x=>!x.trim())?'「怎樣算符合」不能留空':''};
+const rbKeep=({ph,rs,pt,rt,ask,rw,a,b})=>({ph,rs,pt,rt,ask,rw,a,b});
+const rbSame=(x,y)=>['ask','rw','a','b'].every(k=>x[k]===y[k])&&['ph','rs','pt','rt'].every(g=>Object.keys(RB_DEF[g]).every(k=>x[g][k]===y[g][k]));
+function rbFoot(){const d=rbD,o=rb();if(!d||rbSame(d,o))return '<p class="small mute" style="margin:0">改了上面的內容，這裡會先列出哪些人的分數會變，再決定要不要儲存。</p>';
+  const er=rbErr(d);if(er)return `<p role="alert" style="margin:0;color:var(--ald)"><b>${er}</b></p><div class="acts"><button data-a="rbundo">放棄修改</button></div>`;
+  const L=S.cands.filter(c=>c.summary&&c.review?.state==='pending').map(c=>({c,f0:fitOf(c),f1:fitOf(c,d),g0:grade(c),g1:grade(c,d)})),ch=L.filter(x=>x.f0!==x.f1||x.g0!==x.g1);
+  const old=L.filter(x=>!phRub(x.c)).length,tx=['pt','rt'].some(g=>Object.keys(d[g]).some(k=>d[g][k]!==o[g][k]));
+  return `<b>待審核 ${L.length} 人，${ch.length?ch.length+' 人的分數或評級會變':'分數都不變'}</b>${ch.length?`<ul class="todo">${ch.slice(0,12).map(x=>`<li><b>${esc(x.c.name)}</b><span>${x.f0} → <b>${x.f1}</b></span><span class="small mute">${x.g0===x.g1?'評級 '+x.g1+' 不變':`評級 ${x.g0} → ${x.g1}`}</span></li>`).join('')}</ul>${ch.length>12?`<p class="small mute">另外還有 ${ch.length-12} 人</p>`:''}`:''}${old?`<p class="small mute" style="margin:8px 0 0">其中 ${old} 人的電訪分數是舊資料，沒有逐項判斷，不受電訪配分影響。在他的頁面整理圖卡後就會改成逐項計分。</p>`:''}${tx?'<p class="small" style="margin:8px 0 0">改過的「怎樣算符合」只用在之後的 AI 判斷。已判斷過的人不會自動重判，要在他的頁面重新整理圖卡或重新預審。</p>':''}<div class="acts"><button class="p" data-a="rbsave">儲存</button><button data-a="rbundo">放棄修改</button></div>`}
+function rubricPage(){const ed=isMgr(),d=ed&&rbD||rb(),r=S.rubric||{};
+  const num=(g,k,v,l)=>ed?`<input type="number" inputmode="numeric" min="0" max="100" step="1" data-rb="${g}" data-k="${k}" value="${Number.isFinite(v)?v:''}" aria-label="${l}">`:`<b>${v}</b>`;
+  const sec=(t,sub,L,g,x)=>`<section class="card"><div class="row"><h2>${t}</h2><span class="sp"></span><span class="pill" data-rbs="${g}">合計 ${rbSum(d[g])}／100</span></div><p class="small mute" style="margin:4px 0 0">${sub}</p><ul class="rbl">${L.map(([k,n])=>`<li><b>${n}</b><span>${ed?`<textarea rows="2" maxlength="200" data-rb="${x}" data-k="${k}" aria-label="${n}：怎樣算符合">${esc(d[x][k])}</textarea>`:esc(d[x][k])}</span><span class="rbn">${num(g,k,d[g][k],n+'配分')} 分</span></li>`).join('')}</ul></section>`;
+  const one=(k,l,s,u)=>`<li><b>${l}</b><span class="small mute">${s}</span><span class="rbn">${num('',k,d[k],l)} ${u}</span></li>`;
+  return shell('rubric',`<div class="hdr"><h1>評分標準</h1><span class="sp"></span><span class="small mute">${r.at?`${esc(r.by||'')} 於 ${fmt(r.at)} 調整`:'目前是預設值'}</span></div>
+  <p style="margin:0 0 14px">AI 依「怎樣算符合」逐項判斷符合、待確認或不符，分數由系統按配分加總。${ed?'改配分後，所有人的分數會一起重算；已經做好的審核決定不會變。年齡、性別、婚育、健康不能當條件，AI 會忽略。':'配分由主管調整。'}</p>
+  <div class="stack">${sec('電訪分數','依電訪紀錄與電訪回答判斷',RB_PH,'ph','pt')}${sec('履歷分數','依履歷內容判斷，要找得到原句才算',RB_RS,'rs','rt')}
+  <section class="card"><h2>計算方式</h2><ul class="rbl">${one('ask','待確認給分','符合拿滿分、不符 0 分；沒問到或說不清楚的項目拿這個比例','%')}${one('rw','履歷占匹配度',`其餘是電訪分數；沒有履歷分數的人只看電訪`,'%')}${one('a','A 級門檻','匹配度達到這個分數，且初判不是「不推薦」','分')}${one('b','B 級門檻','低於這個分數是 C','分')}</ul></section>
+  ${ed?`<section class="card" id="rbfoot" aria-live="polite">${rbFoot()}</section>`:''}
+  ${(r.log||[]).length?`<section class="card"><h2>調整紀錄</h2><ul class="todo">${r.log.map(x=>`<li><span class="small mute nw">${fmt(x.at)} ${esc(x.by)}</span><span>${esc(x.t)}</span></li>`).join('')}</ul></section>`:''}
+  ${ed?'<p style="margin:0"><button data-a="rbdef">填回預設值</button></p>':''}</div>`)}
+document.addEventListener('input',e=>{const t=e.target,g=t.dataset?.rb;if(g===undefined||!isMgr())return;const k=t.dataset.k;rbD=rbD||rbClone(rbKeep(rb()));
+  if(g==='pt'||g==='rt')rbD[g][k]=t.value;else{const v=t.value.trim()===''?NaN:+t.value;if(g)rbD[g][k]=v;else rbD[k]=v}
+  if(g==='ph'||g==='rs'){const p=document.querySelector(`[data-rbs="${g}"]`),n=rbSum(rbD[g]);if(p){p.textContent=`合計 ${Number.isFinite(n)?n:'—'}／100`;p.classList.toggle('r',n!==100)}}
+  const f=document.getElementById('rbfoot');if(f)f.innerHTML=rbFoot()});
+function rbSave(){if(!isMgr()||!rbD)return;const d=rbKeep(rbD),o=rb(),er=rbErr(d);if(er)return toast(er);const T=[];
+  for(const [g,L,h] of [['ph',RB_PH,'電訪'],['rs',RB_RS,'履歷']])L.forEach(([k,n])=>{if(d[g][k]!==o[g][k])T.push(`${h}「${n}」${o[g][k]} → ${d[g][k]} 分`)});
+  for(const [k,n] of [['ask','待確認給分'],['rw','履歷占比'],['a','A 級門檻'],['b','B 級門檻']])if(d[k]!==o[k])T.push(`${n} ${o[k]} → ${d[k]}`);
+  for(const [g,L,h] of [['pt',RB_PH,'電訪'],['rt',RB_RS,'履歷']])L.forEach(([k,n])=>{d[g][k]=d[g][k].trim();if(d[g][k]!==o[g][k])T.push(`${h}「${n}」的符合條件`)});
+  if(!T.length){rbD=null;return render()}
+  const at=Date.now();S.rubric={...d,at,by:me.name,log:[{at,by:me.name,t:T.join('；')},...(S.rubric?.log||[])].slice(0,20)};rbD=null;save();render();toast('評分標準已儲存，分數已重算')}
 /* ---------- AI 輔助：履歷預審＋追問、面試題、退件分析、每週週報（端點定義在 server/ai-core.js 的 EXTRA） ---------- */
 /* 都只給建議，不會自動改階段或淘汰。結果存在 c.ai.screen、c.ai.iv、S.aiRej；週報只存在總監自己的瀏覽器（總監對資料庫唯讀） */
 const AI_TAG='<span class="aitag">AI 生成</span>';
 const aiBusy=new Set();
 async function aiJob(key,fn){if(aiBusy.has(key))return;aiBusy.add(key);render();try{await fn()}catch(e){toast('AI 失敗：'+(e.message||e))}finally{aiBusy.delete(key);render()}}
 /* 履歷預審 */
-const FIT_W=.3;/* 匹配度＝電訪 70%＋履歷預審 30%；沒有預審分數時只看電訪 */
-const scrOf=c=>c.ai?.screen||null;
-/* 電訪分數：由圖卡九項判斷加總，符合拿滿分、待確認一半、不符 0 分。改判斷，分數跟著變 */
-const KC_W={exp:20,drive:15,field:15,shift:15,mode:10,car:10,talk:5,heart:5,diy:5},KC_P={yes:1,ask:.5,no:0};
+/* 配分、比重、門檻都來自評分標準（27b-rubric.js），改了標準，分數立刻跟著變 */
+const scrOf=(c,R)=>{const s=c.ai?.screen;return !s?null:s.crit?{...s,score:rbScr(s.crit,rbR(R))}:s};
+/* 電訪分數：由圖卡九項判斷加總，符合拿滿分、待確認依評分標準、不符 0 分。改判斷，分數跟著變 */
 const phRub=c=>!!(c.kc?.aiAt||kcHas(c));
-const phFit=c=>{if(!phRub(c))return +c.summary?.fit||0;const m=kcOf(c).m;return Math.round(Object.entries(KC_W).reduce((a,[k,w])=>a+w*KC_P[m[k]],0))};
-function fitWhy(c){const rows=[],J=m=>`<span class="pill ${KC_M[m][1]}">${KC_M[m][0]}</span>`,row=(t,m,w,ev)=>`<tr><td><b>${esc(t)}</b></td><td>${J(m)}</td><td class="nw">${w*KC_P[m]}／${w}</td><td>${ev}</td></tr>`,tb=r=>`<table class="keep fwt"><thead><tr><th>項目</th><th>判斷</th><th>得分</th><th>依據</th></tr></thead><tbody>${r.join('')}</tbody></table>`,sc=scrOf(c),f=phFit(c);
-  if(phRub(c)){const d=kcOf(c),R=c.kc?.r||{},E=c.kc?.ed||{};KC_CRIT.forEach(([k,t])=>{const ev=(!E[k]&&R[k]||[]).map(x=>`<div>${esc(x.t)}${x.s?`<span class="mute">原話「${esc(x.s)}」</span>`:''}</div>`).join('')||(d.v[k]?esc(d.v[k]):'<span class="mute">電訪沒有提到</span>');rows.push(row(t,d.m[k],KC_W[k],ev+(E['m_'+k]?`<div class="mute">${esc(c.kc.by||'')} 改過判斷</div>`:'')))})}
+const phFit=(c,R)=>{if(!phRub(c))return +c.summary?.fit||0;const m=kcOf(c).m,r=rbR(R);return Math.round(RB_PH.reduce((a,[k])=>a+rbPt(m[k],r.ph[k],r),0))};
+function fitWhy(c){const B=rb(),rows=[],J=m=>`<span class="pill ${KC_M[m][1]}">${KC_M[m][0]}</span>`,row=(t,m,w,ev)=>`<tr><td><b>${esc(t)}</b></td><td>${J(m)}</td><td class="nw">${rbN(rbPt(m,w,B))}／${w}</td><td>${ev}</td></tr>`,tb=r=>`<table class="keep fwt"><thead><tr><th>項目</th><th>判斷</th><th>得分</th><th>依據</th></tr></thead><tbody>${r.join('')}</tbody></table>`,sc=scrOf(c),f=phFit(c);
+  if(phRub(c)){const d=kcOf(c),R=c.kc?.r||{},E=c.kc?.ed||{};KC_CRIT.forEach(([k,t])=>{const ev=(!E[k]&&R[k]||[]).map(x=>`<div>${esc(x.t)}${x.s?`<span class="mute">原話「${esc(x.s)}」</span>`:''}</div>`).join('')||(d.v[k]?esc(d.v[k]):'<span class="mute">電訪沒有提到</span>');rows.push(row(t,d.m[k],B.ph[k],ev+(E['m_'+k]?`<div class="mute">${esc(c.kc.by||'')} 改過判斷</div>`:'')))})}
   return `<details class="zd fww"><summary><b>分數怎麼算</b></summary><h4>電訪 ${f} 分</h4>${rows.length?tb(rows):'<p class="small mute">這是舊的 AI 分數，沒有逐項依據。貼上逐字稿整理圖卡後，會改成逐項計分。</p>'}
-  ${sc?.score!=null?`<h4>履歷 ${sc.score} 分</h4>${sc.crit?tb(sc.crit.map(x=>row(x.t,x.m,x.w,x.e?`履歷寫「${esc(x.e)}」`:'<span class="mute">履歷沒有寫到</span>'))):'<p class="small mute">這是舊的 AI 分數，沒有逐項依據。按「重新預審」會改成逐項計分。</p>'}`:''}
-  <p class="small mute">符合拿滿分，待確認拿一半，不符 0 分，由系統加總。${sc?.score!=null?`匹配度＝電訪 ${f}×70%＋履歷 ${sc.score}×30%＝${fitOf(c)}。`:'還沒有履歷分數，匹配度就是電訪分數。'}</p></details>`}
-const fitOf=c=>{const f=phFit(c),r=scrOf(c)?.score;return r==null?f:Math.round(f*(1-FIT_W)+r*FIT_W)};
-const fitNote=c=>{const r=scrOf(c)?.score;return r==null||!c.summary?'':`<div class="small mute">電訪 ${phFit(c)}×70%＋履歷 ${r}×30%</div>`};
+  ${sc?.score!=null?`<h4>履歷 ${sc.score} 分</h4>${sc.crit?tb(sc.crit.map(x=>row(x.t,x.m,B.rs[x.k]??x.w,x.e?`履歷寫「${esc(x.e)}」`:'<span class="mute">履歷沒有寫到</span>'))):'<p class="small mute">這是舊的 AI 分數，沒有逐項依據。按「重新預審」會改成逐項計分。</p>'}`:''}
+  <p class="small mute">符合拿滿分，待確認拿 ${B.ask}%，不符 0 分，由系統加總。${sc?.score!=null?`匹配度＝電訪 ${f}×${100-B.rw}%＋履歷 ${sc.score}×${B.rw}%＝${fitOf(c)}。`:'還沒有履歷分數，匹配度就是電訪分數。'}<a href="#rubric">${isMgr()?'調整評分標準':'看評分標準'}</a></p></details>`}
+const fitOf=(c,R)=>{const B=rbR(R),f=phFit(c,B),r=scrOf(c,B)?.score;return r==null?f:Math.round((f*(100-B.rw)+r*B.rw)/100)};
+const fitNote=c=>{const r=scrOf(c)?.score;return r==null||!c.summary?'':`<div class="small mute">電訪 ${phFit(c)}×${100-rb().rw}%＋履歷 ${r}×${rb().rw}%</div>`};
 const resumeSrc=c=>[c.resumeText,c.pre].map(x=>String(x||'').trim()).filter(Boolean).join('\n').split(c.name).join('');
 const canScreen=c=>resumeSrc(c).length>=30;
 const rvLocked=c=>!!c.review&&c.review.state!=='followup';
 const aiQs=c=>(scrOf(c)?.qs||[]).map(x=>({id:x.id,key:'AI 追問｜'+x.q.slice(0,40),q:x.q,why:x.why,ai:true}));
 async function screenOne(id){const c=byId(id);if(!c||!canScreen(c))return false;
-  const r=await aiCall('/api/ai/screen',{jobType:c.jobType,resume:resumeSrc(c),chat:((c.msgHist||[]).slice(-1)[0]?.text||'').split(c.name).join('')});
+  const r=await aiCall('/api/ai/screen',{jobType:c.jobType,resume:resumeSrc(c),std:rb().rt,chat:((c.msgHist||[]).slice(-1)[0]?.text||'').split(c.name).join('')});
   const k=byId(id);if(!k)return false;const A=k.call?.answers||{};
   /* 重新預審時，已經有答案的追問題要留著 */
   const keep=(scrOf(k)?.qs||[]).filter(q=>A[q.id]?.text),room=Math.max(0,5-keep.length);
   const qs=keep.concat(rvLocked(k)?[]:r.questions.slice(0,room).map(q=>({id:uid('aq'),q:q.q,why:q.why})));
   k.ai=Object.assign({},k.ai,{screen:{at:Date.now(),by:me.name,score:r.score,crit:r.crit||null,match:r.match,confirm:r.confirm,reason:r.reason,qs}});
-  log(k,`AI 履歷預審（${r.score==null?'資料不足，未評分':'履歷 '+r.score+' 分'}，僅供參考）`,'AI');save();return true}
+  log(k,`AI 履歷預審（${scrOf(k).score==null?'資料不足，未評分':'履歷 '+scrOf(k).score+' 分'}，僅供參考）`,'AI');save();return true}
 const scrLv=s=>s.score==null?['資料不足','']:s.score>=75?['優先聯絡','gr']:s.score>=55?['一般','a']:['先確認條件','r'];
 const scrBody=s=>`<div class="row" style="gap:8px;margin-top:8px"><span class="pill ${scrLv(s)[1]}">${scrLv(s)[0]}</span><b>${s.score==null?'未評分':'履歷 '+s.score+' 分'}</b><span class="small">${esc(s.reason)}</span></div>
   <div class="pcn" style="margin-top:8px"><div><h4>符合</h4>${s.match.length?`<ul class="pp">${s.match.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<span class="mute small">—</span>'}</div><div><h4>待確認</h4>${s.confirm.length?`<ul class="pq">${s.confirm.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<span class="mute small">—</span>'}</div></div>`;
 function screenCard(c){const s=scrOf(c),busy=aiBusy.has('scr'+c.id),ok=canScreen(c),show=isHR()||isMgr();
   const btn=show&&(!s||!s.crit||!rvLocked(c))?`<button class="s" data-a="aiscreen" data-id="${c.id}" ${busy||!ok?'disabled':''}>${busy?'AI 預審中…':s?'重新預審':'開始預審'}</button>`:'';
   return `<section class="aibox" style="margin-top:10px"><div class="row"><b>AI 履歷預審</b>${AI_TAG}<span class="sp"></span>${btn}</div>${s?scrBody(s):`<p class="small mute" style="margin:6px 0 0">${ok?'讀已存的履歷，列出符合與待確認的地方'+(rvLocked(c)?'。':'，並產生 3 到 5 題追問。'):'還沒有履歷內容。請按「補上」貼上履歷文字，或用 104 書籤帶入。'}</p>`}<p class="small mute" style="margin:6px 0 0">只給建議，不會自動淘汰。</p></section>`}
-function screenRank(L){const done=L.filter(scrOf).sort((a,b)=>(scrOf(b).score??-1)-(scrOf(a).score??-1)),todo=L.filter(c=>!scrOf(c)&&canScreen(c)),no=L.filter(c=>!scrOf(c)&&!canScreen(c)),busy=aiBusy.has('scrall');
+function screenRank(L){const done=L.filter(x=>scrOf(x)).sort((a,b)=>(scrOf(b).score??-1)-(scrOf(a).score??-1)),todo=L.filter(c=>!scrOf(c)&&canScreen(c)),no=L.filter(c=>!scrOf(c)&&!canScreen(c)),busy=aiBusy.has('scrall');
   return `<details class="card" style="margin-bottom:12px" ${view.rankOpen?'open':''} id="rankdet"><summary style="cursor:pointer"><b>優先聯絡順序</b> ${AI_TAG} <span class="small mute">已預審 ${done.length}／${L.length} 人</span></summary>
   <div class="row" style="margin-top:8px"><span class="small mute">依履歷預審分數排序，約好的時間仍要準時打。${no.length?`${no.length} 人沒有履歷內容，無法預審。`:''}</span><span class="sp"></span>${todo.length?`<button class="s p" data-a="aiscreenall" ${busy?'disabled':''}>${busy?'AI 預審中…':'預審其餘 '+todo.length+' 人'}</button>`:''}</div>
   <ul class="todo">${done.map((c,i)=>{const s=scrOf(c);return `<li><b>${i+1}</b><a href="#phone-${c.id}">${esc(c.name)}</a><span class="pill ${scrLv(s)[1]}">${scrLv(s)[0]}${s.score==null?'':' '+s.score}</span><span class="small mute">${c.callAppt?fmt(c.callAppt.at)+'｜':''}${esc(s.reason)}</span></li>`}).join('')||'<li class="mute">還沒有人做過預審</li>'}</ul></details>`}
@@ -2423,7 +2483,7 @@ function render(){if(/^#offer=/.test(location.hash))return;const app=document.ge
   if(!me){app.innerHTML=login();return}
   let h=location.hash.slice(1)||'home';const route=h.split('-')[0];
   const allow=isAdm()?['admin']:isDir()?['dash']:isMgr()?['pending','confirm','result','review','calendar','calls','list','cand','card','msgs','roster','log',...(isAdm()?['admin']:[])]:isMsg()?['home','helper','calls','sent','roster','list','cand']:isMgr()?['review','calendar','list','cand']:['home','list','calls','roster','phone','cand'];
-  allow.push('region','mlog','find');if(isHR()||isMgr())allow.push('hist','trash','confirm');if(isHR())allow.push('perf');if(isHR())allow.push('import','tools');
+  allow.push('region','mlog','find');if(isHR()||isMgr())allow.push('hist','trash','confirm','rubric');if(isHR())allow.push('perf');if(isHR())allow.push('import','tools');
   if(!allow.includes(route)){h=land();history.replaceState(null,'','#'+h)}
   let html;
   if(h.startsWith('cand-'))html=detail(h.slice(5));
@@ -2451,6 +2511,7 @@ function render(){if(/^#offer=/.test(location.hash))return;const app=document.ge
   else if(h==='log'&&isMgr())html=logPage();
   else if(h==='admin'&&isAdm())html=adminPage();
   else if(h==='msgs'&&isMgr())html=msgsPage();
+  else if(h==='rubric'&&(isMgr()||isHR()))html=rubricPage();
   else html=isHR()?homeX():home();
   const det=detHash===location.hash?new Map(detMap().map(([k,d])=>[k,d.open])):null;detHash=location.hash;
   app.innerHTML=html;if(det)detMap().forEach(([k,d])=>{if(det.has(k))d.open=det.get(k)});enhance();
@@ -2702,6 +2763,7 @@ ACT_PARTS.push(({b,a})=>{const k=b.dataset.id?byId(b.dataset.id):null;return {
    histback(){modal('重新聯絡｜'+k.name,`<p>會回到「邀約」階段重新開始${isHR()?'，由你負責':''}。先前的電訪、圖卡與審核結果會收在這個人的「前次紀錄」。</p>`,()=>{histBack(k);toast('已回到邀約階段，可以重新聯絡')},'重新聯絡')},
    rgz(){const s=document.querySelector('.rgright .twsvg');if(!s)return;if(+b.dataset.v)rgZoom(s,+b.dataset.v);else{rgVB=null;s.setAttribute('viewBox',s.dataset.vb)}},
    rgall(){rgGo('')},
+   rbsave(){rbSave()},rbundo(){rbD=null;render()},rbdef(){rbD=rbClone(RB_DEF);render()},
 }});
 /* 動作表（AI 輔助、電訪範圍切換）：由 29z-actions-dispatch.js 合併 */
 ACT_PARTS.push(({b,c})=>({

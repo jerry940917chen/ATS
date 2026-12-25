@@ -49,7 +49,7 @@ async function kcAI(id,o={}){const c=byId(id);if(!c)return;const un=t=>String(t|
   /* 圖卡只依電訪得出：AI 整理的電訪紀錄＋電訪人員填的回答 */
   const src=(rec?rec.items.map(x=>({k:x.k,t:x.t,s:x.s})):[]).concat(answers.length?answers.map(x=>({k:x.key,t:[x.pick,x.text].filter(Boolean).join('｜')})):rec?[]:(c.summary?.points||[]).map(x=>({k:'電訪重點',t:x}))).slice(0,120);
   if(!src.length)throw new Error('還沒有電訪回答或逐字稿');
-  const r=await aiCall('/api/ai/card',{facts:src.map(x=>({k:x.k,t:un(x.t)})),...(o.only==='pc'?{card:KC_CRIT.map(([k,t])=>({項目:t,判斷:KC_M[d.m[k]][0],內容:un(d.v[k])}))}:{})});
+  const r=await aiCall('/api/ai/card',{std:rb().pt,facts:src.map(x=>({k:x.k,t:un(x.t)})),...(o.only==='pc'?{card:KC_CRIT.map(([k,t])=>({項目:t,判斷:KC_M[d.m[k]][0],內容:un(d.v[k])}))}:{})});
   const k=byId(id);if(!k)return;const q=k.kc||(k.kc={}),ed=q.ed||(q.ed={});
   if(o.only!=='pc'){q.v={...q.v};q.m={...q.m};KC_CRIT.concat(KC_INFO).forEach(([x])=>{if(!ed[x]&&r.v[x])q.v[x]=r.v[x];if(!ed['m_'+x]&&r.m[x]&&(r.v[x]||!d.v[x]))q.m[x]=r.m[x]})}
   if(o.only!=='pc'&&r.r)q.r=Object.fromEntries(Object.entries(r.r).map(([x,L])=>[x,L.map(i=>src[i]).filter(Boolean).map(y=>({t:y.t,s:y.s||''}))]));

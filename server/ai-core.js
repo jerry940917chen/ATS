@@ -72,9 +72,11 @@ const strs=(a,n,len)=>(Array.isArray(a)?a:[]).map(x=>String(x||'').trim().slice(
 const qas=(a,n)=>(Array.isArray(a)?a:[]).map(x=>({q:String(x?.q||'').trim().slice(0,160),why:String(x?.why||'').trim().slice(0,100)})).filter(x=>x.q).slice(0,n);
 /* 履歷分數由程式依這四項加總，AI 只判斷每一項並附履歷原句 */
 const SCR_K={exp:['面對客人、銷售或商品介紹經驗',40],mode:['外勤到府、業績制或輪班經驗',25],diy:['居家修繕、裝修、施工或相關商品背景',20],care:['處理客人問題或客訴的具體例子',15]};
-async function aiScreen({resume,chat,jobType}){
+/* 主管在「評分標準」頁改過的說明；沒給就用預設 */
+const stdOf=(std,k,d)=>mask(typeof std?.[k]==='string'?std[k].trim():'',200)||d;
+async function aiScreen({resume,chat,jobType,std}){
   const sys='你是特力屋「管家」（居家修繕顧問）招募的履歷預審助理，在電訪之前給電話人員參考，只給建議、不決定錄取或淘汰。'+JOB_STD+NO_BIAS+RULES
-   +'match：履歷中符合職務的地方，要有履歷根據；confirm：履歷沒寫清楚、需要在電話中確認的地方，沒寫到不等於不符合。crit：逐項判斷，'+Object.entries(SCR_K).map(([k,[t]])=>k+'＝'+t).join('；')+'。m 只能是 yes（履歷有寫到）、ask（沒寫或不清楚）、no（履歷明確顯示不符）；e 是履歷裡佐證的原句，一字不改照抄，40 字內，沒有就留空。reason：一句話說明。questions：依「這個人」的履歷缺口或轉折設計 3 到 5 題口語的電話追問，每題只問一件事，不要問履歷已寫清楚的事；why：為什麼問。'
+   +'match：履歷中符合職務的地方，要有履歷根據；confirm：履歷沒寫清楚、需要在電話中確認的地方，沒寫到不等於不符合。crit：逐項判斷，'+Object.entries(SCR_K).map(([k,[t]])=>k+'＝'+t+(std?.[k]?'（符合的條件：'+stdOf(std,k,t)+'）':'')).join('；')+'。m 只能是 yes（履歷有寫到）、ask（沒寫或不清楚）、no（履歷明確顯示不符）；e 是履歷裡佐證的原句，一字不改照抄，40 字內，沒有就留空。reason：一句話說明。questions：依「這個人」的履歷缺口或轉折設計 3 到 5 題口語的電話追問，每題只問一件事，不要問履歷已寫清楚的事；why：為什麼問。'
    +'\n輸出格式：{"crit":{"exp":{"m":"ask","e":""},"mode":{"m":"ask","e":""},"diy":{"m":"ask","e":""},"care":{"m":"ask","e":""}},"match":["最多 4 點，每點 25 字內"],"confirm":["最多 4 點，每點 25 字內"],"reason":"","questions":[{"q":"","why":""}]}';
   const out=await llmJson(sys,JSON.stringify({職缺類型:String(jobType||''),履歷:mask(resume,6000),先前訊息:mask(chat,1500)}),1536);
   const fr=flat(mask(resume,6000)),crit=Object.entries(SCR_K).map(([k,[t,w]])=>{const x=out.crit?.[k]||{},e0=String(x.e||'').trim().slice(0,120),q=flat(e0),e=q.length>=3&&fr.includes(q)?e0:'';return {k,t,w,m:e&&['yes','no'].includes(x.m)?x.m:'ask',e}});
@@ -111,12 +113,12 @@ async function aiRecord({transcript}){
   const out=await llmJson(sys,JSON.stringify({逐字稿:src}),6000);
   const items=(Array.isArray(out.items)?out.items:[]).map(x=>{const s=String(x?.s||'').trim().slice(0,120),q=flat(s);return {k:REC_K.includes(x?.k)?x.k:'其他',t:String(x?.t||'').trim().slice(0,200),s:q.length>=3&&fs.includes(q)?s:''}}).filter(x=>x.t).slice(0,80);
   return {items}}
-async function aiCard({answers,transcript,resume,card,facts}){
+async function aiCard({answers,transcript,resume,card,facts,std}){
   const F=(Array.isArray(facts)?facts:[]).slice(0,120).map((x,n)=>({n,主題:String(x?.k||'').slice(0,60),內容:mask(x?.t,600)}));
   const pc=Array.isArray(card)&&card.length,PT='pros 推薦點：2 到 5 點，主管為什麼該找他面談，要有具體根據。cons 疑慮點：1 到 5 點，不符、沒問清楚或面談要再確認的事。每點 35 字內，不要重複，不要空話。';
   const sys='你是特力屋「管家」（居家修繕顧問，要到府服務、有業績目標）招募的電訪整理助理，幫主管整理候選人圖卡，只給建議、不決定錄取。'+JOB_STD+NO_BIAS+RULES
    +(pc?PT+'\n輸出格式：{"pros":[""],"cons":[""]}'
-     :'v：每一項用一到兩句整理事實，80 字內，保留數字、地名、時間、公司類型；資料沒提到就給空字串，不可推測。m：判斷，只能是 yes（符合）、ask（待確認）、no（明確不符）；資料沒提到或說法模糊一律 ask。各項定義：'+JSON.stringify(CARD_K)+'。'+(F.length?'r：每一項判斷依據的電訪紀錄編號 n，最多 3 個；沒有依據就給空陣列，m 給 ask。':'')+PT
+     :'v：每一項用一到兩句整理事實，80 字內，保留數字、地名、時間、公司類型；資料沒提到就給空字串，不可推測。m：判斷，只能是 yes（符合）、ask（待確認）、no（明確不符）；資料沒提到或說法模糊一律 ask。各項定義：'+JSON.stringify(CARD_K)+'。'+(std&&typeof std==='object'?'m 為 yes 的條件：'+JSON.stringify(Object.fromEntries(CRIT_K.map(k=>[k,stdOf(std,k,CARD_K[k])])))+'。':'')+(F.length?'r：每一項判斷依據的電訪紀錄編號 n，最多 3 個；沒有依據就給空陣列，m 給 ask。':'')+PT
       +'\n輸出格式：{"v":{'+Object.keys(CARD_K).map(k=>`"${k}":""`).join(',')+'},"m":{'+CRIT_K.map(k=>`"${k}":"ask"`).join(',')+'},'+(F.length?'"r":{'+CRIT_K.map(k=>`"${k}":[]`).join(',')+'},':'')+'"pros":[""],"cons":[""]}');
   const out=await llmJson(sys,JSON.stringify(F.length?{電訪紀錄:F,...(pc?{目前圖卡:card.slice(0,12)}:{})}:{電訪回答:(Array.isArray(answers)?answers:[]).slice(0,40).map(a=>({題目:String(a?.key||'').slice(0,120),回答:mask([a?.pick,a?.text].filter(Boolean).join('｜'),1200)})),...(pc?{目前圖卡:card.slice(0,12)}:{}),逐字稿:mask(transcript,30000),履歷:mask(resume,5000)}),3000);
   const v={},m={},rf={};if(!pc){for(const k in CARD_K)v[k]=String(out.v?.[k]||'').trim().slice(0,240);for(const k of CRIT_K)m[k]=!v[k]?'ask':['yes','ask','no'].includes(out.m?.[k])?out.m[k]:'ask';

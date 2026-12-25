@@ -1,13 +1,14 @@
 /* ---------- 資料：Supabase（四張表：candidates、duty、outreach、app_kv） ---------- */
 const cfg=(()=>{let c={};try{c=JSON.parse(localStorage.getItem(CKEY)||'{}')}catch(e){}return {url:SUPABASE_URL||c.url||'',key:SUPABASE_ANON_KEY||c.key||''}})();
 let sb=null;
-const emptyState=()=>({cands:[],trash:[],duty:[],outreach:[],offers:[],msgs:[],bank:DEF_BANK.map(x=>({...x})),scripts:{'全職':DEF_BANK.map(b=>b.id),'兼職':DEF_BANK.map(b=>b.id)},statuses:DEF_STATUSES.slice(),templates:DEF_TPL.map(x=>({...x})),goal:{text:'',by:'',at:0},regions:{},storeHC:JSON.parse(JSON.stringify(DEF_STOREHC)),aiRej:{at:0},mig:0});
+const emptyState=()=>({cands:[],trash:[],duty:[],outreach:[],offers:[],msgs:[],bank:DEF_BANK.map(x=>({...x})),scripts:{'全職':DEF_BANK.map(b=>b.id),'兼職':DEF_BANK.map(b=>b.id)},statuses:DEF_STATUSES.slice(),templates:DEF_TPL.map(x=>({...x})),goal:{text:'',by:'',at:0},regions:{},storeHC:JSON.parse(JSON.stringify(DEF_STOREHC)),aiRej:{at:0},rubric:{at:0},mig:0});
 let S=emptyState();
 let loaded=false,syncState='',syncErr='';
-const KV=['bank','scripts','statuses','templates','goal','regions','storeHC','aiRej','mig'];
+const KV=['bank','scripts','statuses','templates','goal','regions','storeHC','aiRej','rubric','mig'];
 const dutyId=x=>`${x.u}|${x.d}|${x.s}${x.g?'|'+x.g:''}`;
 const COLL={candidates:{get:()=>S.cands.concat(S.trash),set:v=>{S.cands=v.filter(x=>!x.del);S.trash=v.filter(x=>x.del)},id:x=>x.id},duty:{get:()=>S.duty,set:v=>S.duty=v,id:dutyId},outreach:{get:()=>S.outreach,set:v=>S.outreach=v,id:x=>x.id},offers:{get:()=>S.offers,set:v=>S.offers=v,id:x=>x.id},msgs:{get:()=>S.msgs,set:v=>S.msgs=v,id:x=>x.id},
-  app_kv:{get:()=>KV.map(k=>({id:k,v:S[k]})),set:v=>v.forEach(x=>{if(KV.includes(x.id))S[x.id]=x.v}),id:x=>x.id,wrap:x=>x.v,unwrap:(id,d)=>({id,v:d})}};
+  /* 評分標準還沒人存過就不送出預設值，免得蓋掉主管剛存的 */
+  app_kv:{get:()=>KV.filter(k=>k!=='rubric'||S.rubric?.at||synced.app_kv.has(k)).map(k=>({id:k,v:S[k]})),set:v=>v.forEach(x=>{if(KV.includes(x.id))S[x.id]=x.v}),id:x=>x.id,wrap:x=>x.v,unwrap:(id,d)=>({id,v:d})}};
 const synced={};for(const t in COLL)synced[t]=new Map();
 const snap=(t,x)=>JSON.stringify(COLL[t].wrap?COLL[t].wrap(x):x);
 async function fetchAll(t){const out=[];for(let from=0;;from+=1000){const {data,error}=await sb.from(t).select('id,data').order('id').range(from,from+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
@@ -24,7 +25,7 @@ function push(now){clearTimeout(pushT);if(now)return doPush();pushT=setTimeout(d
 async function doPush(){if(!sb||!loaded)return;if(pushing){again=true;return}pushing=true;setSync('saving');autoSnap();
   try{for(const t in COLL){const C=COLL[t],cur=new Map(C.get().map(x=>[C.id(x),x])),ups=[],dels=[];
       cur.forEach((x,id)=>{const s=snap(t,x);if(synced[t].get(id)!==s)ups.push({id,data:JSON.parse(s),_s:s})});
-      synced[t].forEach((_,id)=>{if(!cur.has(id))dels.push(id)});
+      if(t!=='app_kv')synced[t].forEach((_,id)=>{if(!cur.has(id))dels.push(id)});
       for(let i=0;i<ups.length;i+=200){const part=ups.slice(i,i+200);const {error}=await sb.from(t).upsert(part.map(({id,data})=>({id,data})));if(error)throw error;part.forEach(u=>synced[t].set(u.id,u._s))}
       for(let i=0;i<dels.length;i+=200){const part=dels.slice(i,i+200);const {error}=await sb.from(t).delete().in('id',part);if(error)throw error;part.forEach(id=>synced[t].delete(id))}}
     setSync('ok')}
@@ -44,7 +45,7 @@ let rtQ=[];
 function applyRemote(t,p){if(document.getElementById('dlg')?.open){rtQ.push([t,p]);return}const C=COLL[t];const id=(p.new&&p.new.id)||(p.old&&p.old.id);if(!id)return;
   const items=C.get(),i=items.findIndex(x=>C.id(x)===id),local=i>=0?snap(t,items[i]):null;
   if(i>=0&&local!==synced[t].get(id))return;/* 本機有未存的修改，以本機為準 */
-  if(p.eventType==='DELETE'){if(t==='app_kv')return;if(i>=0)items.splice(i,1);if(t==='candidates')C.set(items);synced[t].delete(id)}
+  if(p.eventType==='DELETE'){if(t==='app_kv'){/* 還開著舊版網頁的人不認得新設定，會把它刪掉；這裡補存回去 */if(KV.includes(id)&&synced[t].delete(id))push();return}if(i>=0)items.splice(i,1);if(t==='candidates')C.set(items);synced[t].delete(id)}
   else{const s=JSON.stringify(p.new.data);if(local===s)return;
     if(t==='app_kv'){if(KV.includes(id))S[id]=p.new.data}
     else if(i>=0)items[i]=p.new.data;else items.unshift(p.new.data);
