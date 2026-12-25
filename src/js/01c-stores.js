@@ -33,7 +33,7 @@ const locTxt=l=>[tw2(l.county),l.store].filter(Boolean).join('｜');
 const LOC_I='<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M8 1a5 5 0 0 0-5 5c0 3.6 5 9 5 9s5-5.4 5-9a5 5 0 0 0-5-5Zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z" fill="currentColor"/></svg>';
 const locTag=(c,blank=true)=>{const t=locTxt(locOf(c));return t?`<span class="pill loc" title="已確認的工作地區">${LOC_I}${esc(t)}</span>`:blank?`<span class="pill loc gs">${LOC_I}地區未確認</span>`:''};
 /* 還沒確認的地區直接給下拉選單；確認過的顯示標籤，點進人選可再改 */
-const locPick=c=>{if(locOf(c).sure||!(isHR()||isMgr()))return locTag(c);
+const locPick=c=>{if(locOf(c).sure||!(isHR()||isMgr())||ro(c))return locTag(c);
   return `<select class="lpk" data-lpk="${c.id}" aria-label="選${esc(c.name)}的工作地區"><option value="">地區未確認，請選</option>${COUNTIES.map(k=>`<option value="${k}">${tw2(k)}</option>`).join('')}</select>`};
 /* 縣市 → 門市 兩層下拉。o.id／o.name：門市欄的 id／name；o.cid：直接存到這位候選人 */
 const cntyOpts=(sel,blank='縣市')=>`<option value="">${blank}</option>`+COUNTIES.concat('其他').map(n=>`<option value="${n}" ${n===sel?'selected':''}>${tw2(n)}</option>`).join('');
