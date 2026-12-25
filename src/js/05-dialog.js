@@ -11,7 +11,7 @@ document.addEventListener('click',e=>{const d=document.querySelector('.sm[open]'
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=document.querySelector('.sm[open]');if(d){d.open=false;d.querySelector('summary').focus()}}});
 /* 選單依使用場景分組，組內照工作先後排；「設定」組在桌機放左下角選單。手機「更多」用同一份 */
 const navGroups=pend=>{const P=['人選',[['find','找人'],['list','候選人'],['hist','歷史人選庫']]],roster=['roster','排班'],calls=['calls','電訪行事曆'];
-  if(isMsg())return [['',[['home','首頁']]],['邀約與約時間',[['import','104 一鍵帶入'],calls,roster,['sent','發送登記']]],P,['招募方向',[['region','各地招募'],['mlog','不通過']]],['紀錄與成效',[['perf','我的招募成效'],['trash','刪除紀錄']]],['設定',[['rubric','評分標準'],['tools','功能設定']]]];
+  if(isMsg())return [['',[['home','首頁']]],['邀約與約時間',[['import','104 一鍵帶入'],calls,['sent','發送登記'],roster]],P,['招募方向',[['region','各地招募'],['mlog','不通過']]],['紀錄與成效',[['perf','我的招募成效'],['trash','刪除紀錄']]],['設定',[['rubric','評分標準'],['tools','功能設定']]]];
   if(isHR())return [['',[['home','首頁']]],['電訪',[calls,['phone','電訪頁'],['ask','補問',askWait().length],roster]],P,['招募方向',[['region','各地招募'],['mlog','不通過']]],['紀錄與成效',[['perf','我的招募成效'],['trash','刪除紀錄']]],['設定',[['rubric','評分標準']]]];
   return [['審核與面談',[['pending','待審核',pend],['confirm','待確認',cfmList().length],['result','面談結果',resWait().length]]],['電訪',[['calls','電訪行事曆'],['review','已完成電訪'],['ask','補問',askWait().length],roster]],P,['招募方向',[['region','各地招募'],['msgs','訊息'],['mlog','不通過']]],['紀錄',[['log','操作紀錄'],['trash','刪除紀錄']]],['設定',[['rubric','評分標準']]]]};
 /* 每組可收合，收合狀態記在這台電腦（view.ngc）；目前頁面所在的組一律展開 */

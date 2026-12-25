@@ -18,7 +18,9 @@ ACT_PARTS.push(({e,b,a,c})=>({
      if(k){k.recontact=parseDate(d);k.recontactNote=note;k.status='暫緩聯絡';log(k,'暫緩聯絡，預計 '+d+' 再聯絡')}
      else{k=mk({id:uid('c'),name,source:'104 主動邀約',via:'104 訊息邀約',owner:me.id});k.recontact=parseDate(d);k.recontactNote=note;k.status='暫緩聯絡';k.timeline.unshift({t:Date.now(),by:me.name,text:'建檔：暫緩聯絡，預計 '+d+' 再聯絡'});S.cands.unshift(k)}
      save();toast('已設定，到期會出現在首頁待辦');hlp={msg:'',name:'',res:null,err:'',busy:false,slots:[]};render()},
-   impclear(){try{sessionStorage.removeItem('tlw-imp')}catch(e){}render()},
+   impkeep(){impKeep.add(b.dataset.n);render()},
+   impend(){const x=impData()?.list[+b.dataset.i],e=x&&impFind(x);if(!e)return;e.endSeen=impKey(x);impHist(e,x);log(e,'結束後又傳訊息，維持結束');save();render();toast('維持結束，沒有新訊息就不會再出現')},
+   impclear(){impKeep.clear();try{sessionStorage.removeItem('tlw-imp')}catch(e){}render()},
    impgo(){const d=impData();if(!d)return;const ix=[...document.querySelectorAll('[data-imp]:checked')].map(e=>+e.dataset.imp);if(!ix.length)return toast('請先勾選要帶入的人');let n=0,u=0;ix.forEach(i=>{const x=d.list[i],ex=impFind(x),ct=d.m==='resp'?impK[i]:0;if(ct===1||ct===5)return;const cl=impCls.res?.[i];if(ct===3){impMake(x,d,true);return}const e2=impMake(x,d,false);if(e2&&ct===2&&cl?.prefer)e2.prefer=cl.prefer;ex?u++:n++});
      try{sessionStorage.removeItem('tlw-imp')}catch(e){}save();toast(`已建立 ${n} 位${u?`，${u} 位已在系統（已補履歷連結）`:''}`);location.hash='list'},
    impfull(){window.__amMode=!!b.dataset.am;let d,ix,x;if(b.dataset.am){const k=byId(b.dataset.am);if(!k)return;x={name:k.name,progress:'有意願',snippet:k.lastReply?.text||'',full:'',url:k.chatUrl||''};window.__amx=x;d={list:[x]};ix=0;window.__amcl={cat:impDecl(chatLastTheirs(impText(x,k))||x.snippet)?3:2}}else{d=impData();if(!d)return;ix=+b.dataset.i;x=d.list[ix]}
