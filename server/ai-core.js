@@ -96,8 +96,21 @@ async function aiWeekly({stats}){
    +'嚴格規定：只能使用資料裡已經有的數字，照抄阿拉伯數字，不可自行加總、相減、換算百分比或估計；資料沒有的原因不可猜測，推論要寫「可能」。不要條列、不要標題、不要客套。只輸出 JSON。\n輸出格式：{"text":""}';
   const out=await llmJson(sys,src,1536),text=String(out.text||'').trim().slice(0,1500);if(!text)throw Object.assign(new Error('AI 沒有寫出內容，請再按一次'),{code:502});
   const ok=new Set(numsIn(src));return {text,odd:[...new Set(numsIn(text))].filter(n=>!ok.has(n))}}
+/* 制式化圖卡：把電訪回答、逐字稿、履歷整理成主管要看的篩選標準，並先擬推薦點與疑慮點，都可以再由人改 */
+const CARD_K={exp:'業務銷售、服務消費者相關經驗：是否曾直接面對一般消費者，了解需求並提供商品或方案建議（包含打工、兼職）',mode:'工作型態：是否曾有外勤、到府服務、業績制、輪班等經驗',heart:'服務熱忱：有沒有主動幫助客人、處理客訴等具體例子',field:'可否外勤、體力能否負荷：只看對方自己說能不能跑外勤、搬東西、長時間移動，不可由年齡、性別或健康狀況推論',drive:'業績企圖心：對業績目標、獎金的態度與過去達成狀況',car:'是否自備交通工具，哪一種',shift:'是否可以配合輪班、平假日',diy:'DIY 經驗：自己修繕、組裝家具、居家設計等',talk:'溝通能力是否順暢：看對話中表達是否清楚、有沒有答到問題，沒有逐字稿就依電訪人員記錄',area:'可配合的地區（包含明確說不行的地區）',payNow:'目前或上一份工作的薪資',payWant:'期待薪資',payBase:'底薪範圍，只填對方明確說是底薪的數字',start:'最快可到職日期'};
+const CRIT_K=['exp','mode','heart','field','drive','car','shift','diy','talk'];
+async function aiCard({answers,transcript,resume,card}){
+  const pc=Array.isArray(card)&&card.length,PT='pros 推薦點：2 到 5 點，主管為什麼該找他面談，要有具體根據。cons 疑慮點：1 到 5 點，不符、沒問清楚或面談要再確認的事。每點 35 字內，不要重複，不要空話。';
+  const sys='你是特力屋「管家」（居家修繕顧問，要到府服務、有業績目標）招募的電訪整理助理，幫主管整理候選人圖卡，只給建議、不決定錄取。'+JOB_STD+NO_BIAS+RULES
+   +(pc?PT+'\n輸出格式：{"pros":[""],"cons":[""]}'
+     :'v：每一項用一到兩句整理事實，80 字內，保留數字、地名、時間、公司類型；資料沒提到就給空字串，不可推測。m：判斷，只能是 yes（符合）、ask（待確認）、no（明確不符）；資料沒提到或說法模糊一律 ask。各項定義：'+JSON.stringify(CARD_K)+'。'+PT
+      +'\n輸出格式：{"v":{'+Object.keys(CARD_K).map(k=>`"${k}":""`).join(',')+'},"m":{'+CRIT_K.map(k=>`"${k}":"ask"`).join(',')+'},"pros":[""],"cons":[""]}');
+  const out=await llmJson(sys,JSON.stringify({電訪回答:(Array.isArray(answers)?answers:[]).slice(0,40).map(a=>({題目:String(a?.key||'').slice(0,120),回答:mask([a?.pick,a?.text].filter(Boolean).join('｜'),1200)})),...(pc?{目前圖卡:card.slice(0,12)}:{}),逐字稿:mask(transcript,30000),履歷:mask(resume,5000)}),3000);
+  const v={},m={};if(!pc){for(const k in CARD_K)v[k]=String(out.v?.[k]||'').trim().slice(0,240);for(const k of CRIT_K)m[k]=!v[k]?'ask':['yes','ask','no'].includes(out.m?.[k])?out.m[k]:'ask'}
+  return {v,m,pros:strs(out.pros,5,90),cons:strs(out.cons,5,90)}}
 /* 新端點都登記在這裡，Vercel 函式與本機後端共用 */
 const EXTRA={
+  card:{fn:aiCard,bad:b=>(Array.isArray(b.answers)&&b.answers.length)||String(b.transcript||b.resume||'').trim().length>=30?'':'還沒有電訪回答'},
   screen:{fn:aiScreen,bad:b=>String(b.resume||'').trim().length<30?'履歷內容太少，無法預審':''},
   interview:{fn:aiInterview,bad:b=>Array.isArray(b.points)&&b.points.length?'':'缺少電訪重點'},
   rejects:{fn:aiRejects,bad:b=>Array.isArray(b.items)&&b.items.length?'':'缺少 items'},

@@ -1,6 +1,6 @@
 /* 點擊分派：把各 29x-actions-*.js 的動作表合併後依 data-a 執行 */
 document.addEventListener('click',e=>{
-  const go=e.target.closest('[data-go]');if(go){location.hash='cand-'+go.dataset.go;return}
+  const go=e.target.closest('[data-go]');if(go&&!e.target.closest('select')){location.hash='cand-'+go.dataset.go;return}
   const off=e.target.closest('[data-off]');if(off){toast('這個時段沒有電話班上班，請先看「排班」');return}
   const sl=e.target.closest('[data-slot]');if(sl&&!e.target.closest('a')){openBook(+sl.dataset.slot);return}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;const c=cur();
@@ -34,10 +34,12 @@ document.addEventListener('change',e=>{const t=e.target;const c=cur();
 });
 document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.am){hlp.am=hlp.am||{};hlp.am[t.dataset.am]=t.value;return}
-  if(t.id==='f-lq'){view.lq=t.value;view.lmax=100;const pos=t.selectionStart;render();const n=document.getElementById('f-lq');n.focus();n.setSelectionRange(pos,pos);return}
-  if(t.id==='f-q'){view.q=t.value;save();const pos=t.selectionStart;render();const n=document.getElementById('f-q');n.focus();n.setSelectionRange(pos,pos)}
+  if(t.id==='f-lq'){if(e.isComposing)return;view.lq=t.value;view.lmax=100;const pos=t.selectionStart;render();const n=document.getElementById('f-lq');n.focus();n.setSelectionRange(pos,pos);return}
+  if(t.id==='f-q'){if(e.isComposing)return;view.q=t.value;save();const pos=t.selectionStart;render();const n=document.getElementById('f-q');n.focus();n.setSelectionRange(pos,pos)}
   if(t.id==='f-fit'){document.getElementById('fitv').textContent=t.value}
   if(t.dataset.ans){const c=cur();if(c){const a=c.call.answers[t.dataset.ans]||(c.call.answers[t.dataset.ans]={text:'',pick:''});a.text=t.value;save()}}});
+/* 注音等輸入法選完字才更新，選字途中不重畫 */
+document.addEventListener('compositionend',e=>{if(/^f-(q|lq)$/.test(e.target.id))e.target.dispatchEvent(new Event('input',{bubbles:true}))});
 addEventListener('claude:export',e=>e.detail.setRows('#app',filtered().map(c=>({姓名:c.name,階段:SL[c.stage],狀態:c.status,類型:c.jobType,TA:c.ta,負責:UN(c.owner),班別:chName(c)}))));
 const fatal=m=>{const a=document.getElementById('app');if(a&&/^\s*載入中/.test(a.textContent)){const d=document.createElement('p');d.style.cssText='padding:24px';d.textContent='頁面載入失敗：'+m+'（'+navigator.userAgent.slice(0,90)+'）。請把這行文字截圖給管理者。';a.innerHTML='';a.appendChild(d)}};window.addEventListener('error',e=>fatal(e.message||'未知錯誤'));window.addEventListener('unhandledrejection',e=>fatal(String(e.reason&&e.reason.message||e.reason)));setTimeout(()=>fatal('逾時，程式沒有啟動'),12000);
 boot().catch(e=>fatal(String(e&&e.message||e)));

@@ -1,5 +1,7 @@
 /* ---------- 優點／缺點評估 ---------- */
-function evalPC(c){const s=c.summary||{};if((s.pros&&s.pros.length)||(s.cons&&s.cons.length))return {pros:(s.pros||[]).slice(0,4),cons:(s.cons||[]).slice(0,4),ask:(s.todo?[s.todo]:[]).slice(0,2)};
+/* 圖卡上改過（或 AI 整理過）的推薦點、疑慮點優先 */
+function evalPC(c){const e=evalPC0(c),k=c.kc||{};return {pros:k.pros||e.pros,cons:k.cons||e.cons,ask:e.ask}}
+function evalPC0(c){const s=c.summary||{};if((s.pros&&s.pros.length)||(s.cons&&s.cons.length))return {pros:(s.pros||[]).slice(0,4),cons:(s.cons||[]).slice(0,4),ask:(s.todo?[s.todo]:[]).slice(0,2)};
   const A=c.call?.answers||{},tx=id=>((A[id]?.text||'')+' '+(A[id]?.pick||'')).trim(),has=id=>!!tx(id),short=(t,n=22)=>t.length>n?t.slice(0,n)+'…':t,neg=/無法|不可|不能|不行|不接受|沒辦法|不願/,posr=/可以|可|接受|願意|沒問題|都行|OK|ok/;
   const pros=[],cons=[],ask=[];
   const cond=(id,name)=>{if(!has(id)){ask.push(name+'未確認');return}const t=tx(id);if(neg.test(t))cons.push(`${name}有顧慮：${short(t)}`);else if(posr.test(t))pros.push(`可接受${name}`);else ask.push(name+'待確認')};
@@ -13,5 +15,5 @@ function evalPC(c){const s=c.summary||{};if((s.pros&&s.pros.length)||(s.cons&&s.
   if(has('q19')){const t=tx('q19');if(/良好|清楚|流暢|佳|穩/.test(t)&&!neg.test(t))pros.push('溝通表達佳');else if(/不清楚|困難|緊張|不佳/.test(t))cons.push('溝通表達待加強')}
   if(s.comment&&!pros.length&&!cons.length)cons.push(s.comment);
   return {pros:pros.slice(0,4),cons:cons.slice(0,4),ask:ask.slice(0,3)}}
-const pcLists=(c,n=3)=>{const e=evalPC(c),li=(a,cl)=>a.length?`<ul class="${cl}">${a.slice(0,n).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<span class="mute small">—</span>';return `<div class="pcn"><div><h4>優點</h4>${li(e.pros,'pp')}</div><div><h4>缺點／顧慮</h4>${li(e.cons,'pq')}</div>${e.ask.length?`<div class="pca"><h4>待確認</h4><span class="small">${esc(e.ask.join('、'))}</span></div>`:''}</div>`};
+const pcLists=(c,n=3)=>{const e=evalPC(c),li=(a,cl)=>a.length?`<ul class="${cl}">${a.slice(0,n).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<span class="mute small">—</span>';return `<div class="pcn"><div><h4>推薦點</h4>${li(e.pros,'pp')}</div><div><h4>疑慮點</h4>${li(e.cons,'pq')}</div>${e.ask.length?`<div class="pca"><h4>待確認</h4><span class="small">${esc(e.ask.join('、'))}</span></div>`:''}</div>`};
 

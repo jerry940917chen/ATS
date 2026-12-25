@@ -8,7 +8,7 @@ function twStats(){const o={};TWM.forEach(([n])=>{const g=(S.regions||{})[n]||{}
 const NG_R=['經驗不符','溝通表達不佳','無法配合排班','無法配合外勤','薪資期待落差','面試未通過（其他）'];
 const LOGO_SVG='<svg viewBox="0 0 26 30" width="22" height="26" aria-hidden="true"><path d="M1 4 L11 0 V26 L1 30Z" fill="#E4701E"/><path d="M15 0 L25 4 V30 L15 26Z" fill="#F08A3A"/></svg>';
 const logoHtml=(sub='招募團隊')=>`<span class="lg">${LOGO_SVG}<b>特力屋</b><i></i><b>${sub}</b></span>`;
-function dirShell(body){return `<div class="dirapp"><header class="dbar">${logoHtml()}<span class="sp"></span><span class="small mute">${esc(me.name)}｜${ROLE_N[me.role]}</span>${/^#chat/.test(location.hash)?`<a href="#${land()}">回主頁</a>`:`<a href="#chat">聊天室${chatUnreadAll()?` <b class="chn">${chatUnreadAll()}</b>`:''}</a>`}<button class="g" data-a="logout">登出</button></header><main class="dmain">${body}</main></div>`}
+function dirShell(body){return `<div class="dirapp"><header class="dbar">${logoHtml()}<span class="sp"></span><span class="small mute">${esc(me.name)}｜${ROLE_N[me.role]}</span>${/^#find/.test(location.hash)?`<a class="btn" href="#${land()}">回主頁</a>`:'<a class="btn" href="#find">找人</a>'}<button class="g" data-a="logout">登出</button></header><main class="dmain">${body}</main></div>`}
 const DT=[['ov','決策總覽'],['act','主動招募'],['vac','各地招募'],['cum','累積報表'],['trend','門市招募趨勢'],['iv','面談與到職'],['week','每週週報']];
 const dtbl=(heads,rows,empty='目前沒有資料',ra=true)=>`<div class="dtw"><table><thead><tr>${heads.map((h,i)=>`<th ${i&&ra?'class="r"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((x,i)=>`<td ${i&&ra?'class="r"':''}>${x}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${heads.length}" class="mute">${empty}</td></tr>`}</tbody></table></div>`;
 const dk=(rows,hi=0)=>`<div class="dkr">${rows.map(([l,v,s],i)=>`<div class="dk ${i===hi?'hi':''}"><span>${l}</span><b>${v}</b><small>${s||''}</small></div>`).join('')}</div>`;
@@ -26,7 +26,7 @@ function dash(){const A=S.cands,now=Date.now(),R=view.dr||30,t0=dayStart(now),si
   else if(tab==='act'){const st=tally(A.map(c=>c.status)).slice(0,8),rj=tally(A.filter(c=>c.stage==='reject').map(c=>c.reject?.hrCat||c.reject?.cat||c.reject?.reason||'未填')).slice(0,8);
     pane=dsec('主動招募進度','累計',dk([['累計建檔',A.length,'筆來源紀錄'],['完成電訪',tel,'筆完成紀錄'],['電訪後推薦',`${pass} / ${tel}`,tel?Math.round(pass/tel*100)+'%':''],['已預約電訪',cnt(c=>c.callAppt),'人']]))
      +dsec('交接與到職','快照當下',dk([['待主管審核',cnt(c=>c.review?.state==='pending'),'人'],['已約門市面談',ivN,'人'],['錄取',cnt(ofrd),'人'],['到職',cnt(hired),'人']]))
-     +`<div class="d2"><div class="dcard"><h3>處理狀態</h3>${dtbl(['狀態','人數'],st.map(([l,n])=>[esc(l),n]))}</div><div class="dcard"><h3>淘汰／婉拒原因</h3>${dtbl(['原因','人數'],rj.map(([l,n])=>[esc(l),n]))}</div></div>`}
+     +`<div class="d2"><div class="dcard"><h3>處理狀態</h3>${dtbl(['狀態','人數'],st.map(([l,n])=>[esc(l),n]))}</div><div class="dcard"><h3>未錄用／婉拒原因</h3>${dtbl(['原因','人數'],rj.map(([l,n])=>[esc(l),n]))}</div></div>`}
   else if(tab==='week')pane=weekPane();
   else if(tab==='vac'){
     pane=regionView()}
@@ -40,7 +40,7 @@ function dash(){const A=S.cands,now=Date.now(),R=view.dr||30,t0=dayStart(now),si
     pane=dsec('門市招募趨勢','依面談門市',dtbl(['面談門市','面談人數','錄取','已到職','90 天在職'],rows,'還沒有排定面談門市的人'))+`<div class="dcard"><h3>每週面談人數（近 8 週）</h3>${barsH(weeks)}</div>`}
   else{const L=A.filter(c=>c.interview?.store||c.interview?.at||c.mg?.result||c.stage==='reject'&&['interview','offer','onboard'].includes(c.prevStage)||ofrd(c)).sort((a,b)=>(b.interview?.at||0)-(a.interview?.at||0));
     const rows=L.map(c=>{const res=c.mg?.result||ivResult(c),why=c.reject?.hrCat||(c.reject&&['interview','offer','onboard'].includes(c.prevStage)?c.reject.reason:'')||'',s=startOf(c),a=actualOf(c),emp=v=>v||'<span class="mute">—</span>';
-      return [`<a href="#cand-${c.id}"><b>${esc(c.name)}</b></a>`,emp(esc(c.interview?.store||'')),c.interview?.at?fmt(c.interview.at):emp(''),emp(esc(res)),emp(esc(why)),s?fmtD(s):emp(''),a?fmtD(a):emp(''),emp(esc(c.stay90||''))]});
+      return [`<b>${esc(c.name)}</b>`,emp(esc(c.interview?.store||'')),c.interview?.at?fmt(c.interview.at):emp(''),emp(esc(res)),emp(esc(why)),s?fmtD(s):emp(''),a?fmtD(a):emp(''),emp(esc(c.stay90||''))]});
     pane=dsec('面談與到職追蹤','由主管在候選人頁填寫',dtbl(['候選人','面談門市','面談日期','面試結果','不錄取／婉拒原因','預計報到日','實際到職日','90 天是否在職'],rows,'還沒有面談紀錄',false))}
   return shell('dash',`<h1 class="dh1">管家招募決策中心</h1><p class="dsub">${fmtD(now)} 快照<span>／</span>資料來自本系統候選人紀錄</p><div class="dtabs">${DT.map(([k,l])=>`<button data-a="dtab" data-v="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>${pane}`)}
 
@@ -48,13 +48,27 @@ function dash(){const A=S.cands,now=Date.now(),R=view.dr||30,t0=dayStart(now),si
 const RG_GROUPS=[['北部',['基隆市','臺北市','新北市','桃園市','新竹市','新竹縣','宜蘭縣']],['中部',['苗栗縣','臺中市','彰化縣','南投縣','雲林縣']],['南部',['嘉義市','嘉義縣','臺南市','高雄市','屏東縣']],['東部',['花蓮縣','臺東縣']]];
 const RG_LBL={'臺北市':[52,10,1],'新北市':[50,30,1],'基隆市':[44,-18,1],'新竹市':[-40,-2,-1],'嘉義市':[-44,2,-1],'桃園市':[-30,-30,-1],'x':[0,0,0]};
 function rgFields(n,g,ed){const id=n.replace(/[^\u4e00-\u9fa5]/g,'');return ed?`<span class="rgf"><label>缺額<input type="number" min="0" data-rg="need" data-n="${n}" value="${g.need}" style="width:70px"></label><label class="ck"><input type="checkbox" data-rg="focus" data-n="${n}" ${g.focus?'checked':''}> 重點</label><input data-rg="note" data-n="${n}" value="${esc(g.note)}" placeholder="這個地區的狀況、需求…" style="flex:1 1 200px"></span>`:`<span class="small">${g.note?esc(g.note):'<span class="mute">—</span>'}</span>`}
-function rgMap(st,sel){const [x0,y0,w,h]=TW_VB;let sh='',tx='';
+/* 門市的缺額：編制目標－現職 */
+const stGap=n=>{const h=hcRows().find(x=>x.name===n);return h?Math.max(0,h.target-h.cur):0};
+/* sel：有選縣市就放大到那個縣市，並標出店名 */
+function rgMap(st,sel){let [x0,y0,w,h]=TW_VB,sh='',tx='',dt='';const bx=sel&&cntyBox(sel),zoom=!!bx;
+  if(bx){const pad=Math.max(bx[2],bx[3])*.14+3,W=Math.max(bx[2]+pad*2,42),H=Math.max(bx[3]+pad*2,44);x0=bx[0]+bx[2]/2-W/2;y0=bx[1]+bx[3]/2-H/2;w=W;h=H}
+  const k=Math.max(w/354,h/370);
   for(const [n] of TWM){const p=TW_P[tw2(n)];if(!p)continue;const g=st[n],fill=g.focus?'#EC6C00':g.need>0?'#F6B779':'#EDE7DC';
-    sh+=`<path d="${p[0]}" fill="${fill}" stroke="${sel===n?'#2B2622':'#fff'}" stroke-width="${sel===n?2:.9}" stroke-linejoin="round" data-a="rgsel" data-n="${n}" style="cursor:pointer"><title>${n}｜缺 ${g.need}｜已錄取 ${g.hired}${g.note?'｜'+esc(g.note):''}</title></path>`;
+    sh+=`<path d="${p[0]}" fill="${fill}" ${zoom&&sel!==n?'fill-opacity=".35"':''} stroke="${sel===n?'#2B2622':'#fff'}" stroke-width="${(sel===n?2:.9)*k}" stroke-linejoin="round" data-a="rgsel" data-n="${n}" style="cursor:pointer"><title>${n}｜缺 ${g.need}｜已錄取 ${g.hired}${g.note?'｜'+esc(g.note):''}</title></path>`;
+    if(zoom)continue;
     const o=RG_LBL[n],cx=p[1]+(o?o[0]:0),cy=p[2]+(o?o[1]:0),dark=g.focus,anchor=o&&o[2]===1?'start':o&&o[2]===-1?'end':'middle';
     if(o&&(o[0]||o[1]))sh+=`<line x1="${p[1]}" y1="${p[2]}" x2="${cx}" y2="${cy}" stroke="#9a8f82" stroke-width=".6" pointer-events="none"/>`;
-    tx+=`<text x="${cx}" y="${cy}" text-anchor="${anchor}" font-size="9" font-weight="700" fill="${dark&&!o?'#fff':'#2B2622'}" pointer-events="none">${/^(新竹|嘉義)/.test(tw2(n))?tw2(n):tw2(n).slice(0,2)}${g.need?`<tspan x="${cx}" dy="10" font-size="8.5" font-weight="500">缺${g.need}</tspan>`:''}${g.hired?`<tspan x="${cx}" dy="${g.need?9:10}" font-size="8" fill="${dark&&!o?'#fff':'#2E7D32'}">招${g.hired}</tspan>`:''}</text>`}
-  return `<svg class="twsvg" viewBox="${x0} ${y0} ${w} ${h}" role="img" aria-label="台灣各縣市招募概況">${sh}${tx}</svg>`}
+    tx+=`<text x="${cx}" y="${cy}" text-anchor="${anchor}" font-size="9" font-weight="700" fill="${dark&&!o?'#fff':'#2B2622'}" stroke="${dark&&!o?'#EC6C00':'#fff'}" stroke-width="1.6" stroke-opacity=".75" paint-order="stroke" pointer-events="none">${/^(新竹|嘉義)/.test(tw2(n))?tw2(n):tw2(n).slice(0,2)}${g.need?`<tspan x="${cx}" dy="10" font-size="8.5" font-weight="500">缺${g.need}</tspan>`:''}${g.hired?`<tspan x="${cx}" dy="${g.need?9:10}" font-size="8" fill="${dark&&!o?'#fff':'#2E7D32'}">招${g.hired}</tspan>`:''}</text>`}
+  const R=zoom?6*k:2.3,used=[],pts=ST_ALL.filter(s=>ST_XY[s.name]&&(!zoom||s.county===sel)).map(s=>({s,p:ST_XY[s.name],g:stGap(s.name)})),hit=b=>used.some(u=>b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]);
+  if(zoom){pts.forEach(o=>o.p=[...o.p]);for(let t=0;t<40;t++)for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const a=pts[i].p,b=pts[j].p,dx=b[0]-a[0]||.01,dy=b[1]-a[1]||.01,d=Math.hypot(dx,dy),m=R*2.15-d;if(m>0){const ux=dx/d*m/2,uy=dy/d*m/2;a[0]-=ux;a[1]-=uy;b[0]+=ux;b[1]+=uy}}}   // 同一區的門市推開，不要疊在一起
+  pts.forEach(({p:[x,y]})=>used.push([x-R,y-R,x+R,y+R]));
+  const no=[];
+  for(const {s,p:[x,y],g} of pts){dt+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R.toFixed(2)}" fill="${g?'#C4000F':'#1F5D50'}" stroke="#fff" stroke-width="${(zoom?1.4*k:.7).toFixed(2)}" ${zoom?'':`data-a="rgsel" data-n="${s.county}" style="cursor:pointer"`}><title>${s.name}（${s.dist||'行政區未列'}）｜${g?'缺 '+g+' 人':'沒有缺額'}</title></circle>`;
+    if(!zoom)continue;const f=11.5*k,t=s.name+(g?' 缺'+g:''),tw=[...t].reduce((a,c)=>a+(/[ -~]/.test(c)?.55:1),0)*f,gp=R+2*k,C=[[x+gp,y+f*.36,'start'],[x-gp,y+f*.36,'end'],[x,y-gp-1*k,'middle'],[x,y+gp+f*.8,'middle'],[x+gp,y-f*.7,'start'],[x+gp,y+f*1.4,'start'],[x-gp,y-f*.7,'end'],[x-gp,y+f*1.4,'end']];
+    const at=C.find(([a,b,an])=>{const l=an==='start'?a:an==='end'?a-tw:a-tw/2,B=[l,b-f*.85,l+tw,b+f*.2];if(B[0]<x0+k||B[2]>x0+w-k||B[1]<y0||B[3]>y0+h||hit(B))return false;used.push(B);return true});
+    if(at)tx+=`<text x="${at[0].toFixed(2)}" y="${at[1].toFixed(2)}" text-anchor="${at[2]}" font-size="${f.toFixed(2)}" font-weight="700" fill="${g?'#A3000C':'#2B2622'}" stroke="#fff" stroke-width="${(3*k).toFixed(2)}" paint-order="stroke" pointer-events="none">${t}</text>`;else{no.push(t);tx+=`<text x="${x.toFixed(2)}" y="${(y+R*.42).toFixed(2)}" text-anchor="middle" font-size="${(R*1.2).toFixed(2)}" font-weight="700" fill="#fff" pointer-events="none">${no.length}</text>`}}
+  return `<svg class="twsvg" viewBox="${[x0,y0,w,h].map(v=>+v.toFixed(2)).join(' ')}" role="img" aria-label="${zoom?sel+'門市位置':'台灣各縣市招募概況與門市位置'}">${sh}${dt}${tx}</svg>${no.length?`<p class="small rgno">${no.map((t,i)=>`<span><b>${i+1}</b> ${t}</span>`).join('')}</p>`:''}`}
 /* 縣市底下的門市清單：目標、現職、缺額，以及目前標在這間門市的候選人數 */
 function rgStores(n){const hc=hcRows(),L=ST_ALL.filter(s=>s.county===n);if(!L.length)return '<p class="small mute" style="margin:0">這個縣市目前沒有門市</p>';const act=S.cands.filter(c=>!['reject','later','onboard'].includes(c.stage));
   const R=L.map(s=>{const h=hc.find(x=>x.name===s.name),k=act.filter(c=>locOf(c).store===s.name).length,g=h?Math.max(0,h.target-h.cur):0;return {s,h,k,g}}).sort((a,b)=>b.g-a.g);
@@ -63,7 +77,7 @@ function regionView(){const st=twStats(),ed=isMgr(),all=Object.values(st),need=a
   const left=RG_GROUPS.map(([t,L])=>{const sn=L.reduce((a,n)=>a+st[n].need,0),sh=L.reduce((a,n)=>a+st[n].hired,0);return `<div class="rgg"><div class="rgh"><b>${t}</b><span class="small mute">缺 ${sn}｜已錄取 ${sh}</span></div>${L.map(n=>{const g=st[n];return `<div class="rgr ${g.focus?'f':''} ${sel===n?'on':''}"><div class="rgn" data-a="rgsel" data-n="${n}"><b>${n}</b><span class="small mute">缺 ${g.need}｜錄取 ${g.hired}</span>${g.focus?'<span class="pill o">重點</span>':''}</div>${rgFields(n,g,ed)}${rgStores(n)}</div>`}).join('')}</div>`}).join('');
   const sg=sel&&st[sel]?`<div class="rgsel"><div class="rgh"><b>${sel}</b><span class="small mute">缺 ${st[sel].need}｜已錄取 ${st[sel].hired}</span></div>${ed?rgFields(sel,st[sel],true):`<p class="small">${st[sel].focus?'<b style="color:#EC6C00">主管重點著重地區</b><br>':''}${st[sel].note?esc(st[sel].note):'尚無備註'}</p>`}</div>`:`<p class="small mute" style="margin:10px 0 0">${ed?'點地圖上的縣市，可直接在這裡填缺額、勾重點、寫狀況。':'點地圖上的縣市查看狀況。'}</p>`;
   return `<div class="hdr"><h1>各地招募概況</h1><span class="sp"></span><span class="small mute">全台缺額 <b>${need}</b>｜已錄取 <b>${hired}</b>｜重點地區 <b>${focusN}</b></span></div>
-  <div class="rgwrap"><div class="rgleft">${left}</div><div class="rgright"><div class="dcard" style="margin:0">${rgMap(st,sel)}<div class="rglg"><span><i style="background:#EC6C00"></i>重點著重</span><span><i style="background:#F6B779"></i>有缺額</span><span><i style="background:#EDE7DC"></i>無缺額</span></div>${sg}</div></div></div>${hcView(ed)}`}
+  <div class="rgwrap"><div class="rgleft">${left}</div><div class="rgright"><div class="dcard" style="margin:0"><div class="row rgtop"><b>${sel&&st[sel]?tw2(sel)+'門市':'全台門市'}</b><span class="sp"></span>${sel?'<button class="s" data-a="rgall">看全台</button>':'<span class="small mute">點縣市放大看店名</span>'}</div>${rgMap(st,sel)}<div class="rglg"><span><i style="background:#EC6C00"></i>重點著重</span><span><i style="background:#F6B779"></i>有缺額</span><span><i style="background:#EDE7DC"></i>無缺額</span><span><i class="dot" style="background:#C4000F"></i>門市有缺</span><span><i class="dot" style="background:#1F5D50"></i>門市滿編</span></div><p class="small mute" style="margin:4px 0 0">門市點依行政區標示，不是門牌位置。澎湖、金門門市不在地圖上。</p>${sg}</div></div></div>${hcView(ed)}`}
 function hcView(ed){const hc=S.storeHC&&S.storeHC.rows?S.storeHC:DEF_STOREHC,R=hcRows(),AR=['北區','中區','南區'],sum=L=>[L.reduce((a,x)=>a+x.target,0),L.reduce((a,x)=>a+x.cur,0)];
   const dcol=d=>d<0?'color:#E60012':d>0?'color:#2E7D32':'';const df=d=>`<b style="${dcol(d)}">${d>0?'+'+d:d}</b>`;
   const [T,C]=sum(R),pct=T?Math.round(C/T*100):0;

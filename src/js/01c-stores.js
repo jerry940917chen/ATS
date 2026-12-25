@@ -9,7 +9,7 @@ const stOf=n=>ST_ALL.find(s=>s.name===(ST_ALIAS[n]||n));
 const STORES=ST_ALL.map(s=>s.name).concat('其他');
 const COUNTIES=['臺北市','新北市','基隆市','桃園市','新竹市','新竹縣','苗栗縣','臺中市','彰化縣','南投縣','雲林縣','嘉義市','嘉義縣','臺南市','高雄市','屏東縣','宜蘭縣','花蓮縣','臺東縣','澎湖縣','金門縣'];
 const tw2=n=>String(n||'').replace(/臺/g,'台');
-/* 地區標籤：sure＝人工選定；否則由應徵門市、電訪回答的可接受區域、居住地依序推測，畫面會標「推測」 */
+/* 地區標籤：sure＝人工選定；否則由應徵門市、電訪回答的可接受區域、居住地依序推測，畫面會給下拉選單請人確認 */
 const cntyIn=s=>{const t=tw2(s);return COUNTIES.map(n=>{const a=tw2(n),i=t.indexOf(a),j=/^(新竹|嘉義)/.test(a)?-1:t.indexOf(a.slice(0,2));return [n,i>=0?i:j]}).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1]).map(x=>x[0])};
 const cntyOk=s=>{for(const p of String(s||'').split(/[，,。；;\n｜]|但是?/)){if(/不行|不可|無法|不能|不方便|沒辦法|太遠|不考慮|除了/.test(p))continue;const k=cntyIn(p)[0];if(k)return k}return ''};
 function locOf(c){const s=c.store||'',k=c.county||stOf(s)?.county||'';if(k||s)return {county:k,store:s,sure:true};
@@ -19,7 +19,10 @@ function locOf(c){const s=c.store||'',k=c.county||stOf(s)?.county||'';if(k||s)re
   const r=twCounty(c.region)||cntyIn(c.region)[0]||'';return {county:r,store:'',sure:false,why:r?'居住地':''}}
 const locTxt=l=>[tw2(l.county),l.store].filter(Boolean).join('｜');
 const LOC_I='<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M8 1a5 5 0 0 0-5 5c0 3.6 5 9 5 9s5-5.4 5-9a5 5 0 0 0-5-5Zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z" fill="currentColor"/></svg>';
-const locTag=(c,blank=true)=>{const l=locOf(c),t=locTxt(l);return t?`<span class="pill loc ${l.sure?'':'gs'}" title="${l.sure?'已確認的工作地區':'依'+l.why+'推測，尚未確認'}">${LOC_I}${esc(t)}${l.sure?'':'（推測）'}</span>`:blank?`<span class="pill loc gs">${LOC_I}地區未定</span>`:''};
+const locTag=(c,blank=true)=>{const l=locOf(c),t=locTxt(l);return t?`<span class="pill loc ${l.sure?'':'gs'}" title="${l.sure?'已確認的工作地區':'依'+l.why+'推測，尚未確認'}">${LOC_I}${esc(t)}${l.sure?'':'（待確認）'}</span>`:blank?`<span class="pill loc gs">${LOC_I}地區未定</span>`:''};
+/* 還沒確認的地區直接給下拉選單；確認過的顯示標籤，點進人選可再改 */
+const locPick=c=>{const l=locOf(c);if(l.sure||!(isHR()||isMgr()))return locTag(c);
+  return `<select class="lpk" data-lpk="${c.id}" aria-label="確認${esc(c.name)}的工作地區"><option value="">${l.county?tw2(l.county)+'？請確認':'地區未定，請選'}</option>${l.county?`<option value="${l.county}">✓ 確認是${tw2(l.county)}${l.store?'｜'+esc(l.store):''}</option>`:''}${COUNTIES.filter(k=>k!==l.county).map(k=>`<option value="${k}">${tw2(k)}</option>`).join('')}</select>`};
 /* 縣市 → 門市 兩層下拉。o.id／o.name：門市欄的 id／name；o.cid：直接存到這位候選人 */
 const cntyOpts=(sel,blank='縣市')=>`<option value="">${blank}</option>`+COUNTIES.concat('其他').map(n=>`<option value="${n}" ${n===sel?'selected':''}>${tw2(n)}</option>`).join('');
 function storeOpts(county,sel,blank){const s=ST_ALIAS[sel]||sel,L=ST_ALL.filter(x=>x.county===county),op=x=>`<option value="${x.name}" ${x.name===s?'selected':''}>${x.name}${x.dist&&!x.name.includes(x.dist.slice(0,-1))?'（'+x.dist+'）':''}</option>`,g=t=>{const G=L.filter(x=>x.type===t);return G.length?`<optgroup label="${t}">${G.map(op).join('')}</optgroup>`:''};
@@ -29,6 +32,7 @@ function geoSel(county,store,o={}){const id=o.id||'f-geo'+(o.cid||''),k=stOf(sto
   return `<span class="geo"><select data-geo="${id}" ${o.cname?`name="${o.cname}"`:''} ${o.cid?`data-gcid="${o.cid}"`:''} aria-label="縣市">${cntyOpts(k)}</select><select id="${id}" ${o.name?`name="${o.name}"`:''} ${o.cid?`data-gcid="${o.cid}"`:''} data-gst aria-label="門市">${storeOpts(k,store)}</select></span>`}
 function setLoc(c,county,store){const b=locTxt(locOf(c)),was=locOf(c).sure;c.county=county==='其他'?'':county;c.store=store||'';const a=locTxt(locOf(c));if(a!==b||!was)log(c,'工作地區：'+(a||'清除'))}
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.lpk){const c=byId(t.dataset.lpk);if(c&&t.value){const l=locOf(c);setLoc(c,t.value,t.value===l.county?l.store:'');save();render();toast(c.name+'：'+locTxt(locOf(c)))}return}
   if(t.dataset.geo!==undefined){const s=document.getElementById(t.dataset.geo);if(s)s.innerHTML=storeOpts(t.value,'')}
   if(t.dataset.gcid){const c=byId(t.dataset.gcid),w=t.closest('.geo'),k=w.querySelector('[data-geo]').value,s=w.querySelector('[data-gst]').value;if(c){setLoc(c,k,s);save();render()}return}
   if(t.id==='f-kst'){view.ks=t.value;save();render()}

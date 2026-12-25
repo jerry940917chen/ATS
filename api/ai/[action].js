@@ -1,4 +1,4 @@
-// Vercel 函式：/api/ai/status、/api/ai/fill、/api/ai/summary、/api/ai/reply、/api/ai/classify，以及 ai-core.js 的 EXTRA（screen、interview、rejects、weekly）
+// Vercel 函式：/api/ai/status、/api/ai/fill、/api/ai/summary、/api/ai/reply、/api/ai/classify，以及 ai-core.js 的 EXTRA（card、screen、interview、rejects、weekly）
 // 只需要在 Vercel 設定環境變數 ANTHROPIC_API_KEY（Claude Console 的金鑰）；金鑰不會進網頁。
 const core=require('../../server/ai-core');
 module.exports=(req,res)=>core.als.run({in:0,out:0},()=>handle(req,res));

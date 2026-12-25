@@ -8,13 +8,13 @@ const { make, profiles, PW } = require('./seed');
 const PORT = +process.env.PORT || 8787;
 
 // 電訪錄音（Supabase Storage 的 call-audio）：檔案放記憶體，權限與 7 天期限比照 audio.sql
-const WEEK = 7 * 864e5, BK = 'call-audio';
+const WEEK = 7 * 864e5, BK = 'call-audio', RK = 'resume-files';
 function tone(sec = 6) { const sr = 8000, n = sr * sec, b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(4000 * Math.sin(i / sr * 2 * Math.PI * 440)), 44 + i * 2); return b }
 const seedFiles = db => new Map(db.candidates.map(r => r.data.call.audio).filter(Boolean).map(a => [a.path, { buf: tone(), type: 'audio/wav', at: a.at, by: a.by }]));
 const raw = req => new Promise(r => { const L = []; req.on('data', d => L.push(d)); req.on('end', () => r(Buffer.concat(L))) });
 function filePart(buf, ct) { const m = /boundary=(.+)$/.exec(ct || ''); if (!m) return { buf, type: ct }; const sep = Buffer.from('--' + m[1]); let i = buf.indexOf(sep), best = null; while (i >= 0) { const j = buf.indexOf(sep, i + sep.length); if (j < 0) break; const h = buf.indexOf('\r\n\r\n', i), head = buf.slice(i, h).toString(); if (/filename=/.test(head)) best = { buf: buf.slice(h + 4, j - 2), type: (/content-type: *([^\r\n]+)/i.exec(head) || [])[1] }; i = j } return best }
 let DB = {};
-function reset() { DB = make(); DB.chat = []; DB.files = seedFiles(DB) }
+function reset() { DB = make(); DB.files = seedFiles(DB); DB.resume = new Map() }
 reset();
 const TABLES = ['candidates', 'duty', 'outreach', 'offers', 'msgs', 'app_kv'];
 
@@ -41,7 +41,7 @@ const srv = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }); return res.end() }
   try {
     if (p === '/' || p === '/index.html') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); return res.end(build({ dev: true, port: PORT })) }
-    if (p === '/api/ai/status') return send(res, 200, { ok: true, model: '本機模擬（不是真的 AI）', stt: false });
+    if (p === '/api/ai/status') return send(res, 200, { ok: true, configured: true, provider: '本機模擬', model: '不是真的 AI', stt: false });
     if (p === '/api/ai/classify' && req.method === 'POST') {   // 簡易規則假裝 AI，讓畫面可以測；真的 AI 請看 server/server.js
       const b = await body(req) || {};
       return send(res, 200, { items: (b.items || []).map(x => {
@@ -57,6 +57,13 @@ const srv = http.createServer(async (req, res) => {
       if (k === 'rejects') return send(res, 200, { n: b.items.length, themes: [{ title: M + '工作條件未確認', advice: '先問清楚外勤與輪班', fail: b.items.filter(x => x.kind !== 'ask').length, ask: b.items.filter(x => x.kind === 'ask').length }], checklist: [M + '外勤、輪班是否確認', M + '期望薪資是否填寫'] });
       return send(res, 200, { text: `${M}本期新增邀約 ${b.stats.本期.新增邀約} 人。`, odd: [] });
     }
+    if (p === '/api/ai/fill' && req.method === 'POST') {   // 逐字稿每一行含題目短標籤就填進去，例：「交通工具：有機車」
+      const b = await body(req) || {}, answers = {};
+      for (const q of b.questions || []) { const k = String(q.q).split('：')[0], l = String(b.transcript || '').split('\n').find(x => x.startsWith(k)); if (l) answers[q.id] = { text: l.replace(/^[^：:]*[：:]/, '').trim(), pick: q.opts && q.opts.includes('有') ? '有' : '', conf: .9 } }
+      return send(res, 200, { answers });
+    }
+    if (p === '/api/ai/summary' && req.method === 'POST') return send(res, 200, { points: ['（本機模擬）電訪重點'], rec: '推薦', fit: 80, pros: ['（本機模擬）摘要優點'], cons: ['（本機模擬）摘要顧慮'], comment: '（本機模擬）', todo: '' });
+    if (p === '/api/ai/card' && req.method === 'POST') { const b = await body(req) || {}, pc = !!b.card; return send(res, 200, { v: pc ? {} : { heart: '（本機模擬）提到會主動幫客人找商品', talk: '（本機模擬）回答清楚', drive: '（本機模擬）可以接受目標' }, m: pc ? {} : { exp: 'ask', car: 'ask', heart: 'yes', talk: 'yes' }, pros: ['（本機模擬）AI 推薦點' + (pc ? '（重想）' : '')], cons: ['（本機模擬）AI 疑慮點'] }) }
     if (p.startsWith('/api/ai/')) return send(res, 503, { error: '本機模擬環境沒有這項 AI 功能，請用真的 server/server.js 測' });
     if (p === '/dev/reset') { reset(); return send(res, 200, { ok: true, msg: '假資料已還原' }) }
     if (p === '/auth/v1/token') {
@@ -68,6 +75,13 @@ const srv = http.createServer(async (req, res) => {
     }
     if (p === '/auth/v1/user') { const x = userOf(req.headers.authorization); return x ? send(res, 200, session(x).user) : send(res, 401, { msg: 'bad' }) }
     if (p === '/auth/v1/logout') return send(res, 204);
+    if (p.startsWith('/storage/v1/object/' + RK)) {   // 履歷原檔：權限比照 resume.sql（實習生、主管、管理員）
+      const who = userOf(req.headers.authorization) || {}, k = decodeURIComponent(p.slice(20 + RK.length)); if (!['hr', 'mgr', 'adm'].includes(who.role)) return send(res, 400, { statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' });
+      if (req.method === 'POST') { const b = filePart(await raw(req), req.headers['content-type']); DB.resume.set(k, b); return send(res, 200, { Id: k, Key: RK + '/' + k }) }
+      if (req.method === 'DELETE') { const b = await body(req); b.prefixes.forEach(x => DB.resume.delete(x)); return send(res, 200, b.prefixes.map(name => ({ name }))) }
+      const f = DB.resume.get(k); if (!f) return send(res, 400, { statusCode: '404', error: 'not_found', message: 'Object not found' });
+      res.writeHead(200, { 'content-type': f.type || 'application/octet-stream', 'content-length': f.buf.length }); return res.end(f.buf);
+    }
     if (p.startsWith('/storage/v1/object/')) {
       const who = userOf(req.headers.authorization) || {}, rest = decodeURIComponent(p.slice(19)), live = f => f && Date.now() - f.at < WEEK, hear = f => live(f) && (['mgr', 'adm'].includes(who.role) || f.by === who.id);
       const deny = () => send(res, 400, { statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' }), none = () => send(res, 400, { statusCode: '404', error: 'not_found', message: 'Object not found' });
@@ -91,15 +105,6 @@ const srv = http.createServer(async (req, res) => {
     if (m) {
       const t = m[1], sub = subOf(req.headers.authorization);
       if (!sub) return send(res, 401, { message: 'no jwt' });
-      if (t === 'chat') {   // 聊天室：欄位式資料表，群組權限比照 chat.sql
-        const can = r => r === 'all' || (userOf(req.headers.authorization) || {}).role === 'hr', q = k => (u.searchParams.get(k) || '').replace(/^eq\./, '');
-        if (req.method === 'GET') return send(res, 200, DB.chat.filter(x => can(x.room) && x.room === q('room')).slice(-200).reverse());
-        if (req.method === 'POST') {
-          const b = await body(req); if (!can(b.room)) return send(res, 403, { message: 'new row violates row-level security policy' });
-          const x = { id: b.id, room: b.room, uid: sub, body: b.body, at: new Date().toISOString() }; DB.chat.push(x); broadcast('chat', 'INSERT', x, c => x.room === 'all' || (profiles.find(p => p.id === c.uid) || {}).role === 'hr'); return send(res, 201);
-        }
-        if (req.method === 'DELETE') { const i = DB.chat.findIndex(x => x.id === q('id') && x.uid === sub); if (i >= 0) broadcast('chat', 'DELETE', { id: DB.chat.splice(i, 1)[0].id }); return send(res, 204) }
-      }
       if (t === 'profiles') return send(res, 200, profiles.map(({ id, name, role, base, active, created_at }) => ({ id, name, role, base, active, created_at })));
       if (!TABLES.includes(t)) return send(res, req.method === 'GET' ? 200 : 201, req.method === 'GET' ? [] : null);   // snapshots、ai_usage 等：本機回空
       const rows = DB[t];

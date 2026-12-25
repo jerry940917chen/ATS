@@ -113,7 +113,7 @@ function importPage(tools){if(!tools){const o=impRaw();if(o&&o.m==='resume')retu
   if(!d||!d.list?.length)return shell('import',`<div class="hdr"><h1>104 一鍵帶入</h1></div>${nb}${impBFBar()}${amLists()}`);
   const sig=d.m==='resp'?d.list.map(x=>x.name+'|'+impText(x,impFind(x)).length).join(';'):'';
   if(d.m==='resp'&&impCls.sig!==sig){impCls={sig,busy:true,res:{},err:''};setTimeout(()=>impRunCls(d,sig),0)}
-  const KT={2:'待給時段',3:'不能電訪',4:'已約好時間',5:'曾婉拒／已淘汰'};
+  const KT={2:'待給時段',3:'不能電訪',4:'已約好時間',5:'曾婉拒／在歷史人選庫'};
   const catOf=(x,i)=>{const e=impFind(x),cl=impCls.res?.[i]||{};let c=cl.cat||0;
     if(!c)c=impRuleCat(x,e);if(c===1)c=2;if(NO_PG.test(x.progress||''))c=3;
     if(e&&e.stage==='reject')c=5;
@@ -123,7 +123,7 @@ function importPage(tools){if(!tools){const o=impRaw();if(o&&o.m==='resume')retu
   const cats=d.list.map(catOf);impK=cats.map(k=>k.c);
   const order=d.list.map((x,i)=>i).sort((a,b)=>(d.m==='resp'?cats[a].c-cats[b].c:0)||a-b),cnt=[0,1,2,3,4,5].map(r=>cats.filter(c=>c.c===r).length);let lastR=-1;
   const rsvSet=new Set();const sg=i=>{const k=cats[i];if(k.c!==2)return '';const x=d.list[i],ts=assignSlots({id:'imp'+i,prefer:k.cl.prefer,lastReply:{text:x.snippet||''}},1,true,rsvSet);return ts.length?`<div class="small" style="margin-top:6px">${ts.map(t=>`<span class="pill">${fmtD(t).slice(5)}（週${WK[wdOf(t)]}）${fmt(t).slice(6)}</span>`).join(' ')}</div>`:'<div class="small mute" style="margin-top:6px">近期沒有可給的空檔，請先到「排班」登記上班時段</div>'};
-  const rows=order.map(i=>{const x=d.list[i],K=cats[i],e=K.e,st=d.m==='resp'?[K.sysBooked?'系統已約好':e?'系統已有':'新名單',K.sysBooked?'gr':e?'a':'gr']:!e?['新名單','gr']:e.stage==='reject'?['曾婉拒／已淘汰','r']:['系統已有：'+(e.status||SL[e.stage]),'a'],isR=d.m==='resp'||d.m==='accept',chk=d.m==='accept'?!!e&&x.state==='接受':isR?!!K.def:!e;
+  const rows=order.map(i=>{const x=d.list[i],K=cats[i],e=K.e,st=d.m==='resp'?[K.sysBooked?'系統已約好':e?'系統已有':'新名單',K.sysBooked?'gr':e?'a':'gr']:!e?['新名單','gr']:e.stage==='reject'?['曾婉拒／在歷史人選庫','r']:['系統已有：'+(e.status||SL[e.stage]),'a'],isR=d.m==='resp'||d.m==='accept',chk=d.m==='accept'?!!e&&x.state==='接受':isR?!!K.def:!e;
     const hd=d.m==='resp'&&K.c!==lastR?(lastR=K.c,`<tr><td colspan="5" style="background:#FFF3E6"><b>${KT[K.c]}（${cnt[K.c]}）</b></td></tr>`):'';
     const extra=d.m==='resp'?`<div style="margin-top:6px"><button type="button" data-a="impfull" data-i="${i}">看完整訊息</button></div>`+(/^我方：/.test(String(x.full||'').trim().split('\n').pop())?'<div class="small" style="margin-top:4px"><span class="pill">最後一則是我方訊息，等對方回</span></div>':'')+(K.c===2&&K.cl.prefer?`<div class="small mute" style="margin-top:4px">對方偏好：${esc(K.cl.prefer)}</div>`:K.c===4&&K.cl.agreed?`<div class="small mute" style="margin-top:4px">約定：${esc(K.cl.agreed)}</div>`:'')+sg(i):'';
     return hd+`<tr><td>${d.m==='resp'?'':`<input type="checkbox" data-imp="${i}" ${chk?'checked':''}  aria-label="選取">`}</td><td><b>${esc(x.name)}</b><br><span class="small mute">${esc(x.id104)}</span></td><td>${esc(d.m==='accept'?'對方'+x.state+'邀約（'+x.at+'）':isR?((K.c===3&&!NO_PG.test(x.progress||'')?'暫不考慮':x.progress)+'｜'+(x.snippet||'')):(x.recentExperience||'—'))}${extra}</td><td>${esc(x.preferredArea||'—')}</td><td><span class="pill ${st[1]}">${st[0]}</span></td></tr>`}).join('');

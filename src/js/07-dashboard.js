@@ -1,7 +1,7 @@
 /* ---------- dashboard ---------- */
 function funnel(){const cnt=FLOW.map(s=>S.cands.filter(c=>c.reached.includes(s)).length);const max=cnt[0]||1;
   return `<div class="fun">${FLOW.map((s,i)=>`<div class="fr"><b>${SL[s]}</b><div class="bar"><i style="width:${cnt[i]/max*100}%"></i></div><span>${cnt[i]} 人${i?`<span class="mute small">　${Math.round(cnt[i]/(cnt[i-1]||1)*100)}%</span>`:''}</span></div>`).join('')}
-  <div class="fr"><b class="mute">淘汰</b><div class="mute small">各階段累計淘汰</div><span>${S.cands.filter(c=>c.stage==='reject').length} 人</span></div></div>`}
+  <div class="fr"><b class="mute">未錄用</b><div class="mute small">各階段累計，在歷史人選庫</div><span>${S.cands.filter(c=>c.stage==='reject').length} 人</span></div></div>`}
 function home(){
   const now=Date.now();
   const mine=S.cands.filter(c=>c.owner===me.id&&c.stage!=='reject');

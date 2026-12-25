@@ -34,6 +34,13 @@ const NOISE=/\/api\/ai\/|ERR_CONNECTION_REFUSED|Failed to load resource/;
     const mg=await login('測試主管',true);await mg.evaluate(id=>{location.hash='cand-'+id},id);await mg.click('[data-a=audplay]',{timeout:8000});await mg.waitForTimeout(1000);
     const st=await mg.evaluate(()=>{const x=document.querySelector('#apl audio');return x&&[x.readyState,x.duration,x.error&&x.error.code]});
     done('錄音上傳與主管播放',!!st&&st[1]>1.9&&!st[2]&&!hr.errs.length&&!mg.errs.length,JSON.stringify(st));
+    // 主管審核：列表不放按鈕，點進去才有；通過後拿到兩份 PDF；找人搜得到
+    const mp=await login('測試主管',false);await mp.evaluate(()=>{location.hash='pending'});await mp.waitForSelector('.mrow');const none=await mp.locator('.mrow [data-a=m-pass]').count()===0;
+    await mp.locator('.mrow:has-text("歐陽芷涵") .mgo').click();await mp.waitForSelector('.dbtn [data-a=m-pass]');const zones=await mp.locator('.zones h2 i').count();
+    const dl=[];mp.on('download',d=>dl.push(d));await mp.click('.dbtn [data-a=m-pass]');await mp.click('#dlgok');for(let i=0;i<40&&dl.length<2;i++)await mp.waitForTimeout(250);
+    const heads=[];for(const d of dl)heads.push(require('fs').readFileSync(await d.path()).subarray(0,5).toString());
+    done('主管審核與兩份 PDF',none&&zones===3&&heads.length===2&&heads.every(h=>h==='%PDF-')&&!mp.errs.length,JSON.stringify([none,zones,heads,mp.errs]));
+    await mp.evaluate(()=>{location.hash='find'});await mp.fill('#f-fq','五金 門市');await mp.waitForTimeout(300);const f=await mp.locator('#fres .fdc').count();done('找人',f>=1&&!mp.errs.length,'「五金 門市」'+f+' 位');
     await b.close();
   }finally{stop()}
   process.exit(bad?1:0);

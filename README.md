@@ -68,6 +68,9 @@ Vercel → Project → Settings → Environment Variables 新增 `ANTHROPIC_API_
 2. 刪檔排程寫在 `vercel.json`，部署後自動生效，每天呼叫一次 `/api/purge-audio`。可在 Vercel → Project → Settings → Cron Jobs 查看。
 3. 沒有設定 `STT_API_KEY` 也能上傳與播放。
 
+## 履歷原檔
+Supabase SQL Editor 執行 `resume.sql`（建立私有空間 `resume-files` 與讀寫權限，可重複執行）。沒執行時仍可使用，履歷 PDF 會改用文字排版。
+
 ## 管理員與版本還原
 1. Supabase SQL Editor 先執行 `admin.sql`（新增管理員角色與 `snapshots` 版本表），再重跑 `seed_users.sql`（會建立 `管理員` 帳號，通關碼同 `ats2026`）。
 2. 管理員登入後有「版本還原」頁：系統在有人修改資料前會自動存檔（間隔至少 30 分鐘，保留 60 份），也可手動建立還原點；還原前會自動再存一份目前資料。
@@ -75,8 +78,6 @@ Vercel → Project → Settings → Environment Variables 新增 `ANTHROPIC_API_
 
 
 ### AI 用量（管理員頁）
-聊天室需要先在 Supabase SQL Editor 執行 `chat.sql`（實習生群組的權限由資料庫控管）。
-
 在 Supabase SQL Editor 執行 `admin2.sql`，管理員的「AI 用量與設定」頁就會累計每次 AI 呼叫（功能、使用者、tokens）。
 
 ## 開發與共編

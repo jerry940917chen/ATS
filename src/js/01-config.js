@@ -4,7 +4,7 @@ const SUPABASE_ANON_KEY='sb_publishable_GSB6d1t23ZY_ijBbN09Qbw_-ASj5uKc';
 /* ======================================================================================================== */
 const CKEY='tlw-ats-sb', UKEY='tlw-ats-me', SKEY='tlw-ats-shift', VKEY='tlw-ats-view';
 const H=3600e3, D=24*H;
-const STAGES=[['invite','邀約'],['phone','電訪'],['interview','面試'],['offer','錄取'],['onboard','報到'],['later','後續聯絡'],['reject','淘汰']];
+const STAGES=[['invite','邀約'],['phone','電訪'],['interview','面試'],['offer','錄取'],['onboard','報到'],['later','後續聯絡'],['reject','歷史人選']];
 const SL=Object.fromEntries(STAGES);
 const FLOW=STAGES.slice(0,5).map(s=>s[0]);
 {const m=location.hash.match(/^#imp=(.+)$/);if(m){try{sessionStorage.setItem('tlw-imp',m[1])}catch(e){}history.replaceState(null,'',location.pathname+'#import')}}

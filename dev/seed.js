@@ -46,7 +46,7 @@ function make(now = Date.now()) {
     C('許家豪', { owner: P.p1, stage: 'phone', status: '電訪暫定', reached: ['invite', 'phone'], callAppt: appt(2, 10, 30, P.p1, P.m1, { confirmed: false }) }),
     C('楊淑芬', { owner: P.p3, stage: 'phone', status: '已約電訪', reached: ['invite', 'phone'], callAppt: appt(0, Math.min(21, new Date(now).getHours() + 1), 0, P.p3, P.m1) }),
     // 長內容＋錄音＋已確認地區：用來檢查排版
-    C('歐陽芷涵', { owner: P.p2, stage: 'phone', status: '待主管審核', region: '新北市新莊區', county: '新北市', store: '新莊幸福店', ta: '1 門市服務', reached: ['invite', 'phone'], callAppt: appt(-1, 11, 0, P.p2, P.m1, { done: true }),
+    C('歐陽芷涵', { resumeText: '最高學歷 虛構科大 流通管理系\n工作經歷\n百貨家飾專櫃 專櫃人員 4 年：寢具、窗簾銷售與客製化訂單，月目標 45 萬\n早餐店 工讀 1 年：接待客人、點餐收銀\n專長 門市銷售、客訴處理、窗簾丈量\n希望地點 新北市', owner: P.p2, stage: 'phone', status: '待主管審核', region: '新北市新莊區', county: '新北市', store: '新莊幸福店', ta: '1 門市服務', reached: ['invite', 'phone'], callAppt: appt(-1, 11, 0, P.p2, P.m1, { done: true }),
       call: { rec: 'demo.wav', audio: { path: 'dev/demo.wav', name: '20261223_電訪錄音_歐陽芷涵.wav', size: 96044, dur: 6, at: now - 2 * D, by: P.p2 }, answers: {
         q1: { text: '原本以為是門市銷售，聽完覺得到府丈量很新鮮，但會擔心前三個月的業績壓力', pick: '' }, q2: { text: '百貨家飾專櫃 4 年，負責寢具、窗簾與客製化訂單，旺季一天要接待 30 組以上客人', pick: '' }, q3: { text: '主要銷售寢具與窗簾，客戶多為自來客，月目標 45 萬，達成率約九成', pick: '' },
         q4: { text: '百貨營業時間長，輪班到晚上十點，加上品牌縮編，希望找產品線更廣、可以長期發展的公司，也想離家近一點', pick: '' }, q5: { text: '重視底薪穩定、主管願意帶人，希望有完整教育訓練', pick: '' }, q6: { text: '可以外出，但希望集中在新北市', pick: '可' }, q7: { text: '有機車，沒有汽車；外縣市會搭大眾運輸再轉乘', pick: '機車' }, q8: { text: '可以接受，但希望新人期目標能逐步增加', pick: '可' }, q9: { text: '平日晚上可以，假日每月希望能休一個週末', pick: '可' },
@@ -59,12 +59,20 @@ function make(now = Date.now()) {
     C('劉俊傑', { owner: P.p1, stage: 'phone', status: '電訪完成，待主管審核', reached: ['invite', 'phone'], callAppt: appt(-1, 14, 0, P.p1, P.m1, { done: true }),
       summary: { points: ['有居家修繕與業務經驗', '可配合外勤與輪班', '期望月薪 4 萬'], fit: 82, rec: '推薦', comment: '經驗相符，溝通清楚', todo: '確認到職日', at: now - 20 * H },
       review: { state: 'pending', sentAt: now - 19 * H, note: '' } }),
+    // 待確認（通過後還沒排面談，滿 2 天會提醒）、面談結果
+    C('方思穎', { owner: P.p1, ta: '3 居家產業', region: '桃園市中壢區', resumeText: '工作經歷\n五金行 門市人員 2 年：油漆、工具、水電材料銷售\n系統櫃公司 業務助理 1 年', stage: 'interview', status: '待排面試', reached: ['invite', 'phone', 'interview'], interview: { at: 0, store: '' }, callAppt: appt(-4, 11, 0, P.p1, P.m1, { done: true }),
+      summary: { points: ['五金行門市 2 年', '可配合輪班'], fit: 81, rec: '推薦', comment: '', todo: '', at: now - 4 * D }, review: { state: 'pass', sentAt: now - 4 * D, decidedAt: now - 3 * D, note: '' } }),
+    C('潘柏安', { owner: P.p2, county: '臺中市', store: '北屯店', stage: 'interview', status: '待排面試', reached: ['invite', 'phone', 'interview'], interview: { at: 0, store: '北屯店' },
+      summary: { points: ['直銷業務 3 年'], fit: 74, rec: '推薦', comment: '', todo: '', at: now - D }, review: { state: 'pass', sentAt: now - D, decidedAt: now - 5 * H, note: '' } }),
+    C('石雅文', { owner: P.p3, stage: 'interview', status: '已排面試', reached: ['invite', 'phone', 'interview'], interview: { at: at(-1, 14, 0), store: '台南店' },
+      summary: { points: ['房仲業務 2 年'], fit: 77, rec: '推薦', comment: '', todo: '', at: now - 6 * D }, review: { state: 'pass', sentAt: now - 6 * D, decidedAt: now - 5 * D, note: '' } }),
     // 面試／錄取／報到
     C('謝佳穎', { owner: P.p2, stage: 'interview', status: '面試中', reached: ['invite', 'phone', 'interview'], interview: { at: at(2, 14, 0), store: '內湖店' },
       summary: { points: ['門市經驗 3 年'], fit: 78, rec: '推薦', comment: '', todo: '', at: now - 2 * D }, review: { state: 'pass', sentAt: now - 2 * D, note: '' } }),
     C('邱柏翰', { owner: P.p1, stage: 'offer', status: '已錄取', reached: ['invite', 'phone', 'interview', 'offer'], interview: { at: at(-3, 14, 0), store: '中和店' }, offer: { reason: '經驗符合', note: '', start: at(7, 9, 0) } }),
     C('曾怡君', { owner: P.p3, stage: 'onboard', status: '已報到', reached: ['invite', 'phone', 'interview', 'offer', 'onboard'], interview: { at: at(-9, 14, 0), store: '北屯店' }, offer: { reason: '經驗符合', note: '', start: at(-2, 9, 0) }, onboard: { start: at(-2, 9, 0), docs: {} } }),
-    // 淘汰
+    // 歷史人選庫
+    C('高子晴', { owner: P.p2, stage: 'reject', prevStage: 'phone', status: '已結案', region: '桃園市桃園區', resumeText: '工作經歷\n直銷公司 業務 5 年：陌生開發、客戶經營\n專長 銷售談判', contactAt: now - 120 * D, firstReply: now - 119 * D, reached: ['invite', 'phone'], reject: { reason: '候選人婉拒', note: '已接受其他工作機會', cat: '職涯規劃', hrCat: '接受其他工作機會' }, timeline: tl([now - 110 * D, '李小華', '移到歷史人選庫（電訪）：候選人婉拒']) }),
     C('賴建良', { owner: P.m1, stage: 'reject', prevStage: 'invite', status: '已結案', firstReply: now - 2 * D, reject: { reason: '訊息婉拒', note: '目前暫不考慮此機會，造成不便，敬請見諒', cat: '暫不考慮', hrCat: '' } }),
     C('沈芳瑜', { owner: P.m2, stage: 'reject', prevStage: 'invite', status: '已結案', firstReply: now - D, reject: { reason: '訊息婉拒', note: '薪水理想是 40000 起，謝謝您的邀約', cat: '薪資', hrCat: '' } }),
     C('孫立群', { owner: P.p1, stage: 'reject', prevStage: 'phone', status: '已結案', reached: ['invite', 'phone'], callAppt: appt(-3, 15, 0, P.p1, P.m1, { done: true, doneAt: now - 3 * D }), summary: { points: ['有餐飲經驗'], fit: 52, rec: '待確認', comment: '', todo: '', at: now - 3 * D }, review: { state: 'fail', sentAt: now - 3 * D, decidedAt: now - D, note: '' }, reject: { reason: '主管未通過', note: '沒有問清楚能不能接受外勤到府，薪資期待也沒寫', cat: '', hrCat: '' } }),

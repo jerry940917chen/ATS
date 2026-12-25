@@ -16,5 +16,5 @@ async function sttRun(cid,file){const k=byId(cid);if(!k)return;
 
 async function sendMgr(c,answers,note){genSummary(c);if(c.callAppt&&!c.callAppt.done){c.callAppt.done=true;c.callAppt.doneAt=Date.now()}
   c.review={state:'pending',sentAt:Date.now(),note:note||''};c.status='待主管審核';log(c,'確認送出給主管'+(note?'：'+note:''));save();render();toast('已送出，圖卡已產生');
-  if(aiInfo.ok&&aiInfo.configured){try{const r=await aiCall('/api/ai/summary',{answers});const k=byId(c.id);k.summary=Object.assign({},k.summary,{points:r.points,pros:r.pros||[],cons:r.cons||[],fit:r.fit,fitAI:r.fit,rec:r.rec,comment:r.comment||'',todo:r.todo,at:Date.now()});log(k,`AI 整理摘要圖卡（匹配度 ${r.fit}，${r.rec}）`,'AI');save();render();toast('AI 摘要圖卡已更新')}catch(e){toast('AI 摘要失敗，保留基本版圖卡：'+e.message)}}}
+  if(aiInfo.ok&&aiInfo.configured){try{const r=await aiCall('/api/ai/summary',{answers});const k=byId(c.id);k.summary=Object.assign({},k.summary,{points:r.points,pros:r.pros||[],cons:r.cons||[],fit:r.fit,fitAI:r.fit,rec:r.rec,comment:r.comment||'',todo:r.todo,at:Date.now()});log(k,`AI 整理摘要圖卡（匹配度 ${r.fit}，${r.rec}）`,'AI');save();render();if(!k.kc?.aiAt&&k.call.answers)await kcAI(k.id);render();toast('AI 已整理推薦點與疑慮點')}catch(e){toast('AI 摘要失敗，保留基本版圖卡：'+e.message)}}}
 
