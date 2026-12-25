@@ -2,26 +2,46 @@
 /* 沒改過的欄位即時由電訪回答帶出；AI 整理的與人改過的存在 c.kc：v 內容、m 判斷、pros／cons／memo、ed 人改過的欄位（AI 重跑不會蓋掉） */
 const KC_CRIT=[['exp','業務銷售／服務消費者經驗','直接面對消費者，了解需求並建議商品或方案（含打工、兼職）'],['mode','工作型態經驗','外勤、到府服務、業績制、輪班'],['heart','服務熱忱',''],['field','可否外勤、體力負荷',''],['drive','業績企圖心',''],['car','自備交通工具',''],['shift','可否配合輪班',''],['diy','DIY 經驗','自己修繕、組裝家具、居家設計'],['talk','溝通能力順暢','']];
 const KC_INFO=[['area','可配合的地區'],['payNow','目前／上一份工作薪資'],['payWant','期待薪資'],['payBase','底薪範圍'],['start','最快可到職日期']];
-const KC_M={yes:['符合','gr'],ask:['待確認','a'],no:['不符','r']};
+const KC_M={yes:['符合','gr'],ask:['待確認','a'],no:['不符','r'],none:['沒提到','r']};
 const KC_NAME=Object.fromEntries(KC_CRIT.concat(KC_INFO).map(x=>[x[0],x[1]]).concat([['pros','推薦點'],['cons','疑慮點'],['memo','備註']]));
 function pcAns(c,id){const a=c.call?.answers?.[id];return a?[a.pick,a.text].filter(Boolean).join('｜').replace(/\n+/g,' '):''}
 const kcHas=c=>Object.values(c.call?.answers||{}).some(a=>a.text||a.pick);
 function kcAuto(c){const A=id=>pcAns(c,id),J=(...x)=>x.filter(Boolean).join('；');
-  const mode=(A('q2')+'，'+A('q3')).split(/[，。；,;\n]/).filter(x=>/外勤|到府|跑外|業績|目標|輪班|晚班|早班|排班/.test(x)).map(x=>x.trim()).join('，');
+  const md=(A('q2')+'，'+A('q3')).split(/[，。；,;\n]/).filter(x=>/外勤|到府|跑外|業績|目標|輪班|晚班|早班|排班/.test(x)).map(x=>x.trim()).join('，');
   const pay=A('q12'),want=A('q13'),bp=/底薪(?:[^，。；,;\n]|,(?=\d{3}))*/,base=(want.match(bp)||pay.match(bp)||[''])[0];
-  const v={exp:J(A('q3'),A('q2')),mode,heart:'',field:A('q6'),drive:A('q8'),car:A('q7'),shift:A('q9'),diy:A('q10'),talk:A('q19'),area:A('q11'),payNow:pay,payWant:want,payBase:base,start:A('q14')};
-  const no=/^(沒有|無|否|不)|無法|不能|不行|不接受|沒辦法|不願|沒有(車|機車|汽車|經驗)|不清楚|不佳/,maybe=/考慮|看情況|不確定|再確認|希望|擔心|但/,m={};
+  const v={exp:J(A('q3'),A('q2')),mode:J(md,A('q22')),heart:A('q20'),field:J(A('q6'),A('q21')),drive:A('q8'),car:A('q7'),shift:A('q9'),diy:A('q10'),talk:A('q19'),area:A('q11'),payNow:pay,payWant:want,payBase:base,start:A('q14')};
+  const e=evalPC0(c);return {v,pros:e.pros,cons:e.cons,memo:c.review?.note||''}}
+/* 沒內容，或只寫「沒有提到、沒問」都算沒提到：0 分，也不能送審 */
+const kcBlank=t=>{t=String(t||'').replace(/[\s。.、，,｜—–\-…？?／/]/g,'');return !t||/^(電訪|對話|逐字稿|資料|對方|候選人|本人)?(中|裡)?(都|完全)?(沒有?|未|尚未|還沒有?|忘記|忘了)(被)?(提到|提及|提|談到|談|問到|問|確認)(到|過)?$|^(待確認|待補|待問|再問|N\/?A)$/i.test(t)};
+function kcJudge(k,t){t=String(t||'').trim();
+  const no=/^(沒有|無|否|不)|無法|不能|不行|不接受|沒辦法|不願|沒有(車|機車|汽車|經驗)|不清楚|不佳/,maybe=/考慮|看情況|不確定|再確認|希望|擔心|但/;
   const car=/(^|[^沒])有(自己的|自備)?(機車|汽車|車)|騎(機)?車|自己開車/;
-  KC_CRIT.forEach(([k])=>{const t=String(v[k]||'').trim();m[k]=!t?'ask':k==='car'&&car.test(t)?'yes':no.test(t)?(maybe.test(t)?'ask':'no'):'yes'});
-  const e=evalPC0(c);return {v,m,pros:e.pros,cons:e.cons,memo:c.review?.note||''}}
-const kcOf=c=>{const a=kcAuto(c),k=c.kc||{};return {v:{...a.v,...k.v},m:{...a.m,...k.m},pros:k.pros||a.pros,cons:k.cons||a.cons,memo:k.memo??a.memo}};
+  return k==='car'&&car.test(t)?'yes':no.test(t)?(maybe.test(t)?'ask':'no'):'yes'}
+const kcOf=c=>{const a=kcAuto(c),k=c.kc||{},v={...a.v,...k.v},m={};KC_CRIT.forEach(([x])=>{m[x]=kcBlank(v[x])?'none':k.m?.[x]&&k.m[x]!=='none'?k.m[x]:kcJudge(x,v[x])});return {v,m,pros:k.pros||a.pros,cons:k.cons||a.cons,memo:k.memo??a.memo}};
+/* 評分項目沒提到的清單；送審前要是空的 */
+const kcMiss=c=>{const m=kcOf(c).m;return KC_CRIT.filter(([x])=>m[x]==='none')};
+const kcMissBox=c=>{const L=kcMiss(c);return `<div class="kcmiss" data-kid="${c.id}" aria-live="polite">${L.length?`<div class="banner r"><b>還有 ${L.length} 項沒提到，補齊才能送出。</b>點項目會跳到要補的題目：<div class="row" style="margin-top:8px">${L.map(([k,t])=>`<button type="button" class="s" data-a="kcgo" data-k="${k}">${t}</button>`).join('')}</div></div>`:'<p class="small" style="margin:0;color:var(--grn)"><b>評分項目都有提到，可以送出。</b></p>'}</div>`};
+function kcGo(k){const q=KC_ASK[k],el=[document.querySelector(`[data-ans="${q}"]:not([disabled])`),document.querySelector(`#kcp [data-kc="${k}"]`)].find(Boolean);if(!el)return toast('請到電訪頁補上');el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}
+/* 有缺就擋下並跳到第一個要補的地方；沒缺回傳 false */
+function kcStop(c){const L=kcMiss(c);if(!L.length)return false;save();render();kcGo(L[0][0]);toast(`還不能送出，沒提到：${L.map(x=>x[1]).join('；')}`);return true}
+/* 填寫當下只更新標示，不整頁重畫，避免打字或按鈕中斷 */
+function kcLive(id){const c=byId(id);if(!c)return;const d=kcOf(c),el=h=>{const x=document.createElement('div');x.innerHTML=h;return x.firstElementChild};
+  document.querySelectorAll(`[data-need][data-kid="${id}"]`).forEach(x=>{x.outerHTML=kcNeed(c,x.dataset.need,d)});
+  document.querySelectorAll(`.kcmiss[data-kid="${id}"]`).forEach(x=>x.replaceWith(el(kcMissBox(c))));
+  document.querySelectorAll(`.fcj[data-kid="${id}"]`).forEach(x=>{if(!x.contains(document.activeElement))x.innerHTML=kcJ(c,x.dataset.j,d,true)});
+  document.querySelectorAll(`.kccnt[data-kid="${id}"]`).forEach(x=>{x.textContent=kcCnt(d)});
+  document.querySelectorAll(`.fww[data-kid="${id}"]`).forEach(x=>{const o=x.open,n=el(fitWhy(c));n.open=o;x.replaceWith(n)})}
+/* 題目旁的標示：這題會計分，還沒提到是紅色 */
+const kcNeed=(c,k,d)=>`<span class="pill ${(d||kcOf(c)).m[k]==='none'?'r':'gr'}" data-need="${k}" data-kid="${c.id}">必問｜${KC_NAME[k]}</span>`;
+const kcCnt=d=>{const n=k=>KC_CRIT.filter(([x])=>d.m[x]===k).length;return `符合 ${n('yes')}｜待確認 ${n('ask')}｜不符 ${n('no')}｜沒提到 ${n('none')}`};
+const kcJ=(c,k,d,ed)=>{const j=d.m[k];return ed&&j!=='none'?`<select data-kc="m_${k}" data-kid="${c.id}" class="j-${j}" aria-label="${KC_NAME[k]}：判斷">${Object.entries(KC_M).filter(([a])=>a!=='none').map(([a,[b]])=>`<option value="${a}" ${a===j?'selected':''}>${b}</option>`).join('')}</select>`:`<span class="pill ${KC_M[j][1]}">${KC_M[j][0]}</span>`};
 const kcCan=c=>isMgr()||(isHR()&&!rvLocked(c));
 const kcTa=(c,k,val,rows=1,ph='電訪沒有提到')=>`<textarea data-kc="${k}" data-kid="${c.id}" rows="${rows}" aria-label="${KC_NAME[k]}" placeholder="${ph}">${esc(val)}</textarea>`;
 /* 圖卡本體：姓名電話＋篩選標準＋工作條件。ed＝可編輯 */
-function kcBody(c,ed){const d=kcOf(c),l=locOf(c),none='<span class="mute">電訪沒有提到</span>',cnt=k=>KC_CRIT.filter(([x])=>d.m[x]===k).length;
-  const row=([k,t,s],crit)=>{const j=d.m[k];return `<div class="fcr ${crit?'':'nf'}"><div class="fcl"><b>${t}</b>${s?`<span class="small mute">${s}</span>`:''}</div>${crit?`<div class="fcj">${ed?`<select data-kc="m_${k}" data-kid="${c.id}" class="j-${j}" aria-label="${t}：判斷">${Object.entries(KC_M).map(([a,[b]])=>`<option value="${a}" ${a===j?'selected':''}>${b}</option>`).join('')}</select>`:`<span class="pill ${KC_M[j][1]}">${KC_M[j][0]}</span>`}</div>`:''}<div class="fct">${ed?kcTa(c,k,d.v[k]):d.v[k]?esc(d.v[k]):none}</div></div>`};
+function kcBody(c,ed){const d=kcOf(c),l=locOf(c),none='<span class="mute">電訪沒有提到</span>';
+  const row=([k,t,s],crit)=>{return `<div class="fcr ${crit?'':'nf'}"><div class="fcl"><b>${t}</b>${s?`<span class="small mute">${s}</span>`:''}</div>${crit?`<div class="fcj" data-j="${k}" data-kid="${c.id}">${kcJ(c,k,d,ed)}</div>`:''}<div class="fct">${ed?kcTa(c,k,d.v[k]):d.v[k]?esc(d.v[k]):none}</div></div>`};
   return `<div class="fc"><div class="fch"><div><span class="fck">特力屋管家｜制式化圖卡</span><h3>${esc(c.name)}</h3></div><dl><div><dt>電話</dt><dd>${ed&&isHR()?`<input data-kc="phone" data-kid="${c.id}" value="${esc(c.phone)}" inputmode="tel" aria-label="電話" placeholder="未填">`:esc(c.phone||'未填')}</dd></div><div><dt>居住地區</dt><dd>${esc(locTxt(l)||'未填')}</dd></div></dl></div>
-  <h4>篩選標準 <span class="small mute">符合 ${cnt('yes')}｜待確認 ${cnt('ask')}｜不符 ${cnt('no')}</span></h4>${KC_CRIT.map(x=>row(x,true)).join('')}<h4>地區、薪資與到職</h4>${KC_INFO.map(x=>row(x,false)).join('')}</div>`}
+  <h4>篩選標準 <span class="small mute kccnt" data-kid="${c.id}">${kcCnt(d)}</span></h4>${KC_CRIT.map(x=>row(x,true)).join('')}<h4>地區、薪資與到職</h4>${KC_INFO.map(x=>row(x,false)).join('')}</div>`}
 /* 推薦點、疑慮點、備註 */
 function kcPts(c,ed){const d=kcOf(c),busy=aiBusy.has('kc'+c.id),on=aiInfo.ok&&aiInfo.configured!==false,k=c.kc||{},ul=(a,cl)=>a.length?`<ul class="${cl}">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<span class="mute small">—</span>';
   const src=k.ed?.pros||k.ed?.cons?`<span class="small mute">${esc(k.by||'')} 改過</span>`:k.aiAt||c.summary?.pros?AI_TAG:'<span class="small mute">依電訪回答帶出</span>';
@@ -32,7 +52,7 @@ function kcPts(c,ed){const d=kcOf(c),busy=aiBusy.has('kc'+c.id),on=aiInfo.ok&&ai
 function kcPanel(c){if(!isHR()||rvLocked(c))return '';const has=kcHas(c),busy=aiBusy.has('kc'+c.id),on=aiInfo.ok&&aiInfo.configured!==false;
   return `<section class="card" id="kcp" data-kid="${c.id}" style="margin-top:14px"><div class="row"><h2>制式化圖卡</h2><span class="sp"></span>${has?`<button class="s" data-a="kcfill" data-id="${c.id}" ${busy||!on?'disabled':''}>${busy?'AI 整理中…':'AI 整理圖卡'}</button>`:''}</div>
   ${recOf(c)?`<details class="zd"><summary><b>電訪紀錄</b></summary>${recView(c)}</details>`:''}${has?`<p class="small mute" style="margin:4px 0 10px">由電訪紀錄和上面的回答帶出，請逐項判斷並修正，主管看到的就是這張。${on?'':'目前沒有連上 AI，內容是依回答直接帶出。'}</p>${kcBody(c,true)}${fitWhy(c)}<h3 style="margin:16px 0 0">推薦點與疑慮點</h3>${kcPts(c,true)}
-  ${c.review?'<p class="small mute" style="margin:10px 0 0">改好後，在下方「重點摘要」寫補問回覆並重新送審。</p>':judgeBox(c)+'<div class="row" style="margin-top:12px"><span class="sp"></span><button class="p" data-a="sendmgr">確認送出給主管</button></div>'}`:'<p class="mute" style="margin:6px 0 0">上面的題目填好後，圖卡會出現在這裡。</p>'}</section>`}
+  ${c.review?'<p class="small mute" style="margin:10px 0 0">改好後，在下方「重點摘要」寫補問回覆並重新送審。</p>':judgeBox(c)+'<div style="margin-top:12px">'+kcMissBox(c)+'</div><div class="row" style="margin-top:12px"><span class="sp"></span><button class="p" data-a="sendmgr">確認送出給主管</button></div>'}`:'<p class="mute" style="margin:6px 0 0">上面的題目填好後，圖卡會出現在這裡。</p>'}</section>`}
 function kcRefresh(c){const p=document.getElementById('kcp');if(p&&p.dataset.kid===c.id&&!p.contains(document.activeElement))p.outerHTML=kcPanel(c)}
 /* AI：依回答、逐字稿、履歷整理圖卡。只補沒有人改過的欄位；only='pc' 只重想推薦點與疑慮點 */
 const kcTr={};
@@ -56,14 +76,16 @@ async function kcAI(id,o={}){const c=byId(id);if(!c)return;const un=t=>String(t|
   for(const x of ['pros','cons'])if((o.force||!ed[x])&&r[x].length){q[x]=r[x];delete ed[x]}
   q.aiAt=Date.now();log(k,o.only==='pc'?'AI 重新整理推薦點與疑慮點':'AI 整理制式化圖卡','AI');save()}
 /* 改了某題回答：由那題帶出的圖卡欄位改回跟著新的回答，人改過的欄位不動 */
-const KC_Q={q2:['exp','mode'],q3:['exp','mode'],q6:['field'],q7:['car'],q8:['drive'],q9:['shift'],q10:['diy'],q11:['area'],q12:['payNow','payBase'],q13:['payWant','payBase'],q14:['start'],q19:['talk']};
+const KC_ASK={exp:'q3',mode:'q22',heart:'q20',field:'q6',drive:'q8',car:'q7',shift:'q9',diy:'q10',talk:'q19'};/* 每個評分項目主要問哪一題 */
+const KC_NQ=Object.fromEntries(Object.entries(KC_ASK).map(([k,q])=>[q,k]));
+const KC_Q={q2:['exp','mode'],q3:['exp','mode'],q22:['mode'],q20:['heart'],q21:['field'],q6:['field'],q7:['car'],q8:['drive'],q9:['shift'],q10:['diy'],q11:['area'],q12:['payNow','payBase'],q13:['payWant','payBase'],q14:['start'],q19:['talk']};
 function kcDrop(c,id){const k=c.kc;if(!k)return;for(const x of KC_Q[id]||[]){if(k.v&&!k.ed?.[x])delete k.v[x];if(k.r)delete k.r[x];if(k.m&&!k.ed?.['m_'+x])delete k.m[x]}}
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset.kc;
-  if(!k){if(t.dataset.ans||t.dataset.pick){const c=cur();if(c){kcDrop(c,t.dataset.ans||t.dataset.pick);setTimeout(()=>kcRefresh(c),0)}}return}
+  if(!k){if(t.dataset.ans||t.dataset.pick){const c=cur();if(c){kcDrop(c,t.dataset.ans||t.dataset.pick);setTimeout(()=>kcRefresh(c),0);setTimeout(()=>kcLive(c.id),350)}}return}
   const c=byId(t.dataset.kid);if(!c||!kcCan(c))return;
   if(k==='phone'){c.phone=t.value.trim();save();return}
-  const q=c.kc||(c.kc={});(q.ed||(q.ed={}))[k]=1;q.by=me.name;q.at=Date.now();
-  if(k.startsWith('m_')){q.m={...q.m,[k.slice(2)]:t.value};t.className='j-'+t.value}else if(k==='pros'||k==='cons')q[k]=t.value.split('\n').map(x=>x.trim()).filter(Boolean);else if(k==='memo')q.memo=t.value;else q.v={...q.v,[k]:t.value.trim()};
+  const was=kcOf(c).m[k],q=c.kc||(c.kc={});(q.ed||(q.ed={}))[k]=1;q.by=me.name;q.at=Date.now();
+  if(k.startsWith('m_')){q.m={...q.m,[k.slice(2)]:t.value};t.className='j-'+t.value}else if(k==='pros'||k==='cons')q[k]=t.value.split('\n').map(x=>x.trim()).filter(Boolean);else if(k==='memo')q.memo=t.value;else{q.v={...q.v,[k]:t.value.trim()};if(was==='none'&&!q.ed['m_'+k]&&q.m)delete q.m[k]}setTimeout(()=>kcLive(c.id),350);
   if(isMgr()){const s='主管修改圖卡：'+KC_NAME[k.replace(/^m_/,'')];if(c.timeline[0]?.text!==s)log(c,s)}save()});
 /* 電訪逐題回答 */
 /* 電訪紀錄：逐題回答直接攤開；有存逐字稿的可以展開看全文 */

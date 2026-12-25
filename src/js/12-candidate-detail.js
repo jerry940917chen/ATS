@@ -8,7 +8,7 @@ function contactPanel(c){
 function callPanel(c){const qs=script(c);const A=c.call.answers;const filled=qs.filter(q=>A[q.id]?.text||A[q.id]?.pick).length;const locked=!!c.review&&c.review.state!=='followup';
   return `<section class="card"><div class="row"><h2>通話記錄｜${c.jobType}</h2><span class="sp"></span><span class="small mute">已填 ${filled}／${qs.length} 題</span></div>
   ${audCard(c)}${locked||!isHR()?'':aiBox()}
-  ${qs.map((q,i)=>{const a=A[q.id]||{text:'',pick:''};const low=a.conf!=null&&a.conf<.75&&!a.ok;return `<div class="qa ${low?'low':''} ${q.ai?'aiq':''}"><div class="qq"><span class="qn">${i+1}</span>${q.ai?AI_TAG:''}<b style="white-space:pre-line">${esc(q.q)}</b>${q.ai&&q.why?`<span class="small mute">（${esc(q.why)}）</span>`:''}${a.conf!=null?`<span class="pill ${a.conf<.75?'a':'gr'}">AI 信心 ${Math.round(a.conf*100)}%</span>`:''}</div>
+  ${qs.map((q,i)=>{const a=A[q.id]||{text:'',pick:''};const low=a.conf!=null&&a.conf<.75&&!a.ok;return `<div class="qa ${low?'low':''} ${q.ai?'aiq':''}"><div class="qq"><span class="qn">${i+1}</span>${q.ai?AI_TAG:''}${KC_NQ[q.id]?kcNeed(c,KC_NQ[q.id]):''}<b style="white-space:pre-line">${esc(q.q)}</b>${q.ai&&q.why?`<span class="small mute">（${esc(q.why)}）</span>`:''}${a.conf!=null?`<span class="pill ${a.conf<.75?'a':'gr'}">AI 信心 ${Math.round(a.conf*100)}%</span>`:''}</div>
    ${q.opts&&q.id==='q17'?`<select data-pick="${q.id}" ${locked?'disabled':''}>${opts(q.opts,a.pick,'請選擇')}</select>`:''}
    <textarea data-ans="${q.id}" ${locked?'disabled':''} placeholder="在這裡記下對方的回答">${esc(a.text)}</textarea>${q.id==='q11'&&!locked?`<div class="locrow"><b class="small">居住地區（必選）</b>${liveSel(locOf(c),{cid:c.id,id:'f-geoans'})}${liveNote(c)}</div>`:''}${a.conf!=null?`<label><input type="checkbox" data-ok="${q.id}" ${a.ok?'checked':''} ${locked?'disabled':''}> 已核對 AI 填的內容</label>`:''}</div>`}).join('')}
   </section>${kcPanel(c)}`}
@@ -38,7 +38,7 @@ function sumPanel(c){const s=c.summary;if(!s)return '';const r=c.review;const ed
    <label class="small mute" style="display:block;margin-top:8px">初判原因<textarea id="f-cmt">${esc(s.comment||'')}</textarea></label>
    <label class="small mute" style="display:block;margin-top:8px">待確認問題（要問主管或回覆候選人的事）<textarea id="f-todo">${esc(s.todo||'')}</textarea></label>
    ${r?.state==='followup'?`<label class="small mute" style="display:block;margin-top:8px">補問回覆（會一併給主管）<textarea id="f-reply" placeholder="例如：已再致電確認…">${esc(r.reply||'')}</textarea></label>`:''}
-   <div class="row" style="margin-top:10px"><span class="sp"></span><button data-a="savesum">儲存</button><button class="p" data-a="toMgr">${r?.state==='followup'?'回覆並重新送審':'完成電訪並送主管'}</button></div>`
+   <div style="margin-top:10px">${kcMissBox(c)}</div><div class="row" style="margin-top:10px"><span class="sp"></span><button data-a="savesum">儲存</button><button class="p" data-a="toMgr">${r?.state==='followup'?'回覆並重新送審':'完成電訪並送主管'}</button></div>`
   :`${sumView(c)}${r.state==='pending'?`<p class="small mute">${light(c)} ${waitTxt(c)} ${escTxt(c)} ${escBtn(c)}</p>`:''}`}</section>`}
 function sumView(c){const s=c.summary,r=c.review||{};
   return `<ul style="margin:10px 0;padding-left:20px">${s.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>

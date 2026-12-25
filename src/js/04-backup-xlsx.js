@@ -7,7 +7,7 @@ const ANS_KEYS=BK_HDR.slice(11,32);
 const xdd=t=>t?new Date(Date.UTC(new Date(t).getFullYear(),new Date(t).getMonth(),new Date(t).getDate())):null;
 const xd=t=>t?new Date(t-new Date(t).getTimezoneOffset()*6e4):null; /* Excel 沒有時區：存成本地時間 */
 const preStages=['invite','phone'];
-function ansOf(c){const m={},lc=locOf(c);if(lc.sure)m['偏好工作區域']='居住地區：'+locTxt(lc);(S.bank||[]).forEach(q=>{const a=c.call?.answers?.[q.id];if(!a)return;const v=[a.pick,a.text].filter(Boolean).join(a.pick&&a.text?'｜':'');if(v)m[q.key]=m[q.key]?m[q.key]+'\n'+v:v});
+function ansOf(c){const m={},lc=locOf(c);if(lc.sure)m['偏好工作區域']='居住地區：'+locTxt(lc);(S.bank||[]).forEach(q=>{const a=c.call?.answers?.[q.id];if(!a)return;const v=[a.pick,a.text].filter(Boolean).join(a.pick&&a.text?'｜':'');if(!v)return;const h={'工作型態經驗':'工作經驗','服務熱忱':'工作經驗','體力負荷':'外勤到府'}[q.key]||q.key,t=h===q.key?v:q.key+'：'+v;/* Excel 沒有這三欄，併進相近的欄位 */m[h]=m[h]?m[h]+'\n'+t:t});
   const r=c.reject;if(r&&(preStages.includes(c.prevStage)||!c.prevStage)){if(r.cat)m['婉拒原因分類']=r.cat;if(r.note||r.reason)m['婉拒原因說明']=[r.reason,r.note].filter(Boolean).join('｜')}
   if(r&&r.reason==='訊息婉拒'&&r.cat)m['應徵意願']=m['應徵意願']||'沒有';return m}
 function callStatus(c){const a=c.callAppt,r=c.reject;

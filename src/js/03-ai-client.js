@@ -29,8 +29,14 @@ async function enter(user){
 const byId=id=>S.cands.find(c=>c.id===id);
 const log=(c,text,by)=>{c.timeline.unshift({t:Date.now(),by:by||me?.name||'系統',text})};
 const toast=m=>{const de=document.getElementById('dlgerr');if(de&&document.getElementById('dlg').open)de.textContent=m;const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)};
-const QORD=['q1','q2','q3','q4','q5','q10','q8','q6','q9','q7','q11','q12','q13','q18','q14','q15','q16','q17','q19'];
-function migQ(){if((S.mig||0)>=1)return false;const ix=id=>{const i=QORD.indexOf(id);return i<0?99:i};
+const QORD=['q1','q2','q3','q22','q20','q4','q5','q10','q8','q6','q21','q9','q7','q11','q12','q13','q18','q14','q15','q16','q17','q19'];
+/* 評分項目在電訪都要問到：舊題庫補上缺的三題，接在相關題目後面；[題號, 接在哪題後面] */
+const QADD=[['q22','q3'],['q20','q22'],['q21','q6']];
+function migQ(){const a=migQ1();if((S.mig||0)>=2)return a;
+  const ins=(L,x,at,id)=>{const i=L.findIndex(y=>id(y)===at);i<0?L.push(x):L.splice(i+1,0,x)};
+  for(const [q,at] of QADD){if(!S.bank.some(b=>b.id===q))ins(S.bank,{...DEF_BANK.find(b=>b.id===q)},at,b=>b.id);for(const t in S.scripts)if(!S.scripts[t].includes(q))ins(S.scripts[t],q,at,x=>x)}
+  S.mig=2;return true}
+function migQ1(){if((S.mig||0)>=1)return false;const ix=id=>{const i=QORD.indexOf(id);return i<0?99:i};
   S.bank.sort((a,b)=>ix(a.id)-ix(b.id));S.bank.forEach(b=>{if(b.id==='q10')b.q=b.q.replace('另外想輕鬆聊一下，您平時有 DIY 的習慣嗎？','想請問您平時有 DIY 的習慣嗎？')});
   for(const t in S.scripts)S.scripts[t]=[...S.scripts[t]].sort((a,b)=>ix(a)-ix(b));S.mig=1;return true}
 const isHR=()=>me?.role==='hr';

@@ -542,7 +542,7 @@ const DOCS=['身分證正反面影本','薪轉存摺封面','體檢報告','最�
 const REC=['推薦','待確認','不推薦'];
 const recCls=r=>r==='推薦'?'gr':r==='不推薦'?'r':'a';
 const DEF_STATUSES=['待聯繫','未接待回撥','電訪暫定','已約電訪','電訪完成','考慮中','待主管審核','主管補問','待排面試','已排面試','待報到','已到職','已結案'];
-const DEF_BANK=[{"id": "q1", "key": "職缺介紹後回饋", "q": "【一分鐘介紹】想跟您介紹的是「特力屋管家」這個職位。\n\n特力屋近年從修繕賣場轉型為居家服務平台，積極拓展社區門市與到府服務，也在今年 10/30 正式上市。\n\n「特力屋管家」就是這次轉型的核心角色，目前團隊已經超過 200 人，未來幾年還要擴大到 1,000 人。現在加入，是參與團隊成長的好機會。\n\n這份工作屬於顧問型業務，主要是了解客戶需求、到府丈量、推薦商品，再安排專業工班施工。\n\n新人培訓也很完整：前三個月有教育訓練和資深同事陪跑；前六個月保障月薪 4 萬，也會分派門市預約單，幫助新人更快上手，獨立作業後就另外有業績獎金。\n\n想先了解一下，這樣的顧問型業務，會是您有興趣進一步了解的方向嗎？", "hint": "介紹完問：「聽完有沒有什麼問題？」有問題先查「常見問題」。沒問題就自然帶到轉職考量。"}, {"id": "q2", "key": "工作經驗", "q": "可以簡單跟我介紹一下您目前／上一份工作的主要內容嗎？\n\n1.1 過去工作上，有沒有遇過剛開始要學的新東西比較多、需要花點時間適應的經驗？\n1.2 當時遇到什麼挑戰、是怎麼克服的？", "hint": "先看履歷，已寫清楚的不必重複問。\n對方回答完第一題，再追問第二題。\n了解對方對學習複雜知識的態度、適應速度，以及遇到困難時主動解決問題的能力"}, {"id": "q3", "key": "銷售經驗", "q": "【有業務經驗】\n2.1 過去主要銷售什麼產品或服務？\n2.2 客戶通常是哪些類型？是公司提供，還是需要自己開發？\n2.3 公司設定的業績目標大約多少？過去達成狀況如何？\n\n【沒有業務經驗】\n3.1 過去有沒有需要直接面對客戶、了解需求，或介紹商品／服務的經驗？可以分享一個實際例子嗎？\n3.2 這份工作會有個人業績目標，您對需要達成業績的工作，接受度與想法是什麼？", "hint": "了解是否有服務熱忱、業績企圖心。"}, {"id": "q4", "key": "轉職原因", "q": "這次會想換工作的主要原因是什麼？", "hint": ""}, {"id": "q5", "key": "下一份工作期待", "q": "2.1 對下一份工作有什麼期待？目前比較重視哪些條件？\n2.2 「特力屋管家」這個機會，吸引你的地方是什麼？", "hint": "對方回答完第一題，再追問第二題。\n\n回答籠統時追問：\n• 求職方向：是否也是鎖定「業務職」？對哪部分工作內容較有興趣？\n• 條件期望：對「薪資」與「工時／輪班」的期望為何？\n• 核心底線：下一份工作「一定要有」的條件是什麼？"}, {"id": "q10", "key": "學習商品知識", "q": "想請問您平時有 DIY 的習慣嗎？像是自己修繕、組裝家具、居家設計等？", "hint": "對居家修繕或 DIY 有興趣者，學習商品知識通常較快且留任率高，可列為重點加分項。", "opts": ["可", "不可", "待確認"]}, {"id": "q8", "key": "業績目標", "q": "管家每個月都有業績目標，也需要主動開發客戶。\n3.1 這樣的業務職吸引你的地方是什麼？\n3.2 哪個部分對你來說比較有挑戰？", "hint": "對方回答完第一題，再追問第二題。\n重點觀察：是否有業績企圖心。\n前面如果回答過，不需重複詢問。\n若完全排斥陌生開發、認為客源應全由公司提供者，不建議推薦。", "opts": ["可", "不可", "待確認"]}, {"id": "q6", "key": "外勤到府", "q": "2.1 這份工作會需要經常外出、直接到客戶家裡服務，這是 OK 的嗎？", "hint": "若擔心久站、體力不能負荷、無法長時間在外移動，不建議推薦。", "opts": ["可", "不可", "待確認"]}, {"id": "q9", "key": "平假日輪班", "q": "需要配合平日晚上及假日輪班，這部分是可以配合的嗎？", "hint": "", "opts": ["可", "不可", "待確認"]}, {"id": "q7", "key": "交通工具", "q": "2.2 目前有自備汽車或機車嗎？\n2.3 如果沒有自備車輛，未來如有外出需求時，您會怎麼安排交通？", "hint": "沒有自備車輛時，追問未來外出需求怎麼安排交通。", "opts": ["汽車", "機車", "汽機車", "大眾運輸", "待確認"]}, {"id": "q11", "key": "偏好工作區域", "q": "請問您目前住在哪個縣市、哪一區？\n平常通勤比較方便的區域有哪些？目前工作地點有台北市、新北市和基隆的門市，哪些是您可以接受的？有沒有哪個區域無法配合？", "hint": "可以和不行的區域都記"}, {"id": "q12", "key": "目前／上一份薪資", "q": "目前／上一份工作的薪資大概是多少？", "hint": ""}, {"id": "q13", "key": "期望薪資", "q": "下一份工作的薪資期待大概是多少？底薪有沒有希望的範圍？", "hint": "期望底薪超過 4 萬：問是否願意開放討論"}, {"id": "q18", "key": "工作條件備註", "q": "外勤、業績、輪班、交通等有條件或疑慮時寫在這裡。", "hint": ""}, {"id": "q14", "key": "最快到職", "q": "如果後續雙方都合適，最快什麼時候可以到職？", "hint": ""}, {"id": "q15", "key": "其他面試進度", "q": "目前還有其他面試在進行嗎？是否有其他公司的錄取通知，需要在時間內回覆呢？", "hint": ""}, {"id": "q16", "key": "候選人提問", "q": "關於這個職位還有沒有其他想了解的地方呢？\n如果有些細節需要主管進一步說明，您會願意先安排面談了解看看，還是希望先確認清楚再決定是否繼續流程呢？", "hint": "常見問題 沒有的不要猜，記下來確認後回覆"}, {"id": "q17", "key": "應徵意願", "q": "整體來說，您會有興趣進一步應徵這個職位嗎？", "hint": "", "opts": ["有", "考慮中", "沒有"]}, {"id": "q19", "key": "溝通能力", "q": "（電話中邊聽邊觀察）回答是否清楚、有邏輯；能否抓重點；表達是否順暢；態度是否良好。", "hint": ""}]
+const DEF_BANK=[{"id": "q1", "key": "職缺介紹後回饋", "q": "【一分鐘介紹】想跟您介紹的是「特力屋管家」這個職位。\n\n特力屋近年從修繕賣場轉型為居家服務平台，積極拓展社區門市與到府服務，也在今年 10/30 正式上市。\n\n「特力屋管家」就是這次轉型的核心角色，目前團隊已經超過 200 人，未來幾年還要擴大到 1,000 人。現在加入，是參與團隊成長的好機會。\n\n這份工作屬於顧問型業務，主要是了解客戶需求、到府丈量、推薦商品，再安排專業工班施工。\n\n新人培訓也很完整：前三個月有教育訓練和資深同事陪跑；前六個月保障月薪 4 萬，也會分派門市預約單，幫助新人更快上手，獨立作業後就另外有業績獎金。\n\n想先了解一下，這樣的顧問型業務，會是您有興趣進一步了解的方向嗎？", "hint": "介紹完問：「聽完有沒有什麼問題？」有問題先查「常見問題」。沒問題就自然帶到轉職考量。"}, {"id": "q2", "key": "工作經驗", "q": "可以簡單跟我介紹一下您目前／上一份工作的主要內容嗎？\n\n1.1 過去工作上，有沒有遇過剛開始要學的新東西比較多、需要花點時間適應的經驗？\n1.2 當時遇到什麼挑戰、是怎麼克服的？", "hint": "先看履歷，已寫清楚的不必重複問。\n對方回答完第一題，再追問第二題。\n了解對方對學習複雜知識的態度、適應速度，以及遇到困難時主動解決問題的能力"}, {"id": "q3", "key": "銷售經驗", "q": "【有業務經驗】\n2.1 過去主要銷售什麼產品或服務？\n2.2 客戶通常是哪些類型？是公司提供，還是需要自己開發？\n2.3 公司設定的業績目標大約多少？過去達成狀況如何？\n\n【沒有業務經驗】\n3.1 過去有沒有需要直接面對客戶、了解需求，或介紹商品／服務的經驗？可以分享一個實際例子嗎？\n3.2 這份工作會有個人業績目標，您對需要達成業績的工作，接受度與想法是什麼？", "hint": "了解是否有服務熱忱、業績企圖心。"}, {"id": "q22", "key": "工作型態經驗", "q": "過去的工作有沒有跑過外勤、到府服務、業績制或輪班？各做了多久？", "hint": ""}, {"id": "q20", "key": "服務熱忱", "q": "有沒有主動幫客人解決問題，或處理客訴的經驗？可以說一個實際的例子嗎？", "hint": "要有具體例子，不要只記「很熱心」"}, {"id": "q4", "key": "轉職原因", "q": "這次會想換工作的主要原因是什麼？", "hint": ""}, {"id": "q5", "key": "下一份工作期待", "q": "2.1 對下一份工作有什麼期待？目前比較重視哪些條件？\n2.2 「特力屋管家」這個機會，吸引你的地方是什麼？", "hint": "對方回答完第一題，再追問第二題。\n\n回答籠統時追問：\n• 求職方向：是否也是鎖定「業務職」？對哪部分工作內容較有興趣？\n• 條件期望：對「薪資」與「工時／輪班」的期望為何？\n• 核心底線：下一份工作「一定要有」的條件是什麼？"}, {"id": "q10", "key": "學習商品知識", "q": "想請問您平時有 DIY 的習慣嗎？像是自己修繕、組裝家具、居家設計等？", "hint": "對居家修繕或 DIY 有興趣者，學習商品知識通常較快且留任率高，可列為重點加分項。", "opts": ["可", "不可", "待確認"]}, {"id": "q8", "key": "業績目標", "q": "管家每個月都有業績目標，也需要主動開發客戶。\n3.1 這樣的業務職吸引你的地方是什麼？\n3.2 哪個部分對你來說比較有挑戰？", "hint": "對方回答完第一題，再追問第二題。\n重點觀察：是否有業績企圖心。\n前面如果回答過，不需重複詢問。\n若完全排斥陌生開發、認為客源應全由公司提供者，不建議推薦。", "opts": ["可", "不可", "待確認"]}, {"id": "q6", "key": "外勤到府", "q": "2.1 這份工作會需要經常外出、直接到客戶家裡服務，這是 OK 的嗎？", "hint": "若擔心久站、體力不能負荷、無法長時間在外移動，不建議推薦。", "opts": ["可", "不可", "待確認"]}, {"id": "q21", "key": "體力負荷", "q": "這份工作會需要搬樣品、長時間移動或久站，您覺得可以負荷嗎？", "hint": "只記對方自己說的，不要從年齡、性別或健康狀況推論"}, {"id": "q9", "key": "平假日輪班", "q": "需要配合平日晚上及假日輪班，這部分是可以配合的嗎？", "hint": "", "opts": ["可", "不可", "待確認"]}, {"id": "q7", "key": "交通工具", "q": "2.2 目前有自備汽車或機車嗎？\n2.3 如果沒有自備車輛，未來如有外出需求時，您會怎麼安排交通？", "hint": "沒有自備車輛時，追問未來外出需求怎麼安排交通。", "opts": ["汽車", "機車", "汽機車", "大眾運輸", "待確認"]}, {"id": "q11", "key": "偏好工作區域", "q": "請問您目前住在哪個縣市、哪一區？\n平常通勤比較方便的區域有哪些？目前工作地點有台北市、新北市和基隆的門市，哪些是您可以接受的？有沒有哪個區域無法配合？", "hint": "可以和不行的區域都記"}, {"id": "q12", "key": "目前／上一份薪資", "q": "目前／上一份工作的薪資大概是多少？", "hint": ""}, {"id": "q13", "key": "期望薪資", "q": "下一份工作的薪資期待大概是多少？底薪有沒有希望的範圍？", "hint": "期望底薪超過 4 萬：問是否願意開放討論"}, {"id": "q18", "key": "工作條件備註", "q": "外勤、業績、輪班、交通等有條件或疑慮時寫在這裡。", "hint": ""}, {"id": "q14", "key": "最快到職", "q": "如果後續雙方都合適，最快什麼時候可以到職？", "hint": ""}, {"id": "q15", "key": "其他面試進度", "q": "目前還有其他面試在進行嗎？是否有其他公司的錄取通知，需要在時間內回覆呢？", "hint": ""}, {"id": "q16", "key": "候選人提問", "q": "關於這個職位還有沒有其他想了解的地方呢？\n如果有些細節需要主管進一步說明，您會願意先安排面談了解看看，還是希望先確認清楚再決定是否繼續流程呢？", "hint": "常見問題 沒有的不要猜，記下來確認後回覆"}, {"id": "q17", "key": "應徵意願", "q": "整體來說，您會有興趣進一步應徵這個職位嗎？", "hint": "", "opts": ["有", "考慮中", "沒有"]}, {"id": "q19", "key": "溝通能力", "q": "（電話中邊聽邊觀察）回答是否清楚、有邏輯；能否抓重點；表達是否順暢；態度是否良好。", "hint": ""}]
 const DEF_TPL=[{"id": "t1", "name": "1 邀約", "when": "在 104 找到合適人選", "who": "訊息班", "text": "[求職者名字] 您好，\n\n我們是特力屋招募團隊，看到您在 104 上的工作經歷，與目前招募的「特力屋管家」職缺相當符合，想邀請您進一步了解。\n\n特力屋正從大型居家修繕賣場，轉型為一站式居家服務平台，並已於 10/30 正式上市。「特力屋管家」是推動這項轉型的重要角色。\n\n這是一份顧問型業務職位，公司提供客源，門市也會考量您的居住地安排。新人前 6 個月保障月薪 4 萬元，並有完整培訓及 Mentor 支持。\n\n更多資訊歡迎參考：https://www.youtube.com/watch?v=0pCzhf8a3Us\n\n想邀請您安排一通約 15 分鐘的電話，簡單介紹職務內容，也了解您過去的工作經驗及對下一份工作的考量。\n\n請問這幾天哪個時段方便通話呢？期待您的回覆，謝謝！\n\n特力屋招募團隊", "after": "下班填寄發總封數。首次回覆即婉拒，直接填「訊息婉拒清單」；其餘人選在「候選人紀錄」更新。"}, {"id": "t2", "name": "2 確認電訪時間", "when": "候選人答應電訪", "who": "訊息班", "text": "[候選人姓名] 您好，\n\n謝謝您的回覆，與您確認電話訪談時間如下：\n\n日期：[日期]（[星期]）\n時間：[時間]\n通話時間：約 15 分鐘\n\n屆時我們將致電向您介紹特力屋管家職務內容，也進一步了解您的工作經歷及求職考量。\n\n再請您留意來電，謝謝！", "after": "填約成電訪日和約定電訪時間，依流程存放履歷。"}, {"id": "t3", "name": "3 電訪後感謝", "when": "電訪結束", "who": "電話班", "text": "謝謝您今天撥空與我們通話。\n\n我們會將您的資料提供主管參考，後續如有進一步安排，門市將於 2 個工作天內與您聯繫，還請留意來電。\n\n祝您一切順心！", "after": "訪完後，到「1 候選人紀錄」將電訪狀態選為「已完成電訪」，確認「約定電訪時間」並記錄訪談結果。改期或直接致電時，填本次通話的日期和時間。"}, {"id": "t4", "name": "4 未接通", "when": "打電話沒接", "who": "電話班", "text": "您好，剛才有致電給您，不過暫時沒有聯繫上。\n\n想請問您近期哪個時段方便接聽電話呢？再麻煩您回覆方便的時間，我們會再與您聯繫，謝謝！", "after": "填負責人、下次跟進日與事項，交訊息班重約。"}, {"id": "t5", "name": "5 詢問婉拒原因", "when": "候選人表示沒有意願", "who": "訊息班", "text": "謝謝您的回覆！\n\n方便了解這次沒有考慮這個職位，主要是哪些方面的考量呢？例如工作內容、薪資條件、工作地點，或是目前有其他職涯規劃？\n\n如果您願意分享，您的回饋對我們來說會是很寶貴的參考。祝您接下來一切順利！", "after": "訊息婉拒在「訊息婉拒清單」填 TA、首次回覆日與婉拒原因。"}, {"id": "t6", "name": "6 婉拒後回覆", "when": "候選人說了婉拒原因", "who": "訊息班", "text": "謝謝您撥空回覆，了解您的考量，祝您接下來求職順利，也希望未來有機會再與您交流！", "after": "將原因記到候選人紀錄。"}, {"id": "t7", "name": "7 電訪後婉拒", "when": "", "who": "訊息班", "text": "[求職者名字]  您好，\n感謝您日前撥冗與我們進行電話訪談，讓我們有機會更進一步認識您的經歷與想法。\n經團隊綜合評估後，目前暫無合適的職位能與您進一步合作。\n我們已將您的資料納入公司人才庫，未來若有更契合您專長與期望的職缺，將會主動與您聯繫。\n再次感謝您先前的撥冗時間與交流，敬祝您求職順利、一切順心！", "after": "若人選詢問原因：\n\n[求職者名字] 您好：\n謝謝您的來信詢問。本次徵才名額有限，團隊是針對所有應徵者的「整體經歷與職務需求的契合度」進行綜合評估。\n非常感謝您的時間與重視，敬祝您求職順利、一切順心！"}, {"id": "t8", "name": "其他", "when": "婉拒原因：沒有交通工具", "who": "訊息班", "text": "謝謝您的回覆。如果您目前沒有自備交通工具，但對這份工作有興趣，仍歡迎先安排電話訪談。通勤方式可於面試時再與主管進一步討論，謝謝！", "after": ""}];
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -798,8 +798,14 @@ async function enter(user){
 const byId=id=>S.cands.find(c=>c.id===id);
 const log=(c,text,by)=>{c.timeline.unshift({t:Date.now(),by:by||me?.name||'系統',text})};
 const toast=m=>{const de=document.getElementById('dlgerr');if(de&&document.getElementById('dlg').open)de.textContent=m;const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)};
-const QORD=['q1','q2','q3','q4','q5','q10','q8','q6','q9','q7','q11','q12','q13','q18','q14','q15','q16','q17','q19'];
-function migQ(){if((S.mig||0)>=1)return false;const ix=id=>{const i=QORD.indexOf(id);return i<0?99:i};
+const QORD=['q1','q2','q3','q22','q20','q4','q5','q10','q8','q6','q21','q9','q7','q11','q12','q13','q18','q14','q15','q16','q17','q19'];
+/* 評分項目在電訪都要問到：舊題庫補上缺的三題，接在相關題目後面；[題號, 接在哪題後面] */
+const QADD=[['q22','q3'],['q20','q22'],['q21','q6']];
+function migQ(){const a=migQ1();if((S.mig||0)>=2)return a;
+  const ins=(L,x,at,id)=>{const i=L.findIndex(y=>id(y)===at);i<0?L.push(x):L.splice(i+1,0,x)};
+  for(const [q,at] of QADD){if(!S.bank.some(b=>b.id===q))ins(S.bank,{...DEF_BANK.find(b=>b.id===q)},at,b=>b.id);for(const t in S.scripts)if(!S.scripts[t].includes(q))ins(S.scripts[t],q,at,x=>x)}
+  S.mig=2;return true}
+function migQ1(){if((S.mig||0)>=1)return false;const ix=id=>{const i=QORD.indexOf(id);return i<0?99:i};
   S.bank.sort((a,b)=>ix(a.id)-ix(b.id));S.bank.forEach(b=>{if(b.id==='q10')b.q=b.q.replace('另外想輕鬆聊一下，您平時有 DIY 的習慣嗎？','想請問您平時有 DIY 的習慣嗎？')});
   for(const t in S.scripts)S.scripts[t]=[...S.scripts[t]].sort((a,b)=>ix(a)-ix(b));S.mig=1;return true}
 const isHR=()=>me?.role==='hr';
@@ -819,7 +825,7 @@ const ANS_KEYS=BK_HDR.slice(11,32);
 const xdd=t=>t?new Date(Date.UTC(new Date(t).getFullYear(),new Date(t).getMonth(),new Date(t).getDate())):null;
 const xd=t=>t?new Date(t-new Date(t).getTimezoneOffset()*6e4):null; /* Excel 沒有時區：存成本地時間 */
 const preStages=['invite','phone'];
-function ansOf(c){const m={},lc=locOf(c);if(lc.sure)m['偏好工作區域']='居住地區：'+locTxt(lc);(S.bank||[]).forEach(q=>{const a=c.call?.answers?.[q.id];if(!a)return;const v=[a.pick,a.text].filter(Boolean).join(a.pick&&a.text?'｜':'');if(v)m[q.key]=m[q.key]?m[q.key]+'\n'+v:v});
+function ansOf(c){const m={},lc=locOf(c);if(lc.sure)m['偏好工作區域']='居住地區：'+locTxt(lc);(S.bank||[]).forEach(q=>{const a=c.call?.answers?.[q.id];if(!a)return;const v=[a.pick,a.text].filter(Boolean).join(a.pick&&a.text?'｜':'');if(!v)return;const h={'工作型態經驗':'工作經驗','服務熱忱':'工作經驗','體力負荷':'外勤到府'}[q.key]||q.key,t=h===q.key?v:q.key+'：'+v;/* Excel 沒有這三欄，併進相近的欄位 */m[h]=m[h]?m[h]+'\n'+t:t});
   const r=c.reject;if(r&&(preStages.includes(c.prevStage)||!c.prevStage)){if(r.cat)m['婉拒原因分類']=r.cat;if(r.note||r.reason)m['婉拒原因說明']=[r.reason,r.note].filter(Boolean).join('｜')}
   if(r&&r.reason==='訊息婉拒'&&r.cat)m['應徵意願']=m['應徵意願']||'沒有';return m}
 function callStatus(c){const a=c.callAppt,r=c.reject;
@@ -1254,7 +1260,7 @@ function contactPanel(c){
 function callPanel(c){const qs=script(c);const A=c.call.answers;const filled=qs.filter(q=>A[q.id]?.text||A[q.id]?.pick).length;const locked=!!c.review&&c.review.state!=='followup';
   return `<section class="card"><div class="row"><h2>通話記錄｜${c.jobType}</h2><span class="sp"></span><span class="small mute">已填 ${filled}／${qs.length} 題</span></div>
   ${audCard(c)}${locked||!isHR()?'':aiBox()}
-  ${qs.map((q,i)=>{const a=A[q.id]||{text:'',pick:''};const low=a.conf!=null&&a.conf<.75&&!a.ok;return `<div class="qa ${low?'low':''} ${q.ai?'aiq':''}"><div class="qq"><span class="qn">${i+1}</span>${q.ai?AI_TAG:''}<b style="white-space:pre-line">${esc(q.q)}</b>${q.ai&&q.why?`<span class="small mute">（${esc(q.why)}）</span>`:''}${a.conf!=null?`<span class="pill ${a.conf<.75?'a':'gr'}">AI 信心 ${Math.round(a.conf*100)}%</span>`:''}</div>
+  ${qs.map((q,i)=>{const a=A[q.id]||{text:'',pick:''};const low=a.conf!=null&&a.conf<.75&&!a.ok;return `<div class="qa ${low?'low':''} ${q.ai?'aiq':''}"><div class="qq"><span class="qn">${i+1}</span>${q.ai?AI_TAG:''}${KC_NQ[q.id]?kcNeed(c,KC_NQ[q.id]):''}<b style="white-space:pre-line">${esc(q.q)}</b>${q.ai&&q.why?`<span class="small mute">（${esc(q.why)}）</span>`:''}${a.conf!=null?`<span class="pill ${a.conf<.75?'a':'gr'}">AI 信心 ${Math.round(a.conf*100)}%</span>`:''}</div>
    ${q.opts&&q.id==='q17'?`<select data-pick="${q.id}" ${locked?'disabled':''}>${opts(q.opts,a.pick,'請選擇')}</select>`:''}
    <textarea data-ans="${q.id}" ${locked?'disabled':''} placeholder="在這裡記下對方的回答">${esc(a.text)}</textarea>${q.id==='q11'&&!locked?`<div class="locrow"><b class="small">居住地區（必選）</b>${liveSel(locOf(c),{cid:c.id,id:'f-geoans'})}${liveNote(c)}</div>`:''}${a.conf!=null?`<label><input type="checkbox" data-ok="${q.id}" ${a.ok?'checked':''} ${locked?'disabled':''}> 已核對 AI 填的內容</label>`:''}</div>`}).join('')}
   </section>${kcPanel(c)}`}
@@ -1284,7 +1290,7 @@ function sumPanel(c){const s=c.summary;if(!s)return '';const r=c.review;const ed
    <label class="small mute" style="display:block;margin-top:8px">初判原因<textarea id="f-cmt">${esc(s.comment||'')}</textarea></label>
    <label class="small mute" style="display:block;margin-top:8px">待確認問題（要問主管或回覆候選人的事）<textarea id="f-todo">${esc(s.todo||'')}</textarea></label>
    ${r?.state==='followup'?`<label class="small mute" style="display:block;margin-top:8px">補問回覆（會一併給主管）<textarea id="f-reply" placeholder="例如：已再致電確認…">${esc(r.reply||'')}</textarea></label>`:''}
-   <div class="row" style="margin-top:10px"><span class="sp"></span><button data-a="savesum">儲存</button><button class="p" data-a="toMgr">${r?.state==='followup'?'回覆並重新送審':'完成電訪並送主管'}</button></div>`
+   <div style="margin-top:10px">${kcMissBox(c)}</div><div class="row" style="margin-top:10px"><span class="sp"></span><button data-a="savesum">儲存</button><button class="p" data-a="toMgr">${r?.state==='followup'?'回覆並重新送審':'完成電訪並送主管'}</button></div>`
   :`${sumView(c)}${r.state==='pending'?`<p class="small mute">${light(c)} ${waitTxt(c)} ${escTxt(c)} ${escBtn(c)}</p>`:''}`}</section>`}
 function sumView(c){const s=c.summary,r=c.review||{};
   return `<ul style="margin:10px 0;padding-left:20px">${s.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
@@ -1985,26 +1991,46 @@ function perfPage(h){const t=/^perf-(msg|phone)$/.test(h||'')?h.slice(5):(isMsg(
 /* 沒改過的欄位即時由電訪回答帶出；AI 整理的與人改過的存在 c.kc：v 內容、m 判斷、pros／cons／memo、ed 人改過的欄位（AI 重跑不會蓋掉） */
 const KC_CRIT=[['exp','業務銷售／服務消費者經驗','直接面對消費者，了解需求並建議商品或方案（含打工、兼職）'],['mode','工作型態經驗','外勤、到府服務、業績制、輪班'],['heart','服務熱忱',''],['field','可否外勤、體力負荷',''],['drive','業績企圖心',''],['car','自備交通工具',''],['shift','可否配合輪班',''],['diy','DIY 經驗','自己修繕、組裝家具、居家設計'],['talk','溝通能力順暢','']];
 const KC_INFO=[['area','可配合的地區'],['payNow','目前／上一份工作薪資'],['payWant','期待薪資'],['payBase','底薪範圍'],['start','最快可到職日期']];
-const KC_M={yes:['符合','gr'],ask:['待確認','a'],no:['不符','r']};
+const KC_M={yes:['符合','gr'],ask:['待確認','a'],no:['不符','r'],none:['沒提到','r']};
 const KC_NAME=Object.fromEntries(KC_CRIT.concat(KC_INFO).map(x=>[x[0],x[1]]).concat([['pros','推薦點'],['cons','疑慮點'],['memo','備註']]));
 function pcAns(c,id){const a=c.call?.answers?.[id];return a?[a.pick,a.text].filter(Boolean).join('｜').replace(/\n+/g,' '):''}
 const kcHas=c=>Object.values(c.call?.answers||{}).some(a=>a.text||a.pick);
 function kcAuto(c){const A=id=>pcAns(c,id),J=(...x)=>x.filter(Boolean).join('；');
-  const mode=(A('q2')+'，'+A('q3')).split(/[，。；,;\n]/).filter(x=>/外勤|到府|跑外|業績|目標|輪班|晚班|早班|排班/.test(x)).map(x=>x.trim()).join('，');
+  const md=(A('q2')+'，'+A('q3')).split(/[，。；,;\n]/).filter(x=>/外勤|到府|跑外|業績|目標|輪班|晚班|早班|排班/.test(x)).map(x=>x.trim()).join('，');
   const pay=A('q12'),want=A('q13'),bp=/底薪(?:[^，。；,;\n]|,(?=\d{3}))*/,base=(want.match(bp)||pay.match(bp)||[''])[0];
-  const v={exp:J(A('q3'),A('q2')),mode,heart:'',field:A('q6'),drive:A('q8'),car:A('q7'),shift:A('q9'),diy:A('q10'),talk:A('q19'),area:A('q11'),payNow:pay,payWant:want,payBase:base,start:A('q14')};
-  const no=/^(沒有|無|否|不)|無法|不能|不行|不接受|沒辦法|不願|沒有(車|機車|汽車|經驗)|不清楚|不佳/,maybe=/考慮|看情況|不確定|再確認|希望|擔心|但/,m={};
+  const v={exp:J(A('q3'),A('q2')),mode:J(md,A('q22')),heart:A('q20'),field:J(A('q6'),A('q21')),drive:A('q8'),car:A('q7'),shift:A('q9'),diy:A('q10'),talk:A('q19'),area:A('q11'),payNow:pay,payWant:want,payBase:base,start:A('q14')};
+  const e=evalPC0(c);return {v,pros:e.pros,cons:e.cons,memo:c.review?.note||''}}
+/* 沒內容，或只寫「沒有提到、沒問」都算沒提到：0 分，也不能送審 */
+const kcBlank=t=>{t=String(t||'').replace(/[\s。.、，,｜—–\-…？?／/]/g,'');return !t||/^(電訪|對話|逐字稿|資料|對方|候選人|本人)?(中|裡)?(都|完全)?(沒有?|未|尚未|還沒有?|忘記|忘了)(被)?(提到|提及|提|談到|談|問到|問|確認)(到|過)?$|^(待確認|待補|待問|再問|N\/?A)$/i.test(t)};
+function kcJudge(k,t){t=String(t||'').trim();
+  const no=/^(沒有|無|否|不)|無法|不能|不行|不接受|沒辦法|不願|沒有(車|機車|汽車|經驗)|不清楚|不佳/,maybe=/考慮|看情況|不確定|再確認|希望|擔心|但/;
   const car=/(^|[^沒])有(自己的|自備)?(機車|汽車|車)|騎(機)?車|自己開車/;
-  KC_CRIT.forEach(([k])=>{const t=String(v[k]||'').trim();m[k]=!t?'ask':k==='car'&&car.test(t)?'yes':no.test(t)?(maybe.test(t)?'ask':'no'):'yes'});
-  const e=evalPC0(c);return {v,m,pros:e.pros,cons:e.cons,memo:c.review?.note||''}}
-const kcOf=c=>{const a=kcAuto(c),k=c.kc||{};return {v:{...a.v,...k.v},m:{...a.m,...k.m},pros:k.pros||a.pros,cons:k.cons||a.cons,memo:k.memo??a.memo}};
+  return k==='car'&&car.test(t)?'yes':no.test(t)?(maybe.test(t)?'ask':'no'):'yes'}
+const kcOf=c=>{const a=kcAuto(c),k=c.kc||{},v={...a.v,...k.v},m={};KC_CRIT.forEach(([x])=>{m[x]=kcBlank(v[x])?'none':k.m?.[x]&&k.m[x]!=='none'?k.m[x]:kcJudge(x,v[x])});return {v,m,pros:k.pros||a.pros,cons:k.cons||a.cons,memo:k.memo??a.memo}};
+/* 評分項目沒提到的清單；送審前要是空的 */
+const kcMiss=c=>{const m=kcOf(c).m;return KC_CRIT.filter(([x])=>m[x]==='none')};
+const kcMissBox=c=>{const L=kcMiss(c);return `<div class="kcmiss" data-kid="${c.id}" aria-live="polite">${L.length?`<div class="banner r"><b>還有 ${L.length} 項沒提到，補齊才能送出。</b>點項目會跳到要補的題目：<div class="row" style="margin-top:8px">${L.map(([k,t])=>`<button type="button" class="s" data-a="kcgo" data-k="${k}">${t}</button>`).join('')}</div></div>`:'<p class="small" style="margin:0;color:var(--grn)"><b>評分項目都有提到，可以送出。</b></p>'}</div>`};
+function kcGo(k){const q=KC_ASK[k],el=[document.querySelector(`[data-ans="${q}"]:not([disabled])`),document.querySelector(`#kcp [data-kc="${k}"]`)].find(Boolean);if(!el)return toast('請到電訪頁補上');el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}
+/* 有缺就擋下並跳到第一個要補的地方；沒缺回傳 false */
+function kcStop(c){const L=kcMiss(c);if(!L.length)return false;save();render();kcGo(L[0][0]);toast(`還不能送出，沒提到：${L.map(x=>x[1]).join('；')}`);return true}
+/* 填寫當下只更新標示，不整頁重畫，避免打字或按鈕中斷 */
+function kcLive(id){const c=byId(id);if(!c)return;const d=kcOf(c),el=h=>{const x=document.createElement('div');x.innerHTML=h;return x.firstElementChild};
+  document.querySelectorAll(`[data-need][data-kid="${id}"]`).forEach(x=>{x.outerHTML=kcNeed(c,x.dataset.need,d)});
+  document.querySelectorAll(`.kcmiss[data-kid="${id}"]`).forEach(x=>x.replaceWith(el(kcMissBox(c))));
+  document.querySelectorAll(`.fcj[data-kid="${id}"]`).forEach(x=>{if(!x.contains(document.activeElement))x.innerHTML=kcJ(c,x.dataset.j,d,true)});
+  document.querySelectorAll(`.kccnt[data-kid="${id}"]`).forEach(x=>{x.textContent=kcCnt(d)});
+  document.querySelectorAll(`.fww[data-kid="${id}"]`).forEach(x=>{const o=x.open,n=el(fitWhy(c));n.open=o;x.replaceWith(n)})}
+/* 題目旁的標示：這題會計分，還沒提到是紅色 */
+const kcNeed=(c,k,d)=>`<span class="pill ${(d||kcOf(c)).m[k]==='none'?'r':'gr'}" data-need="${k}" data-kid="${c.id}">必問｜${KC_NAME[k]}</span>`;
+const kcCnt=d=>{const n=k=>KC_CRIT.filter(([x])=>d.m[x]===k).length;return `符合 ${n('yes')}｜待確認 ${n('ask')}｜不符 ${n('no')}｜沒提到 ${n('none')}`};
+const kcJ=(c,k,d,ed)=>{const j=d.m[k];return ed&&j!=='none'?`<select data-kc="m_${k}" data-kid="${c.id}" class="j-${j}" aria-label="${KC_NAME[k]}：判斷">${Object.entries(KC_M).filter(([a])=>a!=='none').map(([a,[b]])=>`<option value="${a}" ${a===j?'selected':''}>${b}</option>`).join('')}</select>`:`<span class="pill ${KC_M[j][1]}">${KC_M[j][0]}</span>`};
 const kcCan=c=>isMgr()||(isHR()&&!rvLocked(c));
 const kcTa=(c,k,val,rows=1,ph='電訪沒有提到')=>`<textarea data-kc="${k}" data-kid="${c.id}" rows="${rows}" aria-label="${KC_NAME[k]}" placeholder="${ph}">${esc(val)}</textarea>`;
 /* 圖卡本體：姓名電話＋篩選標準＋工作條件。ed＝可編輯 */
-function kcBody(c,ed){const d=kcOf(c),l=locOf(c),none='<span class="mute">電訪沒有提到</span>',cnt=k=>KC_CRIT.filter(([x])=>d.m[x]===k).length;
-  const row=([k,t,s],crit)=>{const j=d.m[k];return `<div class="fcr ${crit?'':'nf'}"><div class="fcl"><b>${t}</b>${s?`<span class="small mute">${s}</span>`:''}</div>${crit?`<div class="fcj">${ed?`<select data-kc="m_${k}" data-kid="${c.id}" class="j-${j}" aria-label="${t}：判斷">${Object.entries(KC_M).map(([a,[b]])=>`<option value="${a}" ${a===j?'selected':''}>${b}</option>`).join('')}</select>`:`<span class="pill ${KC_M[j][1]}">${KC_M[j][0]}</span>`}</div>`:''}<div class="fct">${ed?kcTa(c,k,d.v[k]):d.v[k]?esc(d.v[k]):none}</div></div>`};
+function kcBody(c,ed){const d=kcOf(c),l=locOf(c),none='<span class="mute">電訪沒有提到</span>';
+  const row=([k,t,s],crit)=>{return `<div class="fcr ${crit?'':'nf'}"><div class="fcl"><b>${t}</b>${s?`<span class="small mute">${s}</span>`:''}</div>${crit?`<div class="fcj" data-j="${k}" data-kid="${c.id}">${kcJ(c,k,d,ed)}</div>`:''}<div class="fct">${ed?kcTa(c,k,d.v[k]):d.v[k]?esc(d.v[k]):none}</div></div>`};
   return `<div class="fc"><div class="fch"><div><span class="fck">特力屋管家｜制式化圖卡</span><h3>${esc(c.name)}</h3></div><dl><div><dt>電話</dt><dd>${ed&&isHR()?`<input data-kc="phone" data-kid="${c.id}" value="${esc(c.phone)}" inputmode="tel" aria-label="電話" placeholder="未填">`:esc(c.phone||'未填')}</dd></div><div><dt>居住地區</dt><dd>${esc(locTxt(l)||'未填')}</dd></div></dl></div>
-  <h4>篩選標準 <span class="small mute">符合 ${cnt('yes')}｜待確認 ${cnt('ask')}｜不符 ${cnt('no')}</span></h4>${KC_CRIT.map(x=>row(x,true)).join('')}<h4>地區、薪資與到職</h4>${KC_INFO.map(x=>row(x,false)).join('')}</div>`}
+  <h4>篩選標準 <span class="small mute kccnt" data-kid="${c.id}">${kcCnt(d)}</span></h4>${KC_CRIT.map(x=>row(x,true)).join('')}<h4>地區、薪資與到職</h4>${KC_INFO.map(x=>row(x,false)).join('')}</div>`}
 /* 推薦點、疑慮點、備註 */
 function kcPts(c,ed){const d=kcOf(c),busy=aiBusy.has('kc'+c.id),on=aiInfo.ok&&aiInfo.configured!==false,k=c.kc||{},ul=(a,cl)=>a.length?`<ul class="${cl}">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<span class="mute small">—</span>';
   const src=k.ed?.pros||k.ed?.cons?`<span class="small mute">${esc(k.by||'')} 改過</span>`:k.aiAt||c.summary?.pros?AI_TAG:'<span class="small mute">依電訪回答帶出</span>';
@@ -2015,7 +2041,7 @@ function kcPts(c,ed){const d=kcOf(c),busy=aiBusy.has('kc'+c.id),on=aiInfo.ok&&ai
 function kcPanel(c){if(!isHR()||rvLocked(c))return '';const has=kcHas(c),busy=aiBusy.has('kc'+c.id),on=aiInfo.ok&&aiInfo.configured!==false;
   return `<section class="card" id="kcp" data-kid="${c.id}" style="margin-top:14px"><div class="row"><h2>制式化圖卡</h2><span class="sp"></span>${has?`<button class="s" data-a="kcfill" data-id="${c.id}" ${busy||!on?'disabled':''}>${busy?'AI 整理中…':'AI 整理圖卡'}</button>`:''}</div>
   ${recOf(c)?`<details class="zd"><summary><b>電訪紀錄</b></summary>${recView(c)}</details>`:''}${has?`<p class="small mute" style="margin:4px 0 10px">由電訪紀錄和上面的回答帶出，請逐項判斷並修正，主管看到的就是這張。${on?'':'目前沒有連上 AI，內容是依回答直接帶出。'}</p>${kcBody(c,true)}${fitWhy(c)}<h3 style="margin:16px 0 0">推薦點與疑慮點</h3>${kcPts(c,true)}
-  ${c.review?'<p class="small mute" style="margin:10px 0 0">改好後，在下方「重點摘要」寫補問回覆並重新送審。</p>':judgeBox(c)+'<div class="row" style="margin-top:12px"><span class="sp"></span><button class="p" data-a="sendmgr">確認送出給主管</button></div>'}`:'<p class="mute" style="margin:6px 0 0">上面的題目填好後，圖卡會出現在這裡。</p>'}</section>`}
+  ${c.review?'<p class="small mute" style="margin:10px 0 0">改好後，在下方「重點摘要」寫補問回覆並重新送審。</p>':judgeBox(c)+'<div style="margin-top:12px">'+kcMissBox(c)+'</div><div class="row" style="margin-top:12px"><span class="sp"></span><button class="p" data-a="sendmgr">確認送出給主管</button></div>'}`:'<p class="mute" style="margin:6px 0 0">上面的題目填好後，圖卡會出現在這裡。</p>'}</section>`}
 function kcRefresh(c){const p=document.getElementById('kcp');if(p&&p.dataset.kid===c.id&&!p.contains(document.activeElement))p.outerHTML=kcPanel(c)}
 /* AI：依回答、逐字稿、履歷整理圖卡。只補沒有人改過的欄位；only='pc' 只重想推薦點與疑慮點 */
 const kcTr={};
@@ -2039,14 +2065,16 @@ async function kcAI(id,o={}){const c=byId(id);if(!c)return;const un=t=>String(t|
   for(const x of ['pros','cons'])if((o.force||!ed[x])&&r[x].length){q[x]=r[x];delete ed[x]}
   q.aiAt=Date.now();log(k,o.only==='pc'?'AI 重新整理推薦點與疑慮點':'AI 整理制式化圖卡','AI');save()}
 /* 改了某題回答：由那題帶出的圖卡欄位改回跟著新的回答，人改過的欄位不動 */
-const KC_Q={q2:['exp','mode'],q3:['exp','mode'],q6:['field'],q7:['car'],q8:['drive'],q9:['shift'],q10:['diy'],q11:['area'],q12:['payNow','payBase'],q13:['payWant','payBase'],q14:['start'],q19:['talk']};
+const KC_ASK={exp:'q3',mode:'q22',heart:'q20',field:'q6',drive:'q8',car:'q7',shift:'q9',diy:'q10',talk:'q19'};/* 每個評分項目主要問哪一題 */
+const KC_NQ=Object.fromEntries(Object.entries(KC_ASK).map(([k,q])=>[q,k]));
+const KC_Q={q2:['exp','mode'],q3:['exp','mode'],q22:['mode'],q20:['heart'],q21:['field'],q6:['field'],q7:['car'],q8:['drive'],q9:['shift'],q10:['diy'],q11:['area'],q12:['payNow','payBase'],q13:['payWant','payBase'],q14:['start'],q19:['talk']};
 function kcDrop(c,id){const k=c.kc;if(!k)return;for(const x of KC_Q[id]||[]){if(k.v&&!k.ed?.[x])delete k.v[x];if(k.r)delete k.r[x];if(k.m&&!k.ed?.['m_'+x])delete k.m[x]}}
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset.kc;
-  if(!k){if(t.dataset.ans||t.dataset.pick){const c=cur();if(c){kcDrop(c,t.dataset.ans||t.dataset.pick);setTimeout(()=>kcRefresh(c),0)}}return}
+  if(!k){if(t.dataset.ans||t.dataset.pick){const c=cur();if(c){kcDrop(c,t.dataset.ans||t.dataset.pick);setTimeout(()=>kcRefresh(c),0);setTimeout(()=>kcLive(c.id),350)}}return}
   const c=byId(t.dataset.kid);if(!c||!kcCan(c))return;
   if(k==='phone'){c.phone=t.value.trim();save();return}
-  const q=c.kc||(c.kc={});(q.ed||(q.ed={}))[k]=1;q.by=me.name;q.at=Date.now();
-  if(k.startsWith('m_')){q.m={...q.m,[k.slice(2)]:t.value};t.className='j-'+t.value}else if(k==='pros'||k==='cons')q[k]=t.value.split('\n').map(x=>x.trim()).filter(Boolean);else if(k==='memo')q.memo=t.value;else q.v={...q.v,[k]:t.value.trim()};
+  const was=kcOf(c).m[k],q=c.kc||(c.kc={});(q.ed||(q.ed={}))[k]=1;q.by=me.name;q.at=Date.now();
+  if(k.startsWith('m_')){q.m={...q.m,[k.slice(2)]:t.value};t.className='j-'+t.value}else if(k==='pros'||k==='cons')q[k]=t.value.split('\n').map(x=>x.trim()).filter(Boolean);else if(k==='memo')q.memo=t.value;else{q.v={...q.v,[k]:t.value.trim()};if(was==='none'&&!q.ed['m_'+k]&&q.m)delete q.m[k]}setTimeout(()=>kcLive(c.id),350);
   if(isMgr()){const s='主管修改圖卡：'+KC_NAME[k.replace(/^m_/,'')];if(c.timeline[0]?.text!==s)log(c,s)}save()});
 /* 電訪逐題回答 */
 /* 電訪紀錄：逐題回答直接攤開；有存逐字稿的可以展開看全文 */
@@ -2103,7 +2131,7 @@ async function pdfBuild(pages,W,H){const enc=new TextEncoder(),parts=[],off=[];l
   return new Blob(parts,{type:'application/pdf'})}
 const pdfHead=(d,k,c)=>{d.put(k,d.M,d.y+10,9.5,true,'#EC6C00');d.gap(18);d.put(c.name,d.M,d.y+20,21,true,'#111');d.gap(32);const l=locOf(c);d.text(`電話　${c.phone||'未填'}　　居住地區　${locTxt(l)||'未填'}`,{sz:10.5});d.gap(4);d.box(d.M,d.y,d.cw,2.5,'#EC6C00');d.gap(10)};
 /* 完整圖卡＝制式化圖卡＋推薦點、疑慮點、備註 */
-async function pdfCard(c){const k=kcOf(c),d=pdfDoc(`特力屋管家招募｜${c.name}｜${fmtD(Date.now())}`),J={yes:'#2E7D32',ask:'#9A6400',no:'#C4000F'};
+async function pdfCard(c){const k=kcOf(c),d=pdfDoc(`特力屋管家招募｜${c.name}｜${fmtD(Date.now())}`),J={yes:'#2E7D32',ask:'#9A6400',no:'#C4000F',none:'#C4000F'};
   pdfHead(d,'特力屋管家｜完整圖卡',c);d.head('篩選標準');KC_CRIT.forEach(([x,t,s])=>d.row(t,s,[KC_M[k.m[x]][0],J[k.m[x]]],k.v[x]));d.head('地區、薪資與到職');KC_INFO.forEach(([x,t])=>d.row(t,'',null,k.v[x]));
   d.head('推薦點');d.bullets(k.pros);d.head('疑慮點');d.bullets(k.cons);d.head('備註');d.text(k.memo||'—',{c:k.memo?'#222':'#888'});return d.blob()}
 async function imgPdf(blob){const im=await createImageBitmap(blob),W=595,H=842,s=Math.min(W/im.width,H/im.height),r=Math.min(1,2000/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*r);cv.height=Math.round(im.height*r);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);return pdfBuild([{cv,tx:[],w:Math.round(im.width*s),h:Math.round(im.height*s)}],W,H)}
@@ -2474,7 +2502,7 @@ const rbClone=x=>JSON.parse(JSON.stringify(x));
 let rbC=[null,RB_DEF];
 const rb=()=>{const r=S.rubric;if(!r?.at)return RB_DEF;if(rbC[0]!==r)rbC=[r,{...RB_DEF,...r,ph:{...RB_DEF.ph,...r.ph},rs:{...RB_DEF.rs,...r.rs},pt:{...RB_DEF.pt,...r.pt},rt:{...RB_DEF.rt,...r.rt}}];return rbC[1]};
 const rbR=R=>R&&R.ph?R:rb();
-const rbPt=(m,w,R)=>m==='yes'?w:m==='no'?0:w*R.ask/100;
+const rbPt=(m,w,R)=>m==='yes'?w:m==='no'||m==='none'?0:w*R.ask/100;
 const rbN=n=>+n.toFixed(1);
 const rbScr=(L,R)=>L.every(x=>x.m==='ask')?null:Math.round(L.reduce((a,x)=>a+rbPt(x.m,R.rs[x.k]??x.w,R),0));
 /* 正在改、還沒存的內容；別人存資料造成重畫時不會不見 */
@@ -2494,10 +2522,10 @@ function rubricPage(){const ed=isMgr(),d=ed&&rbD||rb(),r=S.rubric||{},tab=['rs',
   const sec=(t,sub,L,g,x)=>`<section class="card"><div class="row"><h2>${t}</h2><span class="sp"></span><span class="pill" data-rbs="${g}">合計 ${rbSum(d[g])}／100</span></div><p class="small mute" style="margin:4px 0 0">${sub}</p><ul class="rbl">${L.map(([k,n])=>`<li><b>${n}</b><span>${ed?`<textarea rows="2" maxlength="200" data-rb="${x}" data-k="${k}" aria-label="${n}：怎樣算符合">${esc(d[x][k])}</textarea>`:esc(d[x][k])}</span><span class="rbn">${num(g,k,d[g][k],n+'配分')} 分</span></li>`).join('')}</ul></section>`;
   const one=(k,l,s,u)=>`<li><b>${l}</b><span class="small mute">${s}</span><span class="rbn">${num('',k,d[k],l)} ${u}</span></li>`;
   return shell('rubric',`<div class="hdr"><h1>評分標準</h1><span class="sp"></span><span class="small mute">${r.at?`${esc(r.by||'')} 於 ${fmt(r.at)} 調整`:'目前是預設值'}</span></div>
-  <p style="margin:0 0 14px">AI 依「怎樣算符合」逐項判斷符合、待確認或不符，分數由系統按配分加總。${ed?'改配分後，所有人的分數會一起重算；已經做好的審核決定不會變。年齡、性別、婚育、健康不能當條件，AI 會忽略。':'配分由主管調整。'}</p>
+  <p style="margin:0 0 14px">AI 依「怎樣算符合」逐項判斷符合、待確認或不符，電訪沒提到的 0 分，分數由系統按配分加總。${ed?'改配分後，所有人的分數會一起重算；已經做好的審核決定不會變。年齡、性別、婚育、健康不能當條件，AI 會忽略。':'配分由主管調整。'}</p>
   <div class="seg" role="group" aria-label="評分項目" style="margin-bottom:14px">${[['ph','電訪分數',100-d.rw],['rs','履歷分數',d.rw],['cal','計算方式']].map(([k,l,w])=>`<button data-a="rbtab" data-v="${k}" class="${tab===k?'on':''}" aria-pressed="${tab===k}">${l}${w!==undefined&&Number.isFinite(w)?`（占 ${w}%）`:''}</button>`).join('')}</div>
   <div class="stack">${tab!=='ph'?'':sec('電訪分數','依電訪紀錄與電訪回答判斷',RB_PH,'ph','pt')}${tab!=='rs'?'':sec('履歷分數','依履歷內容判斷，要找得到原句才算',RB_RS,'rs','rt')}
-  ${tab!=='cal'?'':`<section class="card"><h2>計算方式</h2><ul class="rbl">${one('ask','待確認給分','符合拿滿分、不符 0 分；沒問到或說不清楚的項目拿這個比例','%')}${one('rw','履歷占匹配度',`其餘是電訪分數；沒有履歷分數的人只看電訪`,'%')}${one('a','A 級門檻','匹配度達到這個分數，且初判不是「不推薦」','分')}${one('b','B 級門檻','低於這個分數是 C','分')}</ul></section>`}
+  ${tab!=='cal'?'':`<section class="card"><h2>計算方式</h2><ul class="rbl">${one('ask','待確認給分','符合拿滿分、不符 0 分；有提到但說不清楚的拿這個比例。電訪沒提到一律 0 分，而且不能送審','%')}${one('rw','履歷占匹配度',`其餘是電訪分數；沒有履歷分數的人只看電訪`,'%')}${one('a','A 級門檻','匹配度達到這個分數，且初判不是「不推薦」','分')}${one('b','B 級門檻','低於這個分數是 C','分')}</ul></section>`}
   ${ed?`<section class="card" id="rbfoot" aria-live="polite">${rbFoot()}</section>`:''}
   ${(r.log||[]).length?`<section class="card"><h2>調整紀錄</h2><ul class="todo">${r.log.map(x=>`<li><span class="small mute nw">${fmt(x.at)} ${esc(x.by)}</span><span>${esc(x.t)}</span></li>`).join('')}</ul></section>`:''}
   ${ed?'<p style="margin:0"><button data-a="rbdef">填回預設值</button></p>':''}</div>`)}
@@ -2524,9 +2552,9 @@ const phRub=c=>!!(c.kc?.aiAt||kcHas(c));
 const phFit=(c,R)=>{if(!phRub(c))return +c.summary?.fit||0;const m=kcOf(c).m,r=rbR(R);return Math.round(RB_PH.reduce((a,[k])=>a+rbPt(m[k],r.ph[k],r),0))};
 function fitWhy(c){const B=rb(),rows=[],J=m=>`<span class="pill ${KC_M[m][1]}">${KC_M[m][0]}</span>`,row=(t,m,w,ev)=>`<tr><td><b>${esc(t)}</b></td><td>${J(m)}</td><td class="nw">${rbN(rbPt(m,w,B))}／${w}</td><td>${ev}</td></tr>`,tb=r=>`<table class="keep fwt"><thead><tr><th>項目</th><th>判斷</th><th>得分</th><th>依據</th></tr></thead><tbody>${r.join('')}</tbody></table>`,sc=scrOf(c),f=phFit(c);
   if(phRub(c)){const d=kcOf(c),R=c.kc?.r||{},E=c.kc?.ed||{};KC_CRIT.forEach(([k,t])=>{const ev=(!E[k]&&R[k]||[]).map(x=>`<div>${esc(x.t)}${x.s?`<span class="mute">原話「${esc(x.s)}」</span>`:''}</div>`).join('')||(d.v[k]?esc(d.v[k]):'<span class="mute">電訪沒有提到</span>');rows.push(row(t,d.m[k],B.ph[k],ev+(E['m_'+k]?`<div class="mute">${esc(c.kc.by||'')} 改過判斷</div>`:'')))})}
-  return `<details class="zd fww"><summary><b>分數怎麼算</b></summary><h4>電訪 ${f} 分</h4>${rows.length?tb(rows):'<p class="small mute">這是舊的 AI 分數，沒有逐項依據。貼上逐字稿整理圖卡後，會改成逐項計分。</p>'}
+  return `<details class="zd fww" data-kid="${c.id}"><summary><b>分數怎麼算</b></summary><h4>電訪 ${f} 分</h4>${rows.length?tb(rows):'<p class="small mute">這是舊的 AI 分數，沒有逐項依據。貼上逐字稿整理圖卡後，會改成逐項計分。</p>'}
   ${sc?.score!=null?`<h4>履歷 ${sc.score} 分</h4>${sc.crit?tb(sc.crit.map(x=>row(x.t,x.m,B.rs[x.k]??x.w,x.e?`履歷寫「${esc(x.e)}」`:'<span class="mute">履歷沒有寫到</span>'))):'<p class="small mute">這是舊的 AI 分數，沒有逐項依據。按「重新預審」會改成逐項計分。</p>'}`:''}
-  <p class="small mute">符合拿滿分，待確認拿 ${B.ask}%，不符 0 分，由系統加總。${sc?.score!=null?`匹配度＝電訪 ${f}×${100-B.rw}%＋履歷 ${sc.score}×${B.rw}%＝${fitOf(c)}。`:'還沒有履歷分數，匹配度就是電訪分數。'}<a href="#rubric">${isMgr()?'調整評分標準':'看評分標準'}</a></p></details>`}
+  <p class="small mute">符合拿滿分，待確認（有提到但不清楚）拿 ${B.ask}%，不符和電訪沒提到都是 0 分，由系統加總。${sc?.score!=null?`匹配度＝電訪 ${f}×${100-B.rw}%＋履歷 ${sc.score}×${B.rw}%＝${fitOf(c)}。`:'還沒有履歷分數，匹配度就是電訪分數。'}<a href="#rubric">${isMgr()?'調整評分標準':'看評分標準'}</a></p></details>`}
 const fitOf=(c,R)=>{const B=rbR(R),f=phFit(c,B),r=scrOf(c,B)?.score;return r==null?f:Math.round((f*(100-B.rw)+r*B.rw)/100)};
 const fitNote=c=>{const r=scrOf(c)?.score;return r==null||!c.summary?'':`<div class="small mute">電訪 ${phFit(c)}×${100-rb().rw}%＋履歷 ${r}×${rb().rw}%</div>`};
 const resumeSrc=c=>[c.resumeText,c.pre].map(x=>String(x||'').trim()).filter(Boolean).join('\n').split(c.name).join('');
@@ -2776,7 +2804,7 @@ ACT_PARTS.push(({e,b,a,c})=>({
    goalsave(){if(!goalSave(val('f-goal').trim())){toast('內容沒有改變');return}save();render();toast('已儲存，下方可看到紀錄')},
    rmode(){view.rm=b.dataset.v;save();render()},
    rgsel(){rgGo(b.dataset.n)},
-   sendmgr(){readAnswers(c);const A=c.call.answers;const answers=script(c).map(q=>({key:q.key,text:A[q.id]?.text||'',pick:A[q.id]?.pick||''})).filter(x=>x.text||x.pick);if(!answers.length)return toast('還沒有填任何題目');
+   sendmgr(){readAnswers(c);const A=c.call.answers;const answers=script(c).map(q=>({key:q.key,text:A[q.id]?.text||'',pick:A[q.id]?.pick||''})).filter(x=>x.text||x.pick);if(!answers.length)return toast('還沒有填任何題目');if(kcStop(c))return;
      modal('確認送出給主管',`<div class="fl">居住地區（主管會看到）${liveSel(locOf(c),{id:'f-sg',cname:'gk',name:'gs'})}</div>`+'<label>給主管的備註<textarea name="note" placeholder="選填"></textarea></label><p class="small mute">主管會看到履歷、這張圖卡和推薦點／疑慮點。</p>'+(n=>n.length?`<div class="banner" style="margin:0"><b>圖卡還有 ${n.length} 項待確認：</b>${n.map(x=>x[1]).join('、')}。可以先送，也可以取消回去補。</div>`:'')(KC_CRIT.filter(([x])=>kcOf(c).m[x]==='ask'))+(audLive(c.call.audio)?'<p class="small" style="margin:0">已附電訪錄音，主管可以播放。</p>':'<p class="banner" style="margin:0">還沒有上傳錄音檔，主管會聽不到這通電訪。可以先送出，之後再到這個人的電訪頁補上傳。</p>')+rejCheck(),f=>{if(!f.gk){toast('請先選居住縣市');return false}setLoc(c,f.gk,f.gs);sendMgr(c,answers,f.note)},'確認送出')},
    offnew(){const k=byId(b.dataset.id),o=S.offers.find(x=>x.id===k.slotOffer);modal('提供面試時段｜'+k.name,offerFields(k,o),f=>{if(makeOffer(k,f)===false)return false;toast('已建立，請複製通知訊息或用 Email 寄出')},'建立')},
    offcopy(){const k=byId(b.dataset.id),o=S.offers.find(x=>x.id===k.slotOffer);if(!o)return;navigator.clipboard.writeText(offMsg(k,o)).then(()=>toast('已複製，可貼到 104 站內信、LINE 或 Email'),()=>toast('無法自動複製，請手動選取連結'))},
@@ -2827,7 +2855,8 @@ ACT_PARTS.push(({e,b,a,c})=>({
    gensum(){readAnswers(c);genSummary(c);save();render();toast('已整理，請確認初判與匹配度後送主管')},
    mtab(){view.mt=b.dataset.v;save();render()},
    savesum(){readSummary(c);log(c,'更新摘要（匹配度 '+fitOf(c)+'）');save();render();toast('已儲存')},
-   toMgr(){readSummary(c);const fu=c.review?.state==='followup';if(fu&&!c.review.reply)return toast('請先填寫補問回覆');
+   kcgo(){kcGo(b.dataset.k)},
+   toMgr(){readSummary(c);const fu=c.review?.state==='followup';if(fu&&!c.review.reply)return toast('請先填寫補問回覆');if(kcStop(c))return;
      modal(fu?'回覆補問並重新送審':'交接給主管審核',`<div class="fl">居住地區（主管會看到）${liveSel(locOf(c),{id:'f-sg',cname:'gk',name:'gs'})}</div><label>給主管的備註<textarea name="note" id="f-mn" placeholder="選填">${esc(c.review?.note||'')}</textarea></label>${c.call?.audio?'':'<p class="small" style="margin:0;color:var(--ald)"><b>還沒放電訪錄音。</b>主管審核時要聽，請先取消並上傳，或送出後盡快補上。</p>'}${rejCheck()}`,f=>{if(!f.gk){toast('請先選居住縣市');return false}setLoc(c,f.gk,f.gs);if(fu)mlogReply(c,c.review.reply);c.review=Object.assign(c.review||{},{state:'pending',sentAt:Date.now(),note:f.note});c.status='待主管審核';log(c,(fu?'回覆補問「'+c.review.reply+'」並重新送審':'交接給主管審核')+(f.note?'：'+f.note:''));toast('已送主管審核')},'送出')},
    offer(){modal('錄取 '+c.name,reasonBody(OFFER_R,`<label>預計到職日<input type="date" name="start" id="f-os" required value="${toLocalDate(Date.now()+7*D)}"></label>`),f=>{c.offer={reason:f.reason,note:f.note,start:parseDate(f.start)};setStage(c,'offer');c.status='待報到';log(c,`錄取：${f.reason}${f.note?'｜'+f.note:''}，預計到職 ${fmtD(c.offer.start)}`)},'確認錄取')},
    'to-onboard'(){c.onboard={start:c.offer.start,docs:{}};setStage(c,'onboard');log(c,'進入報到追蹤');save();render()},

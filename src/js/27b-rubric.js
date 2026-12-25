@@ -19,7 +19,7 @@ const rbClone=x=>JSON.parse(JSON.stringify(x));
 let rbC=[null,RB_DEF];
 const rb=()=>{const r=S.rubric;if(!r?.at)return RB_DEF;if(rbC[0]!==r)rbC=[r,{...RB_DEF,...r,ph:{...RB_DEF.ph,...r.ph},rs:{...RB_DEF.rs,...r.rs},pt:{...RB_DEF.pt,...r.pt},rt:{...RB_DEF.rt,...r.rt}}];return rbC[1]};
 const rbR=R=>R&&R.ph?R:rb();
-const rbPt=(m,w,R)=>m==='yes'?w:m==='no'?0:w*R.ask/100;
+const rbPt=(m,w,R)=>m==='yes'?w:m==='no'||m==='none'?0:w*R.ask/100;
 const rbN=n=>+n.toFixed(1);
 const rbScr=(L,R)=>L.every(x=>x.m==='ask')?null:Math.round(L.reduce((a,x)=>a+rbPt(x.m,R.rs[x.k]??x.w,R),0));
 /* 正在改、還沒存的內容；別人存資料造成重畫時不會不見 */
@@ -39,10 +39,10 @@ function rubricPage(){const ed=isMgr(),d=ed&&rbD||rb(),r=S.rubric||{},tab=['rs',
   const sec=(t,sub,L,g,x)=>`<section class="card"><div class="row"><h2>${t}</h2><span class="sp"></span><span class="pill" data-rbs="${g}">合計 ${rbSum(d[g])}／100</span></div><p class="small mute" style="margin:4px 0 0">${sub}</p><ul class="rbl">${L.map(([k,n])=>`<li><b>${n}</b><span>${ed?`<textarea rows="2" maxlength="200" data-rb="${x}" data-k="${k}" aria-label="${n}：怎樣算符合">${esc(d[x][k])}</textarea>`:esc(d[x][k])}</span><span class="rbn">${num(g,k,d[g][k],n+'配分')} 分</span></li>`).join('')}</ul></section>`;
   const one=(k,l,s,u)=>`<li><b>${l}</b><span class="small mute">${s}</span><span class="rbn">${num('',k,d[k],l)} ${u}</span></li>`;
   return shell('rubric',`<div class="hdr"><h1>評分標準</h1><span class="sp"></span><span class="small mute">${r.at?`${esc(r.by||'')} 於 ${fmt(r.at)} 調整`:'目前是預設值'}</span></div>
-  <p style="margin:0 0 14px">AI 依「怎樣算符合」逐項判斷符合、待確認或不符，分數由系統按配分加總。${ed?'改配分後，所有人的分數會一起重算；已經做好的審核決定不會變。年齡、性別、婚育、健康不能當條件，AI 會忽略。':'配分由主管調整。'}</p>
+  <p style="margin:0 0 14px">AI 依「怎樣算符合」逐項判斷符合、待確認或不符，電訪沒提到的 0 分，分數由系統按配分加總。${ed?'改配分後，所有人的分數會一起重算；已經做好的審核決定不會變。年齡、性別、婚育、健康不能當條件，AI 會忽略。':'配分由主管調整。'}</p>
   <div class="seg" role="group" aria-label="評分項目" style="margin-bottom:14px">${[['ph','電訪分數',100-d.rw],['rs','履歷分數',d.rw],['cal','計算方式']].map(([k,l,w])=>`<button data-a="rbtab" data-v="${k}" class="${tab===k?'on':''}" aria-pressed="${tab===k}">${l}${w!==undefined&&Number.isFinite(w)?`（占 ${w}%）`:''}</button>`).join('')}</div>
   <div class="stack">${tab!=='ph'?'':sec('電訪分數','依電訪紀錄與電訪回答判斷',RB_PH,'ph','pt')}${tab!=='rs'?'':sec('履歷分數','依履歷內容判斷，要找得到原句才算',RB_RS,'rs','rt')}
-  ${tab!=='cal'?'':`<section class="card"><h2>計算方式</h2><ul class="rbl">${one('ask','待確認給分','符合拿滿分、不符 0 分；沒問到或說不清楚的項目拿這個比例','%')}${one('rw','履歷占匹配度',`其餘是電訪分數；沒有履歷分數的人只看電訪`,'%')}${one('a','A 級門檻','匹配度達到這個分數，且初判不是「不推薦」','分')}${one('b','B 級門檻','低於這個分數是 C','分')}</ul></section>`}
+  ${tab!=='cal'?'':`<section class="card"><h2>計算方式</h2><ul class="rbl">${one('ask','待確認給分','符合拿滿分、不符 0 分；有提到但說不清楚的拿這個比例。電訪沒提到一律 0 分，而且不能送審','%')}${one('rw','履歷占匹配度',`其餘是電訪分數；沒有履歷分數的人只看電訪`,'%')}${one('a','A 級門檻','匹配度達到這個分數，且初判不是「不推薦」','分')}${one('b','B 級門檻','低於這個分數是 C','分')}</ul></section>`}
   ${ed?`<section class="card" id="rbfoot" aria-live="polite">${rbFoot()}</section>`:''}
   ${(r.log||[]).length?`<section class="card"><h2>調整紀錄</h2><ul class="todo">${r.log.map(x=>`<li><span class="small mute nw">${fmt(x.at)} ${esc(x.by)}</span><span>${esc(x.t)}</span></li>`).join('')}</ul></section>`:''}
   ${ed?'<p style="margin:0"><button data-a="rbdef">填回預設值</button></p>':''}</div>`)}
