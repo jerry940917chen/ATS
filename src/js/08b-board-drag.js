@@ -21,7 +21,7 @@ function kbMove(id,to){const c=byId(id);if(!c||kbCol(c)===to||!SL[to]||!(isHR()|
   if(to==='interview'&&!c.review)ask.push('沒有電訪圖卡，直接進面試');
   if(ask.length)return modal(`${c.name}：移到「${SL[to]}」`,`<p style="margin:0">這樣會：</p><ul style="margin:0;padding-left:20px">${ask.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,()=>{
     if(to==='invite'){if(c.callAppt&&!c.callAppt.done)c.callAppt=null;c.review=null}
-    if(to==='phone'&&c.review?.state==='pass'){c.review.state='pending';c.review.decidedAt=null;c.review.sentAt=Date.now()}
+    if(to==='phone'&&c.review?.state==='pass'){rvReset(c)}
     if(early){c.interview=null;c.slotOffer=''}
     if(early||to==='interview'){c.offer=null;c.onboard=null;if(c.mg)c.mg=Object.assign({},c.mg,{result:'',start:null})}
     if(to==='interview'&&!c.review)log(c,'主管審核通過（沒有電訪圖卡）');
@@ -31,7 +31,15 @@ function kbMove(id,to){const c=byId(id);if(!c||kbCol(c)===to||!SL[to]||!(isHR()|
 /* 看板專用提示：停留久一點，可以帶「復原」 */
 function kbSay(m,undo,id=''){let n=document.getElementById('kbs');if(!n){n=document.createElement('div');n.id='kbs';n.setAttribute('role','status');document.body.appendChild(n)}
   n.innerHTML=`<span>${esc(m)}</span>${undo?`<button data-a="${undo===true?'kbundo':undo}" data-id="${id}">復原</button>`:''}`;n.classList.add('on');clearTimeout(kbSay.h);kbSay.h=setTimeout(()=>n.classList.remove('on'),undo?8000:5000)}
-function kbBack(){const u=kbUndo,c=u&&byId(u.id);document.getElementById('kbs')?.classList.remove('on');if(!c)return;kbUndo=null;const o=JSON.parse(u.old);for(const k in c)delete c[k];Object.assign(c,o);log(c,'復原看板移動，回到 '+SL[c.stage]);save();render()}
+function kbBack(){const u=kbUndo,c=u&&byId(u.id);document.getElementById('kbs')?.classList.remove('on');if(!c)return;kbUndo=null;const o=JSON.parse(u.old);for(const k in c)delete c[k];Object.assign(c,o);log(c,'按了復原，回到 '+SL[c.stage]+'，狀態「'+c.status+'」');save();render()}
+/* 會改掉審核或階段的動作：改之前先 undoPt(c)，做完呼叫回傳的函式，右下就有「復原」 */
+const undoPt=c=>{const old=JSON.stringify(c);return m=>{kbUndo={id:c.id,old};kbSay(m,true)}};
+/* 過了才發現點錯：回到上一個階段，電訪、圖卡、面談時間都留著；主管的決定會變回待審核 */
+const undoOk=c=>(c.stage==='reject'||c.stage==='later')&&(isMgr()||c.review?.state!=='fail');
+const undoLbl=c=>c.review?.state==='fail'?'改回待審核':'恢復到'+SL[c.prevStage&&c.prevStage!=='later'?c.prevStage:'invite'];
+function stageBack(c){const p=c.review?.state==='fail'?'phone':c.prevStage&&!['later','reject'].includes(c.prevStage)?c.prevStage:'invite',was=c.reject?.reason||'';
+  if(c.review?.state==='fail')rvReset(c);c.reject=c.hist=c.later=null;c.rejAt=0;c.prevStage=null;if(c.mg?.result==='不錄取')c.mg=Object.assign({},c.mg,{result:''});setStage(c,p);c.status=kbStatus(c,p);log(c,`從歷史人選庫恢復到「${SL[p]}」，狀態「${c.status}」${was?'（原本：'+was+'）':''}`)}
+function rvReset(c){Object.assign(c.review,{state:'pending',decidedAt:null,ask:'',sentAt:Date.now()})}
 const kbPick=c=>`<select class="kmv" data-kmv="${c.id}" aria-label="把${esc(c.name)}移到其他階段"><option value="">移到…</option>${KB_ST.concat([['reject','歷史人選庫']]).filter(([s])=>s!==kbCol(c)).map(([s,l])=>`<option value="${s}">${l}</option>`).join('')}</select>`;
 const kbClr=()=>document.querySelectorAll('[data-drop].over').forEach(x=>x.classList.remove('over'));
 document.addEventListener('dragstart',e=>{const k=e.target.closest?.('.kc[draggable=true]');if(!k)return;kbId=k.dataset.kid;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',kbId);setTimeout(()=>{k.classList.add('drag');document.body.classList.add('kbd')},0)});

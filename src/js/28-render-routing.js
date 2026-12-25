@@ -1,3 +1,6 @@
+/* 重畫時，同一頁使用者展開或收起的區塊維持原樣 */
+let detHash='';
+const detMap=()=>{const n={};return [...document.querySelectorAll('main details:not([id])')].map(d=>{const t=(d.querySelector('summary')?.textContent||'').replace(/[\d（(].*$/s,'').trim();n[t]=(n[t]||0)+1;return [t+'#'+n[t],d]})};
 function render(){if(/^#offer=/.test(location.hash))return;const app=document.getElementById('app');
   if(!me){app.innerHTML=login();return}
   let h=location.hash.slice(1)||'home';const route=h.split('-')[0];
@@ -31,7 +34,8 @@ function render(){if(/^#offer=/.test(location.hash))return;const app=document.ge
   else if(h==='admin'&&isAdm())html=adminPage();
   else if(h==='msgs'&&isMgr())html=msgsPage();
   else html=isHR()?homeX():home();
-  app.innerHTML=html;enhance();
+  const det=detHash===location.hash?new Map(detMap().map(([k,d])=>[k,d.open])):null;detHash=location.hash;
+  app.innerHTML=html;if(det)detMap().forEach(([k,d])=>{if(det.has(k))d.open=det.get(k)});enhance();
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v};
   set('f-scope',view.scope);set('f-ch',view.ch);set('f-type',view.type);set('f-src',view.src||'');cbInit();}
 addEventListener('hashchange',()=>{closeSheet();render();scrollTo(0,0)});

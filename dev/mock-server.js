@@ -52,7 +52,8 @@ const srv = http.createServer(async (req, res) => {
     }
     if (/^\/api\/ai\/(screen|interview|rejects|weekly)$/.test(p) && req.method === 'POST') {   // 固定樣板，只為了測畫面
       const b = await body(req) || {}, k = p.slice(8), M = '（本機模擬）';
-      if (k === 'screen') return send(res, 200, { score: /業務|銷售|門市/.test(b.resume) ? 84 : 58, match: [M + '有客戶接觸經驗'], confirm: [M + '能否接受外勤到府'], reason: M + '背景相近，部分條件待確認', questions: [1, 2, 3].map(i => ({ q: `${M}依履歷追問第 ${i} 題？`, why: '履歷沒寫清楚' })) });
+      if (k === 'screen') { const hit = (String(b.resume).match(/[^\n]*(?:業務|銷售|門市)[^\n]*/) || [''])[0].trim().slice(0, 40), C = [['exp', '面對客人、銷售或商品介紹經驗', 40, hit ? 'yes' : 'ask', hit], ['mode', '外勤到府、業績制或輪班經驗', 25, 'yes', M + '到府'], ['diy', '居家修繕、裝修、施工或相關商品背景', 20, 'ask', ''], ['care', '處理客人問題或客訴的具體例子', 15, 'ask', '']].map(([k, t, w, m, e]) => ({ k, t, w, m, e }));
+      return send(res, 200, { crit: C, score: Math.round(C.reduce((a, x) => a + x.w * (x.m === 'yes' ? 1 : .5), 0)), match: [M + '有客戶接觸經驗'], confirm: [M + '能否接受外勤到府'], reason: M + '背景相近，部分條件待確認', questions: [1, 2, 3].map(i => ({ q: `${M}依履歷追問第 ${i} 題？`, why: '履歷沒寫清楚' })) }) }
       if (k === 'interview') return send(res, 200, { questions: [1, 2, 3, 4].map(i => ({ q: `${M}面試追問第 ${i} 題？`, why: '電訪提到但不具體' })) });
       if (k === 'rejects') return send(res, 200, { n: b.items.length, themes: [{ title: M + '工作條件未確認', advice: '先問清楚外勤與輪班', fail: b.items.filter(x => x.kind !== 'ask').length, ask: b.items.filter(x => x.kind === 'ask').length }], checklist: [M + '外勤、輪班是否確認', M + '期望薪資是否填寫'] });
       return send(res, 200, { text: `${M}本期新增邀約 ${b.stats.本期.新增邀約} 人。`, odd: [] });
@@ -63,7 +64,8 @@ const srv = http.createServer(async (req, res) => {
       return send(res, 200, { answers });
     }
     if (p === '/api/ai/summary' && req.method === 'POST') return send(res, 200, { points: ['（本機模擬）電訪重點'], rec: '推薦', fit: 80, pros: ['（本機模擬）摘要優點'], cons: ['（本機模擬）摘要顧慮'], comment: '（本機模擬）', todo: '' });
-    if (p === '/api/ai/card' && req.method === 'POST') { const b = await body(req) || {}, pc = !!b.card; return send(res, 200, { v: pc ? {} : { heart: '（本機模擬）提到會主動幫客人找商品', talk: '（本機模擬）回答清楚', drive: '（本機模擬）可以接受目標' }, m: pc ? {} : { exp: 'ask', car: 'ask', heart: 'yes', talk: 'yes' }, pros: ['（本機模擬）AI 推薦點' + (pc ? '（重想）' : '')], cons: ['（本機模擬）AI 疑慮點'] }) }
+    if (p === '/api/ai/record' && req.method === 'POST') { const b = await body(req) || {}; return send(res, 200, { items: String(b.transcript || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 40).map((x, i) => ({ k: ['工作經歷', '業績與獎金', '薪資'][i % 3], t: '（本機模擬）整理：' + x, s: x.slice(0, 40) })) }) }
+    if (p === '/api/ai/card' && req.method === 'POST') { const b = await body(req) || {}, pc = !!b.card; return send(res, 200, { v: pc ? {} : { heart: '（本機模擬）提到會主動幫客人找商品', talk: '（本機模擬）回答清楚', drive: '（本機模擬）可以接受目標' }, r: pc || !b.facts ? {} : { heart: [0], talk: [0, 1].filter(i => i < b.facts.length) }, m: pc ? {} : { exp: 'ask', car: 'ask', heart: 'yes', talk: 'yes' }, pros: ['（本機模擬）AI 推薦點' + (pc ? '（重想）' : '')], cons: ['（本機模擬）AI 疑慮點'] }) }
     if (p.startsWith('/api/ai/')) return send(res, 503, { error: '本機模擬環境沒有這項 AI 功能，請用真的 server/server.js 測' });
     if (p === '/dev/reset') { reset(); return send(res, 200, { ok: true, msg: '假資料已還原' }) }
     if (p === '/auth/v1/token') {
