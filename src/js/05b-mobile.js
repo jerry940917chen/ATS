@@ -7,13 +7,13 @@ const TABS=()=>isMsg()?['home','import','calls','find']:isHR()?['home','calls','
 const TAB_L={import:'104 帶入',calls:'電訪',phone:'電訪頁',calendar:'面試',review:'已完成',confirm:'待確認',result:'面談結果',find:'找人'};
 function mobNav(items,active){const T=TABS(),m=Object.fromEntries(items.map(x=>[x[0],x])),rest=items.filter(x=>!T.includes(x[0])),n=rest.reduce((a,x)=>a+(+x[2]||0),0);
   return `<nav class="mtab" aria-label="主選單">${T.filter(k=>m[k]).map(k=>`<a href="#${k}" class="${active===k?'on':''}" ${active===k?'aria-current="page"':''}>${icon(k)}<span>${TAB_L[k]||m[k][1]}</span>${m[k][2]?`<b>${m[k][2]}</b>`:''}</a>`).join('')}<button type="button" data-a="msheet" class="${T.includes(active)?'':'on'}" aria-haspopup="dialog">${icon('more')}<span>更多</span>${n?`<b>${n}</b>`:''}</button></nav>`}
-let navItems=[],navActive='';
+let navItems=[],navActive='',navG=[];
 const closeSheet=()=>{const s=document.getElementById('msheet');if(s?.open)s.close()};
 function openSheet(){let s=document.getElementById('msheet');if(!s){s=document.createElement('dialog');s.id='msheet';s.setAttribute('aria-label','更多功能');document.body.appendChild(s);s.addEventListener('click',e=>{if(e.target===s||e.target.closest('a,[data-a]:not([data-a=setshift])'))setTimeout(()=>s.close(),0)})}
   const rest=navItems.filter(x=>!TABS().includes(x[0]));
   s.innerHTML=`<div class="shb"><div class="row"><b>${esc(me.name)}｜${ROLE_N[me.role]}</b><span class="sp"></span><button type="button" class="s" data-a="shclose">關閉</button></div>
   ${isHR()?shiftSeg():''}
-  <div class="shg">${rest.map(([h,l,n])=>`<a href="#${h}" class="${navActive===h?'on':''}">${l}${n?`<b>${n}</b>`:''}</a>`).join('')}</div>
+  ${navG.map(([t,L])=>[t,L.filter(x=>rest.includes(x))]).filter(x=>x[1].length).map(([t,L])=>`${t?`<h3 class="shh">${t}</h3>`:''}<div class="shg">${L.map(([h,l,n])=>`<a href="#${h}" class="${navActive===h?'on':''}">${l}${n?`<b>${n}</b>`:''}</a>`).join('')}</div>`).join('')}
   <div class="shf"><button data-a="backup">備份</button><button data-a="logout">登出</button></div></div>`;
   if(!s.open)s.showModal()}
 /* 每次畫面更新後：頁籤多的在手機改成下拉；表格補上欄名，手機以卡片顯示 */

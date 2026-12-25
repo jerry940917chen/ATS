@@ -421,3 +421,6 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
 /* 行事曆的加號：滑鼠移過去才出現（觸控沒有 hover，照常顯示） */
 @media(hover:hover){.cal .slot:not(:hover,:focus-visible)::after{content:none}}
 @media(min-width:901px) and (max-width:1100px){.sdf .sm summary{padding:8px 4px;gap:8px}.sdf .sm summary>svg{display:none}}
+/* 選單分組 */
+.ng{display:flex;flex-direction:column}.ng h3,.shh{margin:0;font-size:12px;font-weight:500;color:var(--mute)}.ng h3{padding:8px 12px 2px}.shh{padding:14px 2px 6px}
+@media(min-width:901px){.side nav{gap:0}.side nav a{min-height:36px;padding:5px 12px}}
