@@ -22,7 +22,7 @@ function apptCard(c){const a=c.callAppt;if(!a)return '';const tent=a.confirmed==
 /* 手機一次只看一天：上方選日期，下面只留那一天的欄位 */
 const calDay=mon=>{const t=Math.round((dayStart(Date.now())-mon)/D);return view.cd>=0&&view.cd<7?view.cd:t>=0&&t<7?t:0};
 const dayChips=(mon,cnt)=>`<div class="cdays" role="group" aria-label="選日期">${[...Array(7)].map((_,i)=>{const d=mon+i*D,n=cnt?cnt(d):0;return `<button type="button" data-a="cday" data-v="${i}" class="${i===calDay(mon)?'on':''} ${d===dayStart(Date.now())?'td':''}"><small>週${WK[i]}</small><b>${new Date(d).getDate()}</b>${n?`<i>${n}</i>`:''}</button>`}).join('')}</div>`;
-function weekGrid(mon,hours,cell,today,slot,cnt){return `${dayChips(mon,cnt)}<div class="calw"><div class="cal d${calDay(mon)}"><div class="h"></div>${[...Array(7)].map((_,i)=>{const d=mon+i*D;return `<div class="h ${d===today?'t':''}">週${WK[i]} ${new Date(d).getMonth()+1}/${new Date(d).getDate()}</div>`}).join('')}
+function weekGrid(mon,hours,cell,today,slot,cnt){return `${dayChips(mon,cnt)}<div class="calw"><div class="cal wd${calDay(mon)}"><div class="h"></div>${[...Array(7)].map((_,i)=>{const d=mon+i*D;return `<div class="h ${d===today?'t':''}">週${WK[i]} ${new Date(d).getMonth()+1}/${new Date(d).getDate()}</div>`}).join('')}
   ${hours.map(h=>`<div class="tm">${Math.floor(h)}:${h%1?'30':'00'}</div>${[...Array(7)].map((_,i)=>`<div${slot?slot(mon+i*D+h*H):''}>${cell(mon+i*D,h,i)}</div>`).join('')}`).join('')}</div></div>`}
 /* 電訪預設只看自己的；每次重新登入都回到「只看我的」。主管不受影響 */
 let callAll=false;
