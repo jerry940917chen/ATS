@@ -416,10 +416,11 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
 .mrow.mlite{grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center}.mlite .fz{white-space:nowrap;text-align:right}.mar{font-size:26px;line-height:1;color:var(--mute)}
 /* 左側欄：搜尋與鈴鐺在上方；可收成窄條 */
 .side .sdh .lg{font-size:15px;gap:6px}.side .sdh .logo{padding:0 0 0 4px}.sdh{display:flex;align-items:center;gap:2px}.sdh .logo{flex:1;min-width:0}.side .bell{border:0;background:none;padding:0;width:36px;height:36px;min-height:36px;flex:none}.side .bell.on{background:var(--redbg)}.side .sdb:hover{background:var(--chip)}.sdq{display:flex;align-items:center;gap:6px}.side .tfd{flex:1;margin:0;min-width:0}.side .tfd input{font-size:14px;padding:6px 10px 6px 38px}.side .tfx{display:none}.smn .sync{align-self:flex-start;font-size:12px;margin-top:2px}
-@media(min-width:901px){.side .tbw .tpop{left:0;right:auto}.rgright,.ml{top:20px;max-height:calc(100vh - 40px)}
+.sdf{display:flex;align-items:center;gap:4px;flex:none;border-top:1px solid var(--line);padding-top:10px}.sdf .sm{flex:1;min-width:0;border-top:0;padding-top:0}
+@media(min-width:901px){.side .tbw .tpop{left:0;right:auto;top:auto;bottom:calc(100% + 8px)}.rgright,.ml{top:20px;max-height:calc(100vh - 40px)}
  .app:has(.side.sc){grid-template-columns:60px minmax(0,1fr)}.side.sc{padding-left:8px;padding-right:8px;align-items:center}.side.sc .logo,.side.sc nav,.side.sc>.seg.full,.side.sc .tfd,.side.sc .smn,.side.sc .sm summary>svg{display:none}
- .side.sc .sdq{flex-direction:column;gap:8px}.side.sc .bell.tfo{display:inline-flex!important}.side.sc .sm{margin-top:auto}.side.sc .smp{left:0;right:auto;width:180px}.side.sc:has(.sync.err) .sma{box-shadow:0 0 0 3px var(--ald)}
- .side.sc .tbw .tpop{left:calc(100% + 18px);top:0}.side.sc.fdon .tfd{display:block;position:absolute;left:66px;top:10px;width:380px;z-index:41;background:var(--panel);border-radius:999px;box-shadow:0 12px 32px rgba(43,38,34,.18)}}
+ .side.sc .sdq{flex-direction:column;gap:8px}.side.sc .bell.tfo{display:inline-flex!important}.side.sc .sdf{margin-top:auto;flex-direction:column-reverse}.side.sc .sm{flex:none}.side.sc .smp{left:0;right:auto;width:180px}.side.sc:has(.sync.err) .sma{box-shadow:0 0 0 3px var(--ald)}
+ .side.sc .tbw .tpop{left:calc(100% + 18px);bottom:0}.side.sc.fdon .tfd{display:block;position:absolute;left:66px;top:10px;width:380px;z-index:41;background:var(--panel);border-radius:999px;box-shadow:0 12px 32px rgba(43,38,34,.18)}}
 .recv{margin-top:12px}.recv h4{margin:14px 0 4px}.recv ul{margin:0;padding-left:20px}.recv li{margin:5px 0;overflow-wrap:anywhere}.recv li .mute{display:block}
 .fww h4{margin:12px 0 4px}.fwt{width:100%}.fwt td{vertical-align:top;overflow-wrap:anywhere}.fwt td:nth-child(1){min-width:92px}.fwt td:nth-child(4)>div+div{margin-top:4px}.fwt td .mute{display:block;font-size:13px}
 .ivl{margin:8px 0;padding-left:20px}.ivl li{margin-bottom:14px}.ivl textarea{width:100%;min-height:0;field-sizing:content}.ivl textarea+textarea{margin-top:4px;color:var(--mute)}.ivl button{margin-top:4px}
@@ -428,6 +429,7 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
 .rgright .twsvg{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.rgwrap.big .twsvg{touch-action:none}.twsvg.drag,.twsvg.drag *{cursor:grabbing!important}
 /* 行事曆的加號：滑鼠移過去才出現（觸控沒有 hover，照常顯示） */
 @media(hover:hover){.cal .slot:not(:hover,:focus-visible)::after{content:none}}
+@media(min-width:901px) and (max-width:1100px){.sdf .sm summary{padding:8px 4px;gap:8px}.sdf .sm summary>svg{display:none}}
 </style>
 </head>
 <body>
@@ -905,8 +907,8 @@ function shell(active,body){
   {const li=items.findIndex(x=>x[0]==='list');if(li>=0)items.splice(li,1,['find','找人'],['list','候選人'],['hist','歷史人選庫'],['trash','刪除紀錄'])}
   if(isHR()){const i=items.findIndex(x=>x[0]==='calls');items.splice(i+1,0,['roster','排班'])}
   navItems=items;navActive=active;
-  return `<div class="app"><aside class="side ${view.sc?'sc':''}"><div class="sdh"><div class="logo">${logoHtml()}</div>${isM()?'':sideBtn()}</div>${isM()?'':`<div class="sdq">${topFind()}${bellBtn()}</div>`}${isHR()?shiftSeg():''}
-  <nav>${items.filter(x=>x[0]!=='tools').map(([h,l,n])=>`<a href="#${h}" class="${active===h?'on':''}">${l}${n?`<b>${n}</b>`:''}</a>`).join('')}</nav>${sideMenu(active)}</aside><div class="mainwrap">${isM()?`<header class="top"><a class="mlogo" href="#${land()}">${logoHtml()}</a>${topFind()}<div class="me"><span id="sync" class="sync ${syncState}" title="${esc(syncErr)}">${syncLabel()}</span><span class="who1">${esc(me.name)}｜${isHR()?`<i class="shn">${isMsg()?'訊息班':'電話班'}</i>`:''}<i class="rln">${ROLE_N[me.role]}</i>${isHR()&&!isMsg()&&dutyList(Date.now()).includes(me.id)?'｜<b>值班中</b>':''}</span>${bellBtn()}</div></header>`:''}<main>${body}</main></div>${mobNav(items,active)}</div>`}
+  return `<div class="app"><aside class="side ${view.sc?'sc':''}"><div class="sdh"><div class="logo">${logoHtml()}</div>${isM()?'':sideBtn()}</div>${isM()?'':`<div class="sdq">${topFind()}${findBtn()}</div>`}${isHR()?shiftSeg():''}
+  <nav>${items.filter(x=>x[0]!=='tools').map(([h,l,n])=>`<a href="#${h}" class="${active===h?'on':''}">${l}${n?`<b>${n}</b>`:''}</a>`).join('')}</nav>${isM()?sideMenu(active):`<div class="sdf">${sideMenu(active)}${bellBtn()}</div>`}</aside><div class="mainwrap">${isM()?`<header class="top"><a class="mlogo" href="#${land()}">${logoHtml()}</a>${topFind()}<div class="me"><span id="sync" class="sync ${syncState}" title="${esc(syncErr)}">${syncLabel()}</span><span class="who1">${esc(me.name)}｜${isHR()?`<i class="shn">${isMsg()?'訊息班':'電話班'}</i>`:''}<i class="rln">${ROLE_N[me.role]}</i>${isHR()&&!isMsg()&&dutyList(Date.now()).includes(me.id)?'｜<b>值班中</b>':''}</span>${findBtn()}${bellBtn()}</div></header>`:''}<main>${body}</main></div>${mobNav(items,active)}</div>`}
 
 /* ---------- 手機版：底部選單、更多選單、頁籤改下拉、表格改卡片 ---------- */
 const mqM=matchMedia('(max-width:900px)'),isM=()=>mqM.matches;
@@ -2127,7 +2129,7 @@ function trashPage(){const q=(view.tq||'').trim(),A=S.trash.slice().sort((a,b)=>
   ${A.length?`<input id="f-tq" type="search" placeholder="搜尋姓名、電話、刪除的人，按 Enter" aria-label="搜尋刪除紀錄" value="${esc(q)}" style="margin-bottom:12px">`:''}
   <div class="stack">${L.slice(0,mx).map(row).join('')||`<p class="mute">${A.length?'沒有符合的紀錄。':'目前沒有刪除紀錄。'}</p>`}</div>${L.length>mx?'<div class="acts"><button data-a="trmore">再看 50 位</button></div>':''}`)}
 document.addEventListener('change',e=>{if(e.target.id==='f-tq'){view.tq=e.target.value.trim();save();render()}});
-/* ---------- 搜尋直接跳到人選、鈴鐺列出待辦與時間：桌機在左側欄上方，手機在頁首 ---------- */
+/* ---------- 搜尋直接跳到人選、鈴鐺列出待辦與時間：桌機搜尋在左側欄上方、鈴鐺在左下角，手機都在頁首 ---------- */
 const tbIco=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const TB_Q='M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16 16l5 5',TB_B='M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4';
 /* 左側欄收合：只記在這台電腦（view.sc） */
@@ -2144,8 +2146,9 @@ function bellItems(){const now=Date.now(),td=dayStart(now),row=([,,l,c,d,hr,at])
   bellList().forEach(c=>L.push({href:'#confirm',l:esc(c.name)+'｜通過滿 2 天還沒排面談',at:passAt(c),sub:''}));
   resTodo().forEach(c=>L.push({href:'#result',l:esc(c.name)+'｜待填面談結果',at:c.interview.at,sub:esc(c.interview.store||'')}));
   return {todo:L,today:S.cands.filter(c=>c.stage==='interview'&&c.interview?.at>now&&dayStart(c.interview.at)===td).sort((a,b)=>a.interview.at-b.interview.at).map(c=>({href:'#calendar',l:esc(c.name)+'｜面談',at:c.interview.at,sub:esc(c.interview.store||'')}))}}
+const findBtn=()=>isMgr()||isHR()?`<button type="button" class="bell tfo" data-tb="find" aria-label="搜尋人選" title="搜尋人選">${tbIco(TB_Q)}</button>`:'';
 function bellBtn(){if(!isMgr()&&!isHR())return '';const {todo,today}=bellItems(),n=todo.length,on=tbOpen==='bell',t=n?`待辦 ${n} 件`:'沒有待辦';
-  return `<button type="button" class="bell tfo" data-tb="find" aria-label="搜尋人選">${tbIco(TB_Q)}</button><div class="tbw"><button type="button" class="bell ${n?'on':''}" data-tb="bell" aria-expanded="${on}" aria-label="${t}" title="${t}">${tbIco(TB_B)}${n?`<b>${n>99?'99+':n}</b>`:''}</button>${on?`<div class="tpop" id="tbbell"><h3>待辦事項 ${n}</h3>${todo.map(x=>tbLi(x.href,x.l,x.at,x.sub)).join('')||'<p class="mute">目前沒有待辦</p>'}${today.length?`<h3>${isHR()?'今天稍後的電訪':'今天稍後的面談'}</h3>${today.map(x=>tbLi(x.href,x.l,x.at,x.sub)).join('')}`:''}</div>`:''}</div>`}
+  return `<div class="tbw"><button type="button" class="bell ${n?'on':''}" data-tb="bell" aria-expanded="${on}" aria-label="${t}" title="${t}">${tbIco(TB_B)}${n?`<b>${n>99?'99+':n}</b>`:''}</button>${on?`<div class="tpop" id="tbbell"><h3>待辦事項 ${n}</h3>${todo.map(x=>tbLi(x.href,x.l,x.at,x.sub)).join('')||'<p class="mute">目前沒有待辦</p>'}${today.length?`<h3>${isHR()?'今天稍後的電訪':'今天稍後的面談'}</h3>${today.map(x=>tbLi(x.href,x.l,x.at,x.sub)).join('')}`:''}</div>`:''}</div>`}
 function tbRes(){const q=tbQ.trim();if(!q)return '';const P=fdParse(q),R=S.cands.map(c=>[c,fdMatch(c,P)]).filter(x=>x[1]).sort((a,b)=>b[1].sc-a[1].sc||(b[0].contactAt||0)-(a[0].contactAt||0));
   return `<div class="tpop" id="tbres">${R.slice(0,7).map(([c,m])=>{const h=m.hit.find(x=>x[1]!=='基本資料');return `<a href="${fdLink(c)}"><b>${fdMark(c.name,m.hit.map(x=>x[0]))}</b><time>${SL[c.stage]}</time>${h?`<small>${esc(h[1])}：${esc(h[2].slice(Math.max(0,h[3]-10),h[3]+30).replace(/\s+/g,' '))}</small>`:''}</a>`}).join('')||'<p class="mute">找不到符合的人</p>'}${R.length?`<a href="#find" data-tb="all"><b>看全部 ${R.length} 位</b><time></time></a>`:''}</div>`}
 const topFind=()=>`<div class="tfd" role="search">${tbIco(TB_Q).replace('width="22" height="22"','width="18" height="18"')}<input id="tbq" type="search" enterkeyhint="search" autocomplete="off" aria-label="搜尋人選" placeholder="${isM()?'搜尋姓名、地區、經歷':'搜尋人選'}" value="${esc(tbQ)}"><button type="button" class="tfx" data-tb="close" aria-label="關閉搜尋">×</button><div id="tbrw">${tbOpen==='find'?tbRes():''}</div></div>`;

@@ -407,10 +407,11 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
 .mrow.mlite{grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center}.mlite .fz{white-space:nowrap;text-align:right}.mar{font-size:26px;line-height:1;color:var(--mute)}
 /* 左側欄：搜尋與鈴鐺在上方；可收成窄條 */
 .side .sdh .lg{font-size:15px;gap:6px}.side .sdh .logo{padding:0 0 0 4px}.sdh{display:flex;align-items:center;gap:2px}.sdh .logo{flex:1;min-width:0}.side .bell{border:0;background:none;padding:0;width:36px;height:36px;min-height:36px;flex:none}.side .bell.on{background:var(--redbg)}.side .sdb:hover{background:var(--chip)}.sdq{display:flex;align-items:center;gap:6px}.side .tfd{flex:1;margin:0;min-width:0}.side .tfd input{font-size:14px;padding:6px 10px 6px 38px}.side .tfx{display:none}.smn .sync{align-self:flex-start;font-size:12px;margin-top:2px}
-@media(min-width:901px){.side .tbw .tpop{left:0;right:auto}.rgright,.ml{top:20px;max-height:calc(100vh - 40px)}
+.sdf{display:flex;align-items:center;gap:4px;flex:none;border-top:1px solid var(--line);padding-top:10px}.sdf .sm{flex:1;min-width:0;border-top:0;padding-top:0}
+@media(min-width:901px){.side .tbw .tpop{left:0;right:auto;top:auto;bottom:calc(100% + 8px)}.rgright,.ml{top:20px;max-height:calc(100vh - 40px)}
  .app:has(.side.sc){grid-template-columns:60px minmax(0,1fr)}.side.sc{padding-left:8px;padding-right:8px;align-items:center}.side.sc .logo,.side.sc nav,.side.sc>.seg.full,.side.sc .tfd,.side.sc .smn,.side.sc .sm summary>svg{display:none}
- .side.sc .sdq{flex-direction:column;gap:8px}.side.sc .bell.tfo{display:inline-flex!important}.side.sc .sm{margin-top:auto}.side.sc .smp{left:0;right:auto;width:180px}.side.sc:has(.sync.err) .sma{box-shadow:0 0 0 3px var(--ald)}
- .side.sc .tbw .tpop{left:calc(100% + 18px);top:0}.side.sc.fdon .tfd{display:block;position:absolute;left:66px;top:10px;width:380px;z-index:41;background:var(--panel);border-radius:999px;box-shadow:0 12px 32px rgba(43,38,34,.18)}}
+ .side.sc .sdq{flex-direction:column;gap:8px}.side.sc .bell.tfo{display:inline-flex!important}.side.sc .sdf{margin-top:auto;flex-direction:column-reverse}.side.sc .sm{flex:none}.side.sc .smp{left:0;right:auto;width:180px}.side.sc:has(.sync.err) .sma{box-shadow:0 0 0 3px var(--ald)}
+ .side.sc .tbw .tpop{left:calc(100% + 18px);bottom:0}.side.sc.fdon .tfd{display:block;position:absolute;left:66px;top:10px;width:380px;z-index:41;background:var(--panel);border-radius:999px;box-shadow:0 12px 32px rgba(43,38,34,.18)}}
 .recv{margin-top:12px}.recv h4{margin:14px 0 4px}.recv ul{margin:0;padding-left:20px}.recv li{margin:5px 0;overflow-wrap:anywhere}.recv li .mute{display:block}
 .fww h4{margin:12px 0 4px}.fwt{width:100%}.fwt td{vertical-align:top;overflow-wrap:anywhere}.fwt td:nth-child(1){min-width:92px}.fwt td:nth-child(4)>div+div{margin-top:4px}.fwt td .mute{display:block;font-size:13px}
 .ivl{margin:8px 0;padding-left:20px}.ivl li{margin-bottom:14px}.ivl textarea{width:100%;min-height:0;field-sizing:content}.ivl textarea+textarea{margin-top:4px;color:var(--mute)}.ivl button{margin-top:4px}
@@ -419,3 +420,4 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
 .rgright .twsvg{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.rgwrap.big .twsvg{touch-action:none}.twsvg.drag,.twsvg.drag *{cursor:grabbing!important}
 /* 行事曆的加號：滑鼠移過去才出現（觸控沒有 hover，照常顯示） */
 @media(hover:hover){.cal .slot:not(:hover,:focus-visible)::after{content:none}}
+@media(min-width:901px) and (max-width:1100px){.sdf .sm summary{padding:8px 4px;gap:8px}.sdf .sm summary>svg{display:none}}
