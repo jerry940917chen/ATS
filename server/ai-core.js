@@ -134,7 +134,10 @@ const EXTRA={
   weekly:{fn:aiWeekly,bad:b=>b.stats&&typeof b.stats==='object'?'':'缺少 stats'}};
 async function authed(r){const t=(r.headers.authorization||'').replace(/^Bearer\s+/i,'');if(!t)return false;
   if(!SB_URL||!SB_KEY)return E.ALLOW_NO_AUTH==='1';
-  try{const x=await req(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,authorization:'Bearer '+t},timeout:10000});return x.status===200}catch(e){return false}}
+  try{const x=await req(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,authorization:'Bearer '+t},timeout:10000});if(x.status!==200)return false;
+    // 還要是啟用中的 ATS 成員（profiles.active），避免有人用開放註冊的帳號白用 AI
+    const u=JSON.parse(x.text),m=await req(SB_URL+'/rest/v1/profiles?select=active&id=eq.'+encodeURIComponent(u.id),{headers:{apikey:SB_KEY,authorization:'Bearer '+t},timeout:10000});
+    return m.status===200&&JSON.parse(m.text)[0]?.active===true}catch(e){return false}}
 
 const STT_KEY=()=>E.STT_API_KEY||E.OPENAI_API_KEY||'';
 async function transcribe(buf){const key=STT_KEY();if(!key)throw Object.assign(new Error('後端沒有設定語音轉文字金鑰（STT_API_KEY 或 OPENAI_API_KEY）'),{code:503});
