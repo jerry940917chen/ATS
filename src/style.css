@@ -417,3 +417,5 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
 @media(max-width:700px){.fwt td,.fwt th{padding:6px 4px;font-size:13px}.fwt .pill{padding:1px 6px;font-size:12px}}
 /* 地圖可拖曳 */
 .rgright .twsvg{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.rgwrap.big .twsvg{touch-action:none}.twsvg.drag,.twsvg.drag *{cursor:grabbing!important}
+/* 行事曆的加號：滑鼠移過去才出現（觸控沒有 hover，照常顯示） */
+@media(hover:hover){.cal .slot:not(:hover,:focus-visible)::after{content:none}}
