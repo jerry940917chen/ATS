@@ -441,6 +441,8 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
 @media(max-width:700px){.rbl li{grid-template-columns:minmax(0,1fr) auto}.rbl li>span:nth-child(2){grid-column:1/-1;order:3}}
 @media(max-width:1100px) and (min-width:701px){.cfr.one .geo{flex:1 1 210px;width:auto}.cfr.one input[type=date]{width:136px}.cfr.one .acts button{padding-left:9px;padding-right:9px;font-size:14px}.cfr.one{gap:8px}}
 @media(max-width:700px){.cfr.one .geo{flex:1 1 100%;order:1}.cfr.one input[type=date]{width:100%;order:1}.cfr.one .acts{flex:1 1 100%;order:2}.cfr.one .acts button,.cfr.one .acts .p{flex:1 1 0}}
+.mlc{margin-bottom:10px}.edh{margin-top:8px}.edh summary{cursor:pointer;font-size:14px;color:var(--mute)}.edh ol,.ghl{list-style:none;margin:8px 0 0;padding:0}.edh li{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin-bottom:8px}.edh p,.ghl p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.edh p{color:var(--mute)}.ghl li{border-top:1px solid var(--line);padding:12px 0}.ghl li:first-child{border-top:0}.ghl li:last-child{padding-bottom:0}
+.mlb{display:inline-flex;gap:8px;flex:none;margin-left:auto}
 </style>
 </head>
 <body>
@@ -720,7 +722,7 @@ function push(now){clearTimeout(pushT);if(now)return doPush();pushT=setTimeout(d
 async function doPush(){if(!sb||!loaded)return;if(pushing){again=true;return}pushing=true;setSync('saving');autoSnap();
   try{for(const t in COLL){const C=COLL[t],cur=new Map(C.get().map(x=>[C.id(x),x])),ups=[],dels=[];
       cur.forEach((x,id)=>{const s=snap(t,x);if(synced[t].get(id)!==s)ups.push({id,data:JSON.parse(s),_s:s})});
-      if(t!=='app_kv')synced[t].forEach((_,id)=>{if(!cur.has(id))dels.push(id)});
+      if(t!=='app_kv'&&t!=='msgs')synced[t].forEach((_,id)=>{if(!cur.has(id))dels.push(id)});
       for(let i=0;i<ups.length;i+=200){const part=ups.slice(i,i+200);const {error}=await sb.from(t).upsert(part.map(({id,data})=>({id,data})));if(error)throw error;part.forEach(u=>synced[t].set(u.id,u._s))}
       for(let i=0;i<dels.length;i+=200){const part=dels.slice(i,i+200);const {error}=await sb.from(t).delete().in('id',part);if(error)throw error;part.forEach(id=>synced[t].delete(id))}}
     setSync('ok')}
@@ -927,9 +929,9 @@ document.addEventListener('click',e=>{const d=document.querySelector('.sm[open]'
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=document.querySelector('.sm[open]');if(d){d.open=false;d.querySelector('summary').focus()}}});
 /* 選單依使用場景分組，組內照工作先後排；「設定」組在桌機放左下角選單。手機「更多」用同一份 */
 const navGroups=pend=>{const P=['人選',[['find','找人'],['list','候選人'],['hist','歷史人選庫']]],roster=['roster','排班'],calls=['calls','電訪行事曆'];
-  if(isMsg())return [['',[['home','首頁']]],['邀約與約時間',[['import','104 一鍵帶入'],calls,roster,['sent','發送登記']]],P,['招募方向',[['region','各地招募'],['mlog','主管訊息紀錄']]],['紀錄與成效',[['perf','我的招募成效'],['trash','刪除紀錄']]],['設定',[['rubric','評分標準'],['tools','功能設定']]]];
-  if(isHR())return [['',[['home','首頁']]],['電訪',[calls,['phone','電訪頁'],roster]],P,['招募方向',[['region','各地招募'],['mlog','主管訊息紀錄']]],['紀錄與成效',[['perf','我的招募成效'],['trash','刪除紀錄']]],['設定',[['rubric','評分標準']]]];
-  return [['審核與面談',[['pending','待審核',pend],['confirm','待確認',cfmList().length],['result','面談結果',resTodo().length]]],['電訪',[['calls','電訪行事曆'],['review','已完成電訪'],roster]],P,['招募方向',[['region','各地招募'],['msgs','訊息'],['mlog','主管訊息紀錄']]],['紀錄',[['log','操作紀錄'],['trash','刪除紀錄']]],['設定',[['rubric','評分標準']]]]};
+  if(isMsg())return [['',[['home','首頁']]],['邀約與約時間',[['import','104 一鍵帶入'],calls,roster,['sent','發送登記']]],P,['招募方向',[['region','各地招募'],['mlog','不通過與補問']]],['紀錄與成效',[['perf','我的招募成效'],['trash','刪除紀錄']]],['設定',[['rubric','評分標準'],['tools','功能設定']]]];
+  if(isHR())return [['',[['home','首頁']]],['電訪',[calls,['phone','電訪頁'],roster]],P,['招募方向',[['region','各地招募'],['mlog','不通過與補問']]],['紀錄與成效',[['perf','我的招募成效'],['trash','刪除紀錄']]],['設定',[['rubric','評分標準']]]];
+  return [['審核與面談',[['pending','待審核',pend],['confirm','待確認',cfmList().length],['result','面談結果',resTodo().length]]],['電訪',[['calls','電訪行事曆'],['review','已完成電訪'],roster]],P,['招募方向',[['region','各地招募'],['msgs','訊息'],['mlog','不通過與補問']]],['紀錄',[['log','操作紀錄'],['trash','刪除紀錄']]],['設定',[['rubric','評分標準']]]]};
 /* 每組可收合，收合狀態記在這台電腦（view.ngc）；目前頁面所在的組一律展開 */
 const navGrp=(t,L,active)=>{const A=L.map(([h,l,n])=>`<a href="#${h}" class="${active===h?'on':''}" ${active===h?'aria-current="page"':''}>${l}${n?`<b>${n}</b>`:''}</a>`).join('');if(!t)return `<div class="ng">${A}</div>`;
   const n=L.reduce((a,x)=>a+(+x[2]||0),0),op=!(view.ngc||[]).includes(t)||L.some(x=>x[0]===active);return `<details class="ng" data-ng="${t}" ${op?'open':''}><summary>${t}${n?`<b>${n}</b>`:''}</summary>${A}</details>`};
@@ -1317,15 +1319,34 @@ function review(){const all=S.cands.filter(c=>c.summary&&c.review);const tab=vie
 function mgrDetail(c){const top=c.review?rvZones(c):`<section class="card"><div class="row"><h1>${esc(c.name)}</h1>${locPick(c)}${c.stage==='reject'||c.stage==='later'?`<span class="pill ${HC_L[histCls(c).cls][1]}">${HC_L[histCls(c).cls][0]}</span>`:''}</div><p class="small mute" style="margin:4px 0">${c.jobType}｜${esc(c.ta||'未分類')}｜負責實習生：${esc(UN(c.owner))}</p><p>目前：<b>${SL[c.stage]}</b>｜${esc(c.status)}</p>${c.stage==='reject'?`<p class="small">${esc([c.reject?.reason,c.reject?.cat||c.reject?.hrCat,c.reject?.note].filter(Boolean).join('｜'))}</p>`:'<p class="mute" style="margin:0">還沒完成電訪，完成後會出現在「待審核」。</p>'}${c.call?.audio?audCard(c):''}</section><section class="card"><h2>履歷</h2>${resZone(c)}</section>`;
   return shell('list',`<p style="margin:0 0 10px"><a href="#list">← 候選人列表</a></p><div class="stack">${top}${c.review?.state==='pass'?pdfBar(c):''}<div class="grid2"><div class="rv" style="grid-template-columns:minmax(0,1fr)">${c.review?.state==='pending'?`<article class="card"><p style="margin:0 0 10px">這位還沒審核。</p><a class="btn" href="#card-${c.id}">去審核</a></article>`:''}${c.stage==='reject'?`<article class="card"><div class="acts" style="margin:0"><button class="p" data-a="undoend" data-id="${c.id}">${undoLbl(c)}</button><button data-a="histback" data-id="${c.id}">重新聯絡</button></div></article>`:mgCards(c)}</div>
  <section class="card"><h2>進度</h2><p>目前階段：<b>${SL[c.stage]}</b>${c.interview?.at?`｜面試 ${fmtIv(c.interview.at)}`:''}</p><ul class="tl">${c.timeline.slice(0,8).map(e=>`<li><span class="small mute">${fmt(e.t)}｜${esc(e.by)}</span><br>${esc(e.text)}</li>`).join('')}</ul>${pastBox(c)}</section></div></div>`)}
-/* ---------- 主管訊息紀錄：主管對候選人的補問、不通過說明（HR 可看，主管可改可刪） ---------- */
-function mgrMsgList(){const L=[];S.cands.forEach(c=>{const r=c.review;
-  if(r&&r.ask)L.push({c,k:'ask',kind:'補問',text:r.ask,reply:r.reply||'',at:r.decidedAt||0,open:r.state==='followup'});
-  if(c.reject&&c.reject.reason==='主管未通過'&&c.reject.note)L.push({c,k:'fail',kind:'不通過',text:c.reject.note,reply:'',at:c.review?.decidedAt||0,open:false})});
+/* ---------- 不通過與補問：每一則都存在 c.mlog，不會被下一次補問蓋掉；修改時舊內容留在 edits（HR 可看，主管可改可刪） ---------- */
+/* 舊資料沒有 mlog：從時間軸找回以前的補問、回覆與不通過，最新一則以審核欄位為準 */
+function mlogOld(c){const L=[],T=[...(c.timeline||[])].reverse(),r=c.review,j=c.reject;let m;
+  T.forEach((e,i)=>{const x=String(e.text||''),add=(k,text)=>L.push({id:'t'+e.t+'-'+i,k,text,at:e.t,by:e.by||'',edits:[]}),last=k=>[...L].reverse().find(y=>y.k===k);
+    if(m=/^補問：([\s\S]*)$/.exec(x))add('ask',m[1]);else if(m=/^審核不通過(?:：([\s\S]*))?$/.exec(x))add('fail',m[1]||'');
+    else if(m=/^回覆補問「([\s\S]*)」並重新送審/.exec(x)){const a=last('ask');if(a&&!a.reply){a.reply=m[1];a.rAt=e.t;a.rBy=e.by||''}}
+    else if(/^主管訊息已刪除/.test(x)){const a=last('ask'),f=last('fail');if(a&&!r?.ask)L.splice(L.indexOf(a),1);else if(f&&!j?.note)f.text=''}});
+  const fix=(k,text,reply)=>{let a=[...L].reverse().find(y=>y.k===k);if(!a)L.push(a={id:k+'0',k,text,at:r?.decidedAt||0,by:'',edits:[]});else if(a.text!==text&&text){a.edits.push({text:a.text,at:a.at,by:a.by});a.text=text}if(reply)a.reply=reply};
+  if(r?.ask)fix('ask',r.ask,r.reply);if(j?.reason==='主管未通過')fix('fail',j.note||'');return L.sort((a,b)=>a.at-b.at)}
+const mlogOf=c=>c.mlog||mlogOld(c);
+const mlogAdd=(c,k,text)=>{c.mlog=mlogOf(c).concat({id:uid('g'),k,text:text||'',at:Date.now(),by:me.name,edits:[]})};
+const mlogLast=(c,k)=>[...mlogOf(c)].reverse().find(m=>m.k===k);
+function mlogReply(c,text){c.mlog=mlogOf(c);const a=mlogLast(c,'ask');if(a){a.reply=text;a.rAt=Date.now();a.rBy=me.name}}
+function mgrMsgList(){const L=[];S.cands.forEach(c=>mlogOf(c).forEach(m=>L.push({...m,c,kind:m.k==='ask'?'補問':'不通過',
+  open:m.k==='ask'&&c.review?.state==='followup'&&mlogLast(c,'ask')?.id===m.id,back:m.k==='fail'&&!(c.reject?.reason==='主管未通過'&&mlogLast(c,'fail')?.id===m.id)})));
   return L.sort((a,b)=>b.at-a.at)}
-function mlogPage(){const L=mgrMsgList(),ed=isMgr()||isAdm();
-  return shell('mlog',`<div class="hdr"><h1>主管訊息紀錄</h1><span class="sp"></span><span class="small mute">共 ${L.length} 則${ed?'｜可編輯、刪除':''}</span></div>
-  ${rejCard()}${L.map(m=>`<article class="card" style="margin-bottom:10px"><div class="row" style="gap:8px"><a href="#cand-${m.c.id}"><b>${esc(m.c.name)}</b></a><span class="pill ${m.k==='fail'?'r':'a'}">${m.kind}</span>${m.open?'<span class="pill o">等 HR 回覆</span>':''}<span class="small mute">${m.at?fmt(m.at):''}</span><span class="sp"></span>${ed?`<button class="s" data-a="mlogedit" data-id="${m.c.id}" data-k="${m.k}">編輯</button><button class="s" data-a="mlogdel" data-id="${m.c.id}" data-k="${m.k}" style="color:#E60012">刪除</button>`:''}</div>
-  <p style="margin:8px 0 0;white-space:pre-wrap">${esc(m.text)}</p>${m.reply?`<p class="small" style="margin:6px 0 0"><span class="mute">HR 回覆：</span>${esc(m.reply)}</p>`:''}</article>`).join('')||'<p class="mute">目前沒有主管留言。</p>'}`)}
+const histList=(L,t)=>L?.length?`<details class="edh"><summary>${t} ${L.length} 次</summary><ol>${[...L].reverse().map(e=>`<li><span class="small mute">${e.at?fmt(e.at):''} ${esc(e.by||'')}</span><p>${esc(e.text)||'（沒有填）'}</p></li>`).join('')}</ol></details>`:'';
+function mlogPage(){const A=mgrMsgList(),ed=isMgr()||isAdm(),n=k=>A.filter(m=>m.k===k).length,tab=['fail','ask'].includes(view.mlt)?view.mlt:'',L=A.filter(m=>!tab||m.k===tab);
+  return shell('mlog',`<div class="hdr"><h1>不通過與補問</h1><span class="sp"></span><span class="small mute">主管每次不通過、補問的內容都會留在這裡</span></div>
+  ${rejCard()}<div class="seg" style="margin-bottom:12px">${[['','全部',A.length],['fail','不通過',n('fail')],['ask','補問',n('ask')]].map(([k,l,x])=>`<button data-a="mltab" data-v="${k}" class="${tab===k?'on':''}">${l} ${x}</button>`).join('')}</div>
+  ${L.map(m=>`<article class="card mlc"><div class="row" style="gap:8px"><a href="#cand-${m.c.id}"><b>${esc(m.c.name)}</b></a><span class="pill ${m.k==='fail'?'r':'a'}">${m.kind}</span>${m.open?'<span class="pill o">等實習生回覆</span>':''}${m.back?'<span class="pill">後來改回</span>':''}<span class="small mute">${m.at?fmt(m.at):''} ${esc(m.by||'')}</span><span class="sp"></span>${ed?`<span class="mlb"><button class="s" data-a="mlogedit" data-id="${m.c.id}" data-m="${esc(m.id)}">編輯</button><button class="s" data-a="mlogdel" data-id="${m.c.id}" data-m="${esc(m.id)}" style="color:#E60012">刪除</button></span>`:''}</div>
+  <p style="margin:8px 0 0;white-space:pre-wrap">${m.text?esc(m.text):'<span class="mute">沒有填原因</span>'}</p>${histList(m.edits,'修改過')}${m.reply?`<p class="small" style="margin:6px 0 0;white-space:pre-wrap"><span class="mute">實習生回覆${m.rAt?`（${fmt(m.rAt)}${m.rBy?' '+esc(m.rBy):''}）`:''}：</span>${esc(m.reply)}</p>`:''}</article>`).join('')||'<p class="mute">目前沒有紀錄。</p>'}`)}
+/* 招募方向：每次儲存在 msgs 表新增一列（kind:'goal'），只增不刪 */
+function goalLog(){const L=S.msgs.filter(x=>x.kind==='goal').sort((a,b)=>b.at-a.at),g=S.goal;if(g?.at&&!L.some(x=>x.at===g.at))L.push({id:'',text:g.text,by:g.by,at:g.at});return L.sort((a,b)=>b.at-a.at)}
+function goalSave(text){const g=S.goal;if(text===(g?.text||''))return false;
+  if(g?.at&&!S.msgs.some(x=>x.kind==='goal'&&x.at===g.at))S.msgs.push({id:uid('g'),kind:'goal',text:g.text,by:g.by,at:g.at});
+  const at=Date.now();S.goal={text,by:me.name,at};S.msgs.push({id:uid('g'),kind:'goal',text,by:me.name,at});return true}
+const goalHist=()=>{const L=goalLog();return `<section class="card"><h2>儲存紀錄 ${L.length}</h2>${L.length?`<ol class="ghl">${L.map((x,i)=>`<li><div class="row" style="gap:8px"><span class="small mute">${fmtD(x.at)} ${fmt(x.at).slice(6)} ${esc(x.by||'')}</span>${i?'':'<span class="pill gr">目前顯示</span>'}</div><p>${x.text?esc(x.text):'<span class="mute">清空內容</span>'}</p></li>`).join('')}</ol>`:'<p class="mute" style="margin:6px 0 0">還沒有紀錄。儲存後會往下記在這裡。</p>'}</section>`};
 /* ---------- settings ---------- */
 function settingsInner(){return `
  <div class="grid2"><section class="card"><h2>通話腳本（依職缺類型）</h2><p class="small mute" style="margin:4px 0 8px">勾選要用的題目，箭頭調整順序。</p>
@@ -1439,8 +1460,8 @@ function twMap(A){const cnt={};let other=0;A.forEach(c=>{const k=twCity(c.region
   const names=TW_CITY.filter(c=>cnt[c[0]]).map(c=>`<text x="${X(c[1])+ (c[1]>121?22:-22)}" y="${Y(c[2])+4}" text-anchor="${c[1]>121?'start':'end'}" font-size="11" fill="currentColor" opacity=".7">${c[0]}</text>`).join('');
   const rank=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<li><span>${k}</span><b>${n}</b></li>`).join('')||'<li class="mute">還沒有居住地資料</li>';
   return `<div class="twm"><svg viewBox="-40 -30 340 470" role="img" aria-label="台灣各縣市人數"><polygon points="${pts}" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity=".3" stroke-width="1.5" stroke-linejoin="round"/>${names}${dots}</svg><ul class="pr">${rank}${other?`<li class="mute"><span>其他／未填</span><b>${other}</b></li>`:''}</ul></div>`}
-/* 主管寫給實習生的招募方向。實習生傳訊息給主管的功能已移除，msgs 資料表保留不用 */
-function msgsPage(){return shell('msgs',`<div class="hdr"><h1>訊息</h1><span class="sp"></span><a class="btn" href="#mlog">主管訊息紀錄</a></div>${goalCard()}`)}
+/* 主管寫給實習生的招募方向。實習生傳訊息給主管的功能已移除，msgs 資料表改存招募方向的儲存紀錄 */
+function msgsPage(){return shell('msgs',`<div class="hdr"><h1>訊息</h1><span class="sp"></span><a class="btn" href="#mlog">不通過與補問</a></div>${goalCard()}${goalHist()}`)}
 async function offerPage(){const app=document.getElementById('app'),tok=decodeURIComponent(location.hash.slice(7));
   const W=b=>{app.innerHTML=`<div style="max-width:520px;margin:0 auto;padding:24px 16px;color:#333;background:#fff;min-height:100vh"><div style="color:#EC6C00;font-weight:800;font-size:22px;margin-bottom:14px">特力屋ATS</div>${b}</div>`};
   const key=cfg.key,url=cfg.url;if(!key||!url||!window.supabase){W('<h2>此連結目前無法使用</h2><p>請聯絡特力屋招募窗口。</p>');return}
@@ -1777,7 +1798,7 @@ function snapBody(){if(snapList===null)loadSnaps();
 async function snapSave(label){const o=rowsOf('now');const {error}=await sb.from('snapshots').insert({by_name:me.name,label,data:o,meta:snapMeta(o)});if(error)throw error}
 async function snapRestore(id){try{toast('還原中…');const {data,error}=await sb.from('snapshots').select('data,at').eq('id',id).single();if(error)throw error;
   await snapSave('還原前自動備份');
-  for(const t in COLL){const C=COLL[t];const rows=data.data[t]||[];C.set(rows.map(r=>C.unwrap?C.unwrap(r.id,r.data):r.data))}
+  for(const t in COLL){const C=COLL[t];const rows=data.data[t]||[];const V=rows.map(r=>C.unwrap?C.unwrap(r.id,r.data):r.data);C.set(t==='msgs'?S.msgs.concat(V.filter(x=>!S.msgs.some(y=>y.id===x.id))):V)}/* 訊息的儲存紀錄只增不減 */
   push(true);toast('已還原到 '+fmt(+new Date(data.at))+' 的版本');snapList=null;render()}catch(e){toast('還原失敗：'+(e.message||e))}}
 function logBody(){const q=(view.lq||'').trim().toLowerCase(),who=view.lw||'';
   let E=[];S.cands.concat(S.trash.filter(c=>c.timeline)).forEach(c=>(c.timeline||[]).forEach(e=>E.push({t:e.t,by:e.by||'系統',text:e.text,c})));
@@ -2332,7 +2353,7 @@ function regionPage(){return shell('region',regionView())}
 function logPage(){return shell('log',logBody())}
 const PRIO_TA=[['1 門市服務','主力','零售門市、專櫃、餐飲、飯店、客服；居家商品的門市銷售'],['2 業務','優先','房仲、保險、汽車、家電業務；健身、課程、婚紗等顧問式銷售'],['3 居家產業','優先','施工、裝修、系統櫃／廚具安裝、水電、工班、工程估價'],['4 重返職場','次要','留停回來、二度就業、軍職退休、創業後回歸'],['5 修繕愛好者','次要','會自己動手修繕、上過修繕或居家整理課'],['6 應屆生','長期經營','畢業一年內，有服務業打工或實習經驗']];
 function rgMini(){const st=twStats(),need=Object.values(st).reduce((a,x)=>a+x.need,0),top=TWM.filter(([n])=>st[n].need>0).sort((a,b)=>st[b[0]].need-st[a[0]].need).slice(0,4).map(([n])=>`${n.replace(/臺/g,'台')} ${st[n].need}`).join('、');
-  const mm=mgrMsgList().slice(0,2),g=S.goal?.text;
+  const mm=mgrMsgList().filter(m=>m.text).slice(0,2),g=S.goal?.text;
   return `<section class="card" style="margin-bottom:14px"><div class="row"><h2>哪裡有缺、優先找誰</h2><span class="sp"></span><span class="small mute">全台缺額 <b>${need}</b></span><a class="btn" href="#region">看完整頁</a></div>
   <div class="rgmini"><div>${rgMap(st,'')}${top?`<p class="small mute" style="margin:6px 0 0">缺最多：${top}</p>`:''}</div><div>
   <div class="banner" style="margin-bottom:10px"><b>主管訊息</b>${g?`（${esc(S.goal.by||'主管')}，${fmtD(S.goal.at)}）<br><span style="white-space:pre-line">${esc(g)}</span>`:'<br><span class="mute">主管目前沒有特別交代。</span>'}${mm.map(m=>`<br><span class="small">${esc(m.c.name)}｜${m.kind}：${esc(m.text.slice(0,50))}</span>`).join('')}</div>
@@ -2480,7 +2501,7 @@ async function ivOne(id){const c=byId(id),e=evalPC(c),r=await aiCall('/api/ai/in
   if(!r.questions.length)throw new Error('沒有產生題目，請再按一次');const k=byId(id);if(!k)return;k.ai=Object.assign({},k.ai,{iv:{at:Date.now(),qs:r.questions}});log(k,`AI 產生面試題建議（${r.questions.length} 題）`,'AI');save()}
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset.iv;if(!k||!isMgr())return;const v=byId(t.dataset.id)?.ai?.iv,q=v?.qs[+t.dataset.i];if(!q)return;q[k]=t.value.trim();v.ed=Date.now();v.by=me.name;save()});
 /* 退件分析 */
-const rejItems=()=>mgrMsgList().map(m=>({kind:m.k,text:m.text.split(m.c.name).join('')}));
+const rejItems=()=>mgrMsgList().filter(m=>m.text).map(m=>({kind:m.k,text:m.text.split(m.c.name).join('')}));
 const rejBlank=()=>S.cands.filter(c=>c.reject?.reason==='主管未通過'&&!c.reject.note).length;
 function rejCard(){const r=S.aiRej||{},n=rejItems().length,bl=rejBlank(),busy=aiBusy.has('rej');
   return `<section class="aibox" style="margin-bottom:14px"><div class="row"><b>主管退件分析</b>${AI_TAG}<span class="sp"></span><button class="s" data-a="airej" ${busy||!n?'disabled':''}>${busy?'AI 整理中…':r.at?'重新分析':'開始分析'}</button></div>
@@ -2657,8 +2678,10 @@ ACT_PARTS.push(({e,b,a,c})=>({
 }));
 /* 動作表（admin）：由 29z-actions-dispatch.js 合併；b=被點的按鈕、a=動作名、c=目前候選人、e=事件 */
 ACT_PARTS.push(({e,b,a,c})=>({
-   mlogedit(){const k=byId(b.dataset.id);if(!k)return;const isAsk=b.dataset.k==='ask',cur0=isAsk?k.review?.ask:k.reject?.note;modal('編輯主管訊息｜'+k.name,`<label>內容<textarea name="t" rows="5" required>${esc(cur0||'')}</textarea></label>`,f=>{const t=f.t.trim();if(!t){toast('內容不能空白，要移除請用刪除');return false}if(isAsk)k.review.ask=t;else k.reject.note=t;log(k,'主管訊息已修改：'+t.slice(0,40));save();render();toast('已更新')},'儲存')},
-   mlogdel(){const k=byId(b.dataset.id);if(!k)return;const isAsk=b.dataset.k==='ask';modal('刪除主管訊息',`<p>刪除 <b>${esc(k.name)}</b> 的這則${isAsk?'補問':'不通過說明'}？</p>${isAsk&&k.review?.state==='followup'?'<p class="small mute">目前還在等 HR 回覆，刪除後這位候選人會回到「待主管審核」。</p>':''}`,()=>{if(isAsk){const wasOpen=k.review.state==='followup';k.review.ask='';k.review.reply='';if(wasOpen){k.review.state='pending';k.status='待主管審核'}}else k.reject.note='';log(k,'主管訊息已刪除');save();render();toast('已刪除')},'確定刪除')},
+   mltab(){view.mlt=b.dataset.v;render()},
+   mlogedit(){const k=byId(b.dataset.id),id=b.dataset.m,m0=k&&mlogOf(k).find(x=>x.id===id);if(!m0)return;modal('編輯主管訊息｜'+k.name,`<label>內容<textarea name="t" rows="5" required>${esc(m0.text)}</textarea></label><p class="small mute" style="margin:0">改之前的內容會留在「修改過」裡。</p>`,f=>{const t=f.t.trim();if(!t){toast('內容不能空白，要移除請用刪除');return false}k.mlog=mlogOf(k);const m=k.mlog.find(x=>x.id===id);if(!m||t===m.text)return;const top=mlogLast(k,m.k)?.id===id;
+     m.edits=(m.edits||[]).concat({text:m.text,at:m.eAt||m.at,by:m.eBy||m.by});m.text=t;m.eAt=Date.now();m.eBy=me.name;if(top&&m.k==='ask'&&k.review?.ask)k.review.ask=t;if(top&&m.k==='fail'&&k.reject?.reason==='主管未通過')k.reject.note=t;log(k,'主管訊息已修改：'+t.slice(0,40));save();render();toast('已更新，舊內容有留著')},'儲存')},
+   mlogdel(){const k=byId(b.dataset.id),id=b.dataset.m,m=k&&mlogOf(k).find(x=>x.id===id);if(!m)return;const isAsk=m.k==='ask',top=mlogLast(k,m.k)?.id===id,open=isAsk&&top&&k.review?.state==='followup';modal('刪除主管訊息',`<p>刪除 <b>${esc(k.name)}</b> 的這則${isAsk?'補問':'不通過說明'}？修改紀錄也會一起刪除。</p>${open?'<p class="small mute">目前還在等實習生回覆，刪除後這位候選人會回到「待主管審核」。</p>':''}`,()=>{k.mlog=mlogOf(k).filter(x=>x.id!==id);if(top&&isAsk&&k.review){k.review.ask='';k.review.reply='';if(open){k.review.state='pending';k.status='待主管審核'}}if(top&&!isAsk&&k.reject?.reason==='主管未通過')k.reject.note='';log(k,'主管訊息已刪除');save();render();toast('已刪除')},'確定刪除')},
    resumeadd(){const k=byId(b.dataset.id);if(!k)return;modal('補上履歷｜'+k.name,`<label>履歷連結（104 履歷表網址，選填）<input name="u" value="${esc(k.resume||'')}" placeholder="https://..."></label><label>履歷內容（從履歷頁複製貼上，選填）<textarea name="t" rows="8" placeholder="貼上履歷文字">${esc(k.resumeText||'')}</textarea></label>`,f=>{const u=f.u.trim(),t=f.t.trim();if(!u&&!t){toast('請至少填一項');return false}if(u&&!/^https?:\/\//i.test(u)){toast('連結要以 http 開頭');return false}if(u)k.resume=u;if(t)k.resumeText=t.slice(0,20000);log(k,'補上履歷'+(u?'連結':'')+(t?'內容':''));save();resAuto(k.id);render();toast('已儲存')},'儲存')},
    escalate(){const k=byId(b.dataset.id);if(!k||k.review?.state!=='pending')return;modal('上報催審｜'+k.name,`<p class="small mute">會記錄這次上報的時間，之後系統會算出上層多久沒回覆，提醒你再追蹤。</p><label>想提醒的內容（選填）<textarea name="n" rows="3" placeholder="例：這位 12/25 要面試，想先確認"></textarea></label>`,f=>{const r=k.review;r.esc=r.esc||[];r.esc.push({at:Date.now(),by:me.id,note:f.n.trim()});log(k,'上報催審（第 '+r.esc.length+' 次）'+(f.n.trim()?'：'+f.n.trim():''));save();render();toast('已上報，會記錄上層回覆時間')},'上報')},
    delcand(){if(!c)return;modal('刪除候選人',`<p style="margin:0">要刪除 <b>${esc(c.name)}</b> 嗎？會從所有頁面移除，放到「刪除紀錄」，${TR_DAYS} 天內可以復原。</p><label>原因（選填）<input name="why" placeholder="例：重複建檔、抓錯人"></label>`,f=>{trDel(c,f.why.trim());location.hash='list';kbSay('已刪除 '+c.name,'trback',c.id)},'刪除')},
@@ -2691,7 +2714,7 @@ ACT_PARTS.push(({e,b,a,c})=>({
    drange(){view.dr=+b.dataset.v;render()},
    cfgtab(){view.cfg=b.dataset.v;view.setOpen=true;save();render()},
    logmore(){view.lmax=(view.lmax||100)+100;render()},
-   goalsave(){S.goal={text:val('f-goal').trim(),by:me.name,at:Date.now()};save();render();toast('已更新招募目標方向')},
+   goalsave(){if(!goalSave(val('f-goal').trim())){toast('內容沒有改變');return}save();render();toast('已儲存，下方可看到紀錄')},
    rmode(){view.rm=b.dataset.v;save();render()},
    rgsel(){rgGo(b.dataset.n)},
    sendmgr(){readAnswers(c);const A=c.call.answers;const answers=script(c).map(q=>({key:q.key,text:A[q.id]?.text||'',pick:A[q.id]?.pick||''})).filter(x=>x.text||x.pick);if(!answers.length)return toast('還沒有填任何題目');
@@ -2745,12 +2768,12 @@ ACT_PARTS.push(({e,b,a,c})=>({
    mtab(){view.mt=b.dataset.v;save();render()},
    savesum(){readSummary(c);log(c,'更新摘要（匹配度 '+fitOf(c)+'）');save();render();toast('已儲存')},
    toMgr(){readSummary(c);const fu=c.review?.state==='followup';if(fu&&!c.review.reply)return toast('請先填寫補問回覆');
-     modal(fu?'回覆補問並重新送審':'交接給主管審核',`<div class="fl">對方可以去的縣市／門市（主管會看到）${geoSel(locOf(c).county,locOf(c).store,{id:'f-sg',cname:'gk',name:'gs'})}</div><label>給主管的備註<textarea name="note" id="f-mn" placeholder="選填">${esc(c.review?.note||'')}</textarea></label>${c.call?.audio?'':'<p class="small" style="margin:0;color:var(--ald)"><b>還沒放電訪錄音。</b>主管審核時要聽，請先取消並上傳，或送出後盡快補上。</p>'}${rejCheck()}`,f=>{if(!f.gk){toast('請先選縣市，主管要知道是哪個地區');return false}setLoc(c,f.gk,f.gs);c.review=Object.assign(c.review||{},{state:'pending',sentAt:Date.now(),note:f.note});c.status='待主管審核';log(c,(fu?'回覆補問「'+c.review.reply+'」並重新送審':'交接給主管審核')+(f.note?'：'+f.note:''));toast('已送主管審核')},'送出')},
+     modal(fu?'回覆補問並重新送審':'交接給主管審核',`<div class="fl">對方可以去的縣市／門市（主管會看到）${geoSel(locOf(c).county,locOf(c).store,{id:'f-sg',cname:'gk',name:'gs'})}</div><label>給主管的備註<textarea name="note" id="f-mn" placeholder="選填">${esc(c.review?.note||'')}</textarea></label>${c.call?.audio?'':'<p class="small" style="margin:0;color:var(--ald)"><b>還沒放電訪錄音。</b>主管審核時要聽，請先取消並上傳，或送出後盡快補上。</p>'}${rejCheck()}`,f=>{if(!f.gk){toast('請先選縣市，主管要知道是哪個地區');return false}setLoc(c,f.gk,f.gs);if(fu)mlogReply(c,c.review.reply);c.review=Object.assign(c.review||{},{state:'pending',sentAt:Date.now(),note:f.note});c.status='待主管審核';log(c,(fu?'回覆補問「'+c.review.reply+'」並重新送審':'交接給主管審核')+(f.note?'：'+f.note:''));toast('已送主管審核')},'送出')},
    offer(){modal('錄取 '+c.name,reasonBody(OFFER_R,`<label>預計到職日<input type="date" name="start" id="f-os" required value="${toLocalDate(Date.now()+7*D)}"></label>`),f=>{c.offer={reason:f.reason,note:f.note,start:parseDate(f.start)};setStage(c,'offer');c.status='待報到';log(c,`錄取：${f.reason}${f.note?'｜'+f.note:''}，預計到職 ${fmtD(c.offer.start)}`)},'確認錄取')},
    'to-onboard'(){c.onboard={start:c.offer.start,docs:{}};setStage(c,'onboard');log(c,'進入報到追蹤');save();render()},
    done(){c.onboard.done=true;c.status='已到職';log(c,'完成報到，文件齊全');save();render();toast('恭喜！已完成報到')},
-   'm-fail'(){const k=byId(b.dataset.id);modal('不通過 '+k.name,`<label>原因說明<textarea name="note" id="f-fn" placeholder="選填"></textarea></label>`,f=>{const u=undoPt(k);Object.assign(k.review,{state:'fail',decidedAt:Date.now()});k.prevStage=k.stage;k.rejAt=Date.now();k.hist=null;k.reject={reason:'主管未通過',note:f.note};setStage(k,'reject');k.status='已結案';log(k,'審核不通過'+(f.note?'：'+f.note:''));u(k.name+' 已標記不通過，移到歷史人選庫')},'不通過')},
-   'm-ask'(){const k=byId(b.dataset.id);modal('退回 實習生 補問',`<label>想補問的內容<textarea name="ask" id="f-ask" required placeholder="例如：能否接受週末全天班？"></textarea></label>`,f=>{const u=undoPt(k);Object.assign(k.review,{state:'followup',ask:f.ask,reply:'',decidedAt:Date.now()});k.status='主管補問';log(k,'補問：'+f.ask);u('已退回補問：'+k.name)},'退回補問')},
+   'm-fail'(){const k=byId(b.dataset.id);modal('不通過 '+k.name,`<label>原因說明<textarea name="note" id="f-fn" placeholder="選填"></textarea></label>`,f=>{const u=undoPt(k);mlogAdd(k,'fail',f.note);Object.assign(k.review,{state:'fail',decidedAt:Date.now()});k.prevStage=k.stage;k.rejAt=Date.now();k.hist=null;k.reject={reason:'主管未通過',note:f.note};setStage(k,'reject');k.status='已結案';log(k,'審核不通過'+(f.note?'：'+f.note:''));u(k.name+' 已標記不通過，移到歷史人選庫')},'不通過')},
+   'm-ask'(){const k=byId(b.dataset.id);modal('退回 實習生 補問',`<label>想補問的內容<textarea name="ask" id="f-ask" required placeholder="例如：能否接受週末全天班？"></textarea></label>`,f=>{const u=undoPt(k);mlogAdd(k,'ask',f.ask);Object.assign(k.review,{state:'followup',ask:f.ask,reply:'',decidedAt:Date.now()});k.status='主管補問';log(k,'補問：'+f.ask);u('已退回補問：'+k.name)},'退回補問')},
    mv(){const t=b.dataset.t,arr=S.scripts[t],i=arr.indexOf(b.dataset.q),j=i+ +b.dataset.v;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];save();render()},
    addq(){const k=val('f-qk').trim(),q=val('f-qq').trim();if(!k||!q)return toast('請填短標籤與題目');S.bank.push({id:uid('q'),key:k,q});save();render();toast('已加入題庫，可勾選到腳本')},
    delq(){const id=b.dataset.q;S.bank=S.bank.filter(x=>x.id!==id);for(const t in S.scripts)S.scripts[t]=S.scripts[t].filter(x=>x!==id);save();render()},

@@ -1,9 +1,28 @@
-/* ---------- 主管訊息紀錄：主管對候選人的補問、不通過說明（HR 可看，主管可改可刪） ---------- */
-function mgrMsgList(){const L=[];S.cands.forEach(c=>{const r=c.review;
-  if(r&&r.ask)L.push({c,k:'ask',kind:'補問',text:r.ask,reply:r.reply||'',at:r.decidedAt||0,open:r.state==='followup'});
-  if(c.reject&&c.reject.reason==='主管未通過'&&c.reject.note)L.push({c,k:'fail',kind:'不通過',text:c.reject.note,reply:'',at:c.review?.decidedAt||0,open:false})});
+/* ---------- 不通過與補問：每一則都存在 c.mlog，不會被下一次補問蓋掉；修改時舊內容留在 edits（HR 可看，主管可改可刪） ---------- */
+/* 舊資料沒有 mlog：從時間軸找回以前的補問、回覆與不通過，最新一則以審核欄位為準 */
+function mlogOld(c){const L=[],T=[...(c.timeline||[])].reverse(),r=c.review,j=c.reject;let m;
+  T.forEach((e,i)=>{const x=String(e.text||''),add=(k,text)=>L.push({id:'t'+e.t+'-'+i,k,text,at:e.t,by:e.by||'',edits:[]}),last=k=>[...L].reverse().find(y=>y.k===k);
+    if(m=/^補問：([\s\S]*)$/.exec(x))add('ask',m[1]);else if(m=/^審核不通過(?:：([\s\S]*))?$/.exec(x))add('fail',m[1]||'');
+    else if(m=/^回覆補問「([\s\S]*)」並重新送審/.exec(x)){const a=last('ask');if(a&&!a.reply){a.reply=m[1];a.rAt=e.t;a.rBy=e.by||''}}
+    else if(/^主管訊息已刪除/.test(x)){const a=last('ask'),f=last('fail');if(a&&!r?.ask)L.splice(L.indexOf(a),1);else if(f&&!j?.note)f.text=''}});
+  const fix=(k,text,reply)=>{let a=[...L].reverse().find(y=>y.k===k);if(!a)L.push(a={id:k+'0',k,text,at:r?.decidedAt||0,by:'',edits:[]});else if(a.text!==text&&text){a.edits.push({text:a.text,at:a.at,by:a.by});a.text=text}if(reply)a.reply=reply};
+  if(r?.ask)fix('ask',r.ask,r.reply);if(j?.reason==='主管未通過')fix('fail',j.note||'');return L.sort((a,b)=>a.at-b.at)}
+const mlogOf=c=>c.mlog||mlogOld(c);
+const mlogAdd=(c,k,text)=>{c.mlog=mlogOf(c).concat({id:uid('g'),k,text:text||'',at:Date.now(),by:me.name,edits:[]})};
+const mlogLast=(c,k)=>[...mlogOf(c)].reverse().find(m=>m.k===k);
+function mlogReply(c,text){c.mlog=mlogOf(c);const a=mlogLast(c,'ask');if(a){a.reply=text;a.rAt=Date.now();a.rBy=me.name}}
+function mgrMsgList(){const L=[];S.cands.forEach(c=>mlogOf(c).forEach(m=>L.push({...m,c,kind:m.k==='ask'?'補問':'不通過',
+  open:m.k==='ask'&&c.review?.state==='followup'&&mlogLast(c,'ask')?.id===m.id,back:m.k==='fail'&&!(c.reject?.reason==='主管未通過'&&mlogLast(c,'fail')?.id===m.id)})));
   return L.sort((a,b)=>b.at-a.at)}
-function mlogPage(){const L=mgrMsgList(),ed=isMgr()||isAdm();
-  return shell('mlog',`<div class="hdr"><h1>主管訊息紀錄</h1><span class="sp"></span><span class="small mute">共 ${L.length} 則${ed?'｜可編輯、刪除':''}</span></div>
-  ${rejCard()}${L.map(m=>`<article class="card" style="margin-bottom:10px"><div class="row" style="gap:8px"><a href="#cand-${m.c.id}"><b>${esc(m.c.name)}</b></a><span class="pill ${m.k==='fail'?'r':'a'}">${m.kind}</span>${m.open?'<span class="pill o">等 HR 回覆</span>':''}<span class="small mute">${m.at?fmt(m.at):''}</span><span class="sp"></span>${ed?`<button class="s" data-a="mlogedit" data-id="${m.c.id}" data-k="${m.k}">編輯</button><button class="s" data-a="mlogdel" data-id="${m.c.id}" data-k="${m.k}" style="color:#E60012">刪除</button>`:''}</div>
-  <p style="margin:8px 0 0;white-space:pre-wrap">${esc(m.text)}</p>${m.reply?`<p class="small" style="margin:6px 0 0"><span class="mute">HR 回覆：</span>${esc(m.reply)}</p>`:''}</article>`).join('')||'<p class="mute">目前沒有主管留言。</p>'}`)}
+const histList=(L,t)=>L?.length?`<details class="edh"><summary>${t} ${L.length} 次</summary><ol>${[...L].reverse().map(e=>`<li><span class="small mute">${e.at?fmt(e.at):''} ${esc(e.by||'')}</span><p>${esc(e.text)||'（沒有填）'}</p></li>`).join('')}</ol></details>`:'';
+function mlogPage(){const A=mgrMsgList(),ed=isMgr()||isAdm(),n=k=>A.filter(m=>m.k===k).length,tab=['fail','ask'].includes(view.mlt)?view.mlt:'',L=A.filter(m=>!tab||m.k===tab);
+  return shell('mlog',`<div class="hdr"><h1>不通過與補問</h1><span class="sp"></span><span class="small mute">主管每次不通過、補問的內容都會留在這裡</span></div>
+  ${rejCard()}<div class="seg" style="margin-bottom:12px">${[['','全部',A.length],['fail','不通過',n('fail')],['ask','補問',n('ask')]].map(([k,l,x])=>`<button data-a="mltab" data-v="${k}" class="${tab===k?'on':''}">${l} ${x}</button>`).join('')}</div>
+  ${L.map(m=>`<article class="card mlc"><div class="row" style="gap:8px"><a href="#cand-${m.c.id}"><b>${esc(m.c.name)}</b></a><span class="pill ${m.k==='fail'?'r':'a'}">${m.kind}</span>${m.open?'<span class="pill o">等實習生回覆</span>':''}${m.back?'<span class="pill">後來改回</span>':''}<span class="small mute">${m.at?fmt(m.at):''} ${esc(m.by||'')}</span><span class="sp"></span>${ed?`<span class="mlb"><button class="s" data-a="mlogedit" data-id="${m.c.id}" data-m="${esc(m.id)}">編輯</button><button class="s" data-a="mlogdel" data-id="${m.c.id}" data-m="${esc(m.id)}" style="color:#E60012">刪除</button></span>`:''}</div>
+  <p style="margin:8px 0 0;white-space:pre-wrap">${m.text?esc(m.text):'<span class="mute">沒有填原因</span>'}</p>${histList(m.edits,'修改過')}${m.reply?`<p class="small" style="margin:6px 0 0;white-space:pre-wrap"><span class="mute">實習生回覆${m.rAt?`（${fmt(m.rAt)}${m.rBy?' '+esc(m.rBy):''}）`:''}：</span>${esc(m.reply)}</p>`:''}</article>`).join('')||'<p class="mute">目前沒有紀錄。</p>'}`)}
+/* 招募方向：每次儲存在 msgs 表新增一列（kind:'goal'），只增不刪 */
+function goalLog(){const L=S.msgs.filter(x=>x.kind==='goal').sort((a,b)=>b.at-a.at),g=S.goal;if(g?.at&&!L.some(x=>x.at===g.at))L.push({id:'',text:g.text,by:g.by,at:g.at});return L.sort((a,b)=>b.at-a.at)}
+function goalSave(text){const g=S.goal;if(text===(g?.text||''))return false;
+  if(g?.at&&!S.msgs.some(x=>x.kind==='goal'&&x.at===g.at))S.msgs.push({id:uid('g'),kind:'goal',text:g.text,by:g.by,at:g.at});
+  const at=Date.now();S.goal={text,by:me.name,at};S.msgs.push({id:uid('g'),kind:'goal',text,by:me.name,at});return true}
+const goalHist=()=>{const L=goalLog();return `<section class="card"><h2>儲存紀錄 ${L.length}</h2>${L.length?`<ol class="ghl">${L.map((x,i)=>`<li><div class="row" style="gap:8px"><span class="small mute">${fmtD(x.at)} ${fmt(x.at).slice(6)} ${esc(x.by||'')}</span>${i?'':'<span class="pill gr">目前顯示</span>'}</div><p>${x.text?esc(x.text):'<span class="mute">清空內容</span>'}</p></li>`).join('')}</ol>`:'<p class="mute" style="margin:6px 0 0">還沒有紀錄。儲存後會往下記在這裡。</p>'}</section>`};

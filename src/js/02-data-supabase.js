@@ -25,7 +25,7 @@ function push(now){clearTimeout(pushT);if(now)return doPush();pushT=setTimeout(d
 async function doPush(){if(!sb||!loaded)return;if(pushing){again=true;return}pushing=true;setSync('saving');autoSnap();
   try{for(const t in COLL){const C=COLL[t],cur=new Map(C.get().map(x=>[C.id(x),x])),ups=[],dels=[];
       cur.forEach((x,id)=>{const s=snap(t,x);if(synced[t].get(id)!==s)ups.push({id,data:JSON.parse(s),_s:s})});
-      if(t!=='app_kv')synced[t].forEach((_,id)=>{if(!cur.has(id))dels.push(id)});
+      if(t!=='app_kv'&&t!=='msgs')synced[t].forEach((_,id)=>{if(!cur.has(id))dels.push(id)});
       for(let i=0;i<ups.length;i+=200){const part=ups.slice(i,i+200);const {error}=await sb.from(t).upsert(part.map(({id,data})=>({id,data})));if(error)throw error;part.forEach(u=>synced[t].set(u.id,u._s))}
       for(let i=0;i<dels.length;i+=200){const part=dels.slice(i,i+200);const {error}=await sb.from(t).delete().in('id',part);if(error)throw error;part.forEach(id=>synced[t].delete(id))}}
     setSync('ok')}

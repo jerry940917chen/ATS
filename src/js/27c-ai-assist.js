@@ -45,7 +45,7 @@ async function ivOne(id){const c=byId(id),e=evalPC(c),r=await aiCall('/api/ai/in
   if(!r.questions.length)throw new Error('沒有產生題目，請再按一次');const k=byId(id);if(!k)return;k.ai=Object.assign({},k.ai,{iv:{at:Date.now(),qs:r.questions}});log(k,`AI 產生面試題建議（${r.questions.length} 題）`,'AI');save()}
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset.iv;if(!k||!isMgr())return;const v=byId(t.dataset.id)?.ai?.iv,q=v?.qs[+t.dataset.i];if(!q)return;q[k]=t.value.trim();v.ed=Date.now();v.by=me.name;save()});
 /* 退件分析 */
-const rejItems=()=>mgrMsgList().map(m=>({kind:m.k,text:m.text.split(m.c.name).join('')}));
+const rejItems=()=>mgrMsgList().filter(m=>m.text).map(m=>({kind:m.k,text:m.text.split(m.c.name).join('')}));
 const rejBlank=()=>S.cands.filter(c=>c.reject?.reason==='主管未通過'&&!c.reject.note).length;
 function rejCard(){const r=S.aiRej||{},n=rejItems().length,bl=rejBlank(),busy=aiBusy.has('rej');
   return `<section class="aibox" style="margin-bottom:14px"><div class="row"><b>主管退件分析</b>${AI_TAG}<span class="sp"></span><button class="s" data-a="airej" ${busy||!n?'disabled':''}>${busy?'AI 整理中…':r.at?'重新分析':'開始分析'}</button></div>

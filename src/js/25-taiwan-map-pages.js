@@ -123,7 +123,7 @@ function regionPage(){return shell('region',regionView())}
 function logPage(){return shell('log',logBody())}
 const PRIO_TA=[['1 門市服務','主力','零售門市、專櫃、餐飲、飯店、客服；居家商品的門市銷售'],['2 業務','優先','房仲、保險、汽車、家電業務；健身、課程、婚紗等顧問式銷售'],['3 居家產業','優先','施工、裝修、系統櫃／廚具安裝、水電、工班、工程估價'],['4 重返職場','次要','留停回來、二度就業、軍職退休、創業後回歸'],['5 修繕愛好者','次要','會自己動手修繕、上過修繕或居家整理課'],['6 應屆生','長期經營','畢業一年內，有服務業打工或實習經驗']];
 function rgMini(){const st=twStats(),need=Object.values(st).reduce((a,x)=>a+x.need,0),top=TWM.filter(([n])=>st[n].need>0).sort((a,b)=>st[b[0]].need-st[a[0]].need).slice(0,4).map(([n])=>`${n.replace(/臺/g,'台')} ${st[n].need}`).join('、');
-  const mm=mgrMsgList().slice(0,2),g=S.goal?.text;
+  const mm=mgrMsgList().filter(m=>m.text).slice(0,2),g=S.goal?.text;
   return `<section class="card" style="margin-bottom:14px"><div class="row"><h2>哪裡有缺、優先找誰</h2><span class="sp"></span><span class="small mute">全台缺額 <b>${need}</b></span><a class="btn" href="#region">看完整頁</a></div>
   <div class="rgmini"><div>${rgMap(st,'')}${top?`<p class="small mute" style="margin:6px 0 0">缺最多：${top}</p>`:''}</div><div>
   <div class="banner" style="margin-bottom:10px"><b>主管訊息</b>${g?`（${esc(S.goal.by||'主管')}，${fmtD(S.goal.at)}）<br><span style="white-space:pre-line">${esc(g)}</span>`:'<br><span class="mute">主管目前沒有特別交代。</span>'}${mm.map(m=>`<br><span class="small">${esc(m.c.name)}｜${m.kind}：${esc(m.text.slice(0,50))}</span>`).join('')}</div>
