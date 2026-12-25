@@ -281,7 +281,7 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
 /* 列表、地區下拉、待確認、鈴鐺 */
 .mrow{position:relative}.mgo{font-size:18px;color:inherit;text-decoration:none}.mgo::after{content:'';position:absolute;inset:0;border-radius:inherit}.mrow:hover{border-color:var(--red)}.mrow select,.mrow button{position:relative;z-index:1}.mgx{grid-column:2/-1;color:var(--redd);font-weight:700;font-size:14px;text-align:right}
 .lpk{width:auto;max-width:100%;min-height:34px;padding:3px 8px;font-size:14px;border:1px dashed #C25700;border-radius:12px;color:#8A4000;background:#FFF3E6;font-weight:700}
-.nm{font-size:18px}.cfr.due{border-left:4px solid var(--al)}.cfr .ivw input{width:auto}
+.nm{font-size:18px}.cfr.due{border-left:4px solid var(--al)}.cfr .ivw>input{width:auto}
 .bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;color:var(--mute)}.bell.on{color:var(--redd);background:var(--redbg)}.bell b{position:absolute;top:0;right:-2px;background:var(--al);color:#fff;border-radius:10px;font-size:11px;line-height:18px;min-width:18px;padding:0 4px;text-align:center}
 /* 看板拖曳 */
 .kc{position:relative}.kc[draggable=true]{cursor:grab}.kc .mgo{font-size:15px}.kc select{position:relative;z-index:1}.kc.drag{opacity:.4}.kmv{display:none}.kbh{margin:0 0 8px}.kst1{font-size:14px;font-weight:700}
@@ -396,7 +396,7 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
 .cbx ul{position:fixed;z-index:95;max-width:calc(100vw - 16px);font-weight:400;color:var(--ink);text-align:left;margin:0;padding:6px;list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(43,38,34,.18);max-height:320px;overflow:auto;white-space:nowrap}.cbx ul li{padding:9px 12px;border-radius:8px}.cbx ul li[hidden],.cbx ul[hidden]{display:none}.cbx [data-i]{cursor:pointer}.cbx [data-i]:hover,.cbx ul .on{background:var(--redbg)}.cbx ul [aria-selected=true]{font-weight:700}
 @media(max-width:900px){.cbx ul li{padding:12px}.fltb .cbx,.fdf .cbx{flex:1 1 140px;width:auto!important}}
 #tbq::-webkit-search-cancel-button{display:none}
-.cbx.lpb{width:auto}.lpb input{min-height:34px;padding:3px 30px 3px 10px;font-size:14px;border:1px dashed #C25700;border-radius:12px;color:#8A4000;background-color:#FFF3E6;font-weight:700;width:180px}.rgpan>.cbx{width:100%!important;max-width:340px}
+.cbx.lpb{width:180px!important}.lpb input{min-height:34px;padding:3px 30px 3px 10px;font-size:14px;border:1px dashed #C25700;border-radius:12px;color:#8A4000;background-color:#FFF3E6;font-weight:700;width:180px}.rgpan>.cbx{width:100%!important;max-width:340px}
 /* 左側：班別切換、選單、左下角帳號與設定 */
 @media(min-width:901px){.side{overflow:visible;gap:14px;padding-bottom:12px}.side nav{flex:1 1 auto;min-height:0;overflow-y:auto}.who1{display:none}}
 .side .seg.full{display:grid;grid-template-columns:1fr 1fr;flex:none}.side .seg.full button{padding:8px 4px}
