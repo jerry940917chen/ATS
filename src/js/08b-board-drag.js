@@ -7,13 +7,11 @@ const kbPassed=c=>isMgr()||c.review?.state==='pass'||['interview','offer','onboa
 const kbStatus=(c,to)=>{const a=c.callAppt;return to==='phone'?({pending:'待主管審核',followup:'主管補問'}[c.review?.state]||(!a?'待聯繫':a.done?'電訪完成':a.confirmed===false?'電訪暫定':'已約電訪')):to==='interview'?(c.interview?.at?'已排面試':'待排面試'):to==='offer'?'待報到':to==='onboard'?(c.onboard?.doneAt?'已到職':'待報到'):'待聯繫'};
 function kbSet(c,to){const was=c.stage;setStage(c,to);c.status=kbStatus(c,to);log(c,`看板移動：${SL[was]} → ${SL[to]}，狀態「${c.status}」`)}
 function kbRun(a,c){const b=document.createElement('button');b.dataset.id=c.id;const A=Object.assign({},...ACT_PARTS.map(f=>f({e:{target:b},b,a,c})));A[a]()}
-function kbMove(id,to){const c=byId(id);if(!c||c.stage===to||!SL[to]||!(isHR()||isMgr()))return;document.getElementById('kbs')?.classList.remove('on');kbUndo=null;
+function kbMove(id,to){const c=byId(id);if(!c||kbCol(c)===to||!SL[to]||!(isHR()||isMgr()))return;document.getElementById('kbs')?.classList.remove('on');kbUndo=null;
   if(to==='reject')return kbRun('reject',c);
-  if(to==='later')return kbRun('setlater',c);
   if(['interview','offer','onboard'].includes(to)&&!kbPassed(c))return kbSay(c.review?.state==='pending'?`${c.name} 還在等主管審核，主管通過後才能移到「${SL[to]}」`:`${c.name} 要先送主管審核，通過後才能移到「${SL[to]}」`);
   if(to==='interview'&&c.review&&c.summary&&['pending','followup'].includes(c.review.state))return kbRun('m-pass',c);
   if(to==='offer'&&!c.offer)return kbRun('ivyes',c);
-  if(to==='onboard'){if(!c.offer)return kbSay('先拖到「錄取」填預計報到日，再拖到「報到」');}
   const early=to==='invite'||to==='phone',ask=[];
   if(to==='invite'&&c.callAppt&&!c.callAppt.done)ask.push(`取消 ${fmt(c.callAppt.at)} 的電訪預約`);
   if(c.review&&to==='invite')ask.push('撤回送審，電訪回答會保留');
@@ -28,16 +26,16 @@ function kbMove(id,to){const c=byId(id);if(!c||c.stage===to||!SL[to]||!(isHR()||
     if(early||to==='interview'){c.offer=null;c.onboard=null;if(c.mg)c.mg=Object.assign({},c.mg,{result:'',start:null})}
     if(to==='interview'&&!c.review)log(c,'主管審核通過（沒有電訪圖卡）');
     kbSet(c,to);kbSay(`${c.name} 已移到「${SL[to]}」，狀態「${c.status}」`)},'確定移動');
-  const old=JSON.stringify(c);if(to==='onboard'&&!c.onboard)c.onboard={start:c.offer.start,docs:{}};
+  const old=JSON.stringify(c);
   kbSet(c,to);kbUndo={id,old};save();render();kbSay(`${c.name} 已移到「${SL[to]}」，狀態「${c.status}」`,true)}
 /* 看板專用提示：停留久一點，可以帶「復原」 */
 function kbSay(m,undo,id=''){let n=document.getElementById('kbs');if(!n){n=document.createElement('div');n.id='kbs';n.setAttribute('role','status');document.body.appendChild(n)}
   n.innerHTML=`<span>${esc(m)}</span>${undo?`<button data-a="${undo===true?'kbundo':undo}" data-id="${id}">復原</button>`:''}`;n.classList.add('on');clearTimeout(kbSay.h);kbSay.h=setTimeout(()=>n.classList.remove('on'),undo?8000:5000)}
 function kbBack(){const u=kbUndo,c=u&&byId(u.id);document.getElementById('kbs')?.classList.remove('on');if(!c)return;kbUndo=null;const o=JSON.parse(u.old);for(const k in c)delete c[k];Object.assign(c,o);log(c,'復原看板移動，回到 '+SL[c.stage]);save();render()}
-const kbPick=c=>`<select class="kmv" data-kmv="${c.id}" aria-label="把${esc(c.name)}移到其他階段"><option value="">移到…</option>${STAGES.filter(([s])=>s!==c.stage).map(([s,l])=>`<option value="${s}">${s==='reject'?'歷史人選庫':l}</option>`).join('')}</select>`;
+const kbPick=c=>`<select class="kmv" data-kmv="${c.id}" aria-label="把${esc(c.name)}移到其他階段"><option value="">移到…</option>${KB_ST.concat([['reject','歷史人選庫']]).filter(([s])=>s!==kbCol(c)).map(([s,l])=>`<option value="${s}">${l}</option>`).join('')}</select>`;
 const kbClr=()=>document.querySelectorAll('[data-drop].over').forEach(x=>x.classList.remove('over'));
 document.addEventListener('dragstart',e=>{const k=e.target.closest?.('.kc[draggable=true]');if(!k)return;kbId=k.dataset.kid;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',kbId);setTimeout(()=>{k.classList.add('drag');document.body.classList.add('kbd')},0)});
-document.addEventListener('dragover',e=>{if(!kbId)return;const d=e.target.closest?.('[data-drop]');kbClr();if(!d)return;e.preventDefault();e.dataTransfer.dropEffect='move';if(byId(kbId)?.stage!==d.dataset.drop)d.classList.add('over')});
+document.addEventListener('dragover',e=>{if(!kbId)return;const d=e.target.closest?.('[data-drop]');kbClr();if(!d)return;e.preventDefault();e.dataTransfer.dropEffect='move';if(kbCol(byId(kbId)||{})!==d.dataset.drop)d.classList.add('over')});
 document.addEventListener('drop',e=>{if(!kbId)return;const d=e.target.closest?.('[data-drop]'),id=kbId;kbEnd();if(d){e.preventDefault();kbMove(id,d.dataset.drop)}});
 const kbEnd=()=>{kbId='';kbClr();document.body.classList.remove('kbd');document.querySelectorAll('.kc.drag').forEach(x=>x.classList.remove('drag'))};
 document.addEventListener('dragend',kbEnd);

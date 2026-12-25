@@ -14,7 +14,7 @@ function openSheet(){let s=document.getElementById('msheet');if(!s){s=document.c
   s.innerHTML=`<div class="shb"><div class="row"><b>${esc(me.name)}｜${ROLE_N[me.role]}</b><span class="sp"></span><button type="button" class="s" data-a="shclose">關閉</button></div>
   ${isHR()?`<div class="seg full" role="group" aria-label="班別"><button data-a="setshift" data-v="phone" class="${isMsg()?'':'on'}">電話班</button><button data-a="setshift" data-v="msg" class="${isMsg()?'on':''}">訊息班</button></div>`:''}
   <div class="shg">${rest.map(([h,l,n])=>`<a href="#${h}" class="${navActive===h?'on':''}">${l}${n?`<b>${n}</b>`:''}</a>`).join('')}${isHR()?`<a href="#roster" class="${navActive==='roster'?'on':''}">排班</a>`:''}</div>
-  <div class="shf">${isHR()?'<button data-a="dirwrite">寫給主管</button>':''}<button data-a="backup">備份</button><button data-a="logout">登出</button></div></div>`;
+  <div class="shf"><button data-a="backup">備份</button><button data-a="logout">登出</button></div></div>`;
   if(!s.open)s.showModal()}
 /* 每次畫面更新後：頁籤多的在手機改成下拉；表格補上欄名，手機以卡片顯示 */
 function enhance(){const app=document.getElementById('app');

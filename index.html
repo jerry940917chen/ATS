@@ -295,7 +295,7 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
 .bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;color:var(--mute)}.bell.on{color:var(--redd);background:var(--redbg)}.bell b{position:absolute;top:0;right:-2px;background:var(--al);color:#fff;border-radius:10px;font-size:11px;line-height:18px;min-width:18px;padding:0 4px;text-align:center}
 /* 看板拖曳 */
 .kc{position:relative}.kc[draggable=true]{cursor:grab}.kc .mgo{font-size:15px}.kc select{position:relative;z-index:1}.kc.drag{opacity:.4}.kmv{display:none}.kbh{margin:0 0 8px}.kst1{font-size:14px;font-weight:700}
-.col.over{outline:2px dashed var(--red);outline-offset:-2px;background:var(--redbg)}.kbz{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:97;display:flex;gap:12px;padding:12px;border-radius:16px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.2);visibility:hidden;pointer-events:none}.kbz span{padding:18px 40px;border:2px dashed var(--red);border-radius:10px;color:var(--redd);font-weight:700}.kbd .kbz{visibility:visible;pointer-events:auto}.kbd #kbs.on,.kbd #toast{visibility:hidden}.kbz .over{background:var(--redbg)}
+.col.over{outline:2px dashed var(--red);outline-offset:-2px;background:var(--redbg)}.kbz{position:fixed;right:max(24px,3vw);bottom:20px;z-index:97;display:flex;gap:12px;padding:12px;border-radius:16px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.2);visibility:hidden;pointer-events:none}.kbz span{padding:18px 40px;border:2px dashed var(--red);border-radius:10px;color:var(--redd);font-weight:700}.kbd .kbz{visibility:visible;pointer-events:auto}.kbd #kbs.on,.kbd #toast{visibility:hidden}.kbz .over{background:var(--redbg)}
 #kbs{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:98;max-width:calc(100vw - 32px);width:max-content;visibility:hidden}#kbs.on{visibility:visible}#kbs button{background:none;border:1px solid #fff;color:#fff;min-height:36px}
 @media(max-width:900px),(hover:none){.kmv{display:block;width:auto;min-height:38px;padding:4px 8px;font-size:14px}.kbh{display:none}#kbs{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
 /* 找人、歷史人選庫 */
@@ -383,8 +383,30 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
  .hct{gap:8px}.hct button{grid-template-columns:minmax(0,1fr);padding:10px;justify-items:center;text-align:center}.hct small{display:none}.hct span{font-size:14px}.fdf select{flex:1 1 140px}.fdf input{flex:1 1 100%}.hcr button{flex:1 1 100%}.hcr label{flex:1 1 100%}.hcr select{flex:1}.cfr .acts button{flex:1 1 40%}.cfr .acts .p{flex:1 1 100%}.cfr .ivw .p{width:100%}}
 /* 各地招募：先小地圖，點縣市放大 */
 .twsvg path[data-a=rgsel]{transition:filter .15s}.twsvg path[data-a=rgsel]:hover{filter:brightness(.93)}
-@media(min-width:1101px){.rgwrap:not(.big){grid-template-columns:minmax(0,1fr) 400px}}
+@media(min-width:1101px){.rgwrap{grid-template-columns:minmax(0,1fr) 400px}.rgwrap:not(.big){grid-template-columns:440px minmax(0,1fr)}}
 .rgwrap:not(.big) .twsvg{max-height:420px}
+.rgpan{margin:0;min-width:0}.rgpan h2{margin:0}.rgpan h3{margin:16px 0 6px;font-size:14px}.rgpan .rgh{align-items:center}.rgpan .rgh select{width:auto;max-width:180px}
+.rgch{display:flex;flex-wrap:wrap;gap:8px}.rgch b{color:var(--ald)}
+.rgsum{list-style:none;margin:0;padding:0}.rgsum li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.rgst{margin-top:16px}.rgst li{align-items:center}.rghc{display:flex;gap:8px}.rghc label{display:flex;flex-direction:column;font-size:12px;color:var(--mute)}.rghc input{width:64px}
+/* 上方搜尋與鈴鐺 */
+.tfd{position:relative;flex:0 1 360px;min-width:130px;margin-right:auto}.tfd input{width:100%;min-height:40px;border-radius:999px;padding:6px 16px 6px 40px}.tfd>svg{position:absolute;left:14px;top:11px;color:var(--mute);pointer-events:none}
+.tpop{position:absolute;z-index:40;top:calc(100% + 8px);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(43,38,34,.18);max-height:min(70vh,560px);overflow:auto;white-space:normal;padding:6px;text-align:left}
+.tfd .tpop{left:0;width:max(100%,380px)}.tbw{position:relative}.tbw .tpop{right:0;width:380px}
+.tpop h3{margin:0;padding:10px 12px 4px;font-size:13px;color:var(--mute)}.tpop p{margin:0;padding:12px}
+.tpop a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none}.tpop a:hover,.tpop a:focus-visible,.tpop a.on{background:var(--redbg)}.tpop a time{font-size:13px;color:var(--mute);white-space:nowrap}.tpop a small{grid-column:1/-1;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.top button.bell{border:0;background:none;padding:0;width:40px;height:40px;min-height:40px;flex:none}.top button.bell.on{background:var(--redbg)}.tfo{display:none!important}
+@media(max-width:900px){.top button.tfo{display:inline-flex!important}.app .top .tfd{display:none}.app .top.fdon .tfd{display:block;flex:1 1 auto;margin:0}.app .top.fdon .mlogo,.app .top.fdon .me{display:none}.tfd input{font-size:16px;padding-right:44px}
+ .tfd .tpop,.tbw .tpop{position:fixed;left:8px;right:8px;width:auto;top:calc(62px + env(safe-area-inset-top,0px));max-height:65vh}.tpop a{padding:12px}}
+.top .tfx{display:none;position:absolute;right:2px;top:2px;border:0;background:none;width:36px;height:36px;padding:0;align-items:center;justify-content:center;font-size:20px}
+@media(max-width:900px){.top .tfx{display:inline-flex}}
+/* 可打字的下拉 */
+.cbs{display:none!important}
+.cbx{position:relative;display:inline-block;max-width:100%}.cbx input{width:100%;min-width:0!important;box-sizing:border-box;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23555' stroke-width='1.8'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}.cbx input::placeholder{color:inherit;opacity:1}
+.cbx ul{position:absolute;z-index:30;top:calc(100% + 6px);left:0;min-width:100%;margin:0;padding:6px;list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(43,38,34,.18);max-height:320px;overflow:auto;white-space:nowrap}.cbx ul li{padding:9px 12px;border-radius:8px}.cbx ul li[hidden],.cbx ul[hidden]{display:none}.cbx [data-i]{cursor:pointer}.cbx [data-i]:hover,.cbx ul .on{background:var(--redbg)}.cbx ul [aria-selected=true]{font-weight:700}
+@media(max-width:900px){.cbx ul li{padding:12px}.fltb .cbx,.fdf .cbx{flex:1 1 140px;width:auto!important}}
+#tbq::-webkit-search-cancel-button{display:none}
+.cbx ul.rt{left:auto;right:0}.rgpan>.cbx{width:100%!important;max-width:340px}
 </style>
 </head>
 <body>
@@ -612,12 +634,13 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.geo!==undefined){const s=document.getElementById(t.dataset.geo);if(s)s.innerHTML=storeOpts(t.value,'')}
   if(t.dataset.gcid){const c=byId(t.dataset.gcid),w=t.closest('.geo'),k=w.querySelector('[data-geo]').value,s=w.querySelector('[data-gst]').value;if(c){setLoc(c,k,s);save();render()}return}
   if(t.id==='f-kst'){view.ks=t.value;save();render()}
-  if(t.id==='f-lc'){view.lc=t.value;view.ls='';save();render()}
+  if(t.id==='f-lc'){view.lc=t.value;view.ls='';save();render();return}
   if(t.id==='f-ls'){view.ls=t.value;save();render()}});
 /* 依地區篩選（候選人列表、待審核、已完成電訪共用） */
 const locHit=c=>{if(!view.lc&&!view.ls)return true;const l=locOf(c);return view.lc==='none'?!l.county&&!l.store:(!view.lc||l.county===view.lc)&&(!view.ls||l.store===view.ls)};
 function locFilter(L){const n={},m={};L.forEach(c=>{const l=locOf(c);n[l.county||'none']=(n[l.county||'none']||0)+1;if(l.store&&l.county===view.lc)m[l.store]=(m[l.store]||0)+1});const ks=COUNTIES.filter(k=>n[k]||k===view.lc),ss=Object.keys(m);if(view.ls&&!ss.includes(view.ls))ss.push(view.ls);
-  return `<select id="f-lc" aria-label="依縣市篩選"><option value="">全部縣市</option>${ks.map(k=>`<option value="${k}" ${view.lc===k?'selected':''}>${tw2(k)}（${n[k]||0}）</option>`).join('')}${n.none||view.lc==='none'?`<option value="none" ${view.lc==='none'?'selected':''}>地區未確認（${n.none||0}）</option>`:''}</select>${view.lc&&view.lc!=='none'&&ss.length?`<select id="f-ls" aria-label="依門市篩選"><option value="">全部門市</option>${ss.map(s=>`<option value="${esc(s)}" ${view.ls===s?'selected':''}>${esc(s)}（${m[s]||0}）</option>`).join('')}</select>`:''}`}
+  const op=(v,l,x='')=>`<option value="${v}" ${(view.lc||'')===v?'selected':''} ${x}>${l}</option>`;
+  return `<select id="f-lc" aria-label="依縣市篩選">${op('','全部縣市')}${n.none||view.lc==='none'?op('none',`地區未確認（${n.none||0}）`):''}${COUNTIES.map(k=>op(k,`${tw2(k)}（${n[k]||0}）`,ks.includes(k)?'':'data-zero')).join('')}</select>${view.lc&&view.lc!=='none'&&ss.length?`<select id="f-ls" aria-label="依門市篩選"><option value="">全部門市</option>${ss.map(s=>`<option value="${esc(s)}" ${view.ls===s?'selected':''}>${esc(s)}（${m[s]||0}）</option>`).join('')}</select>`:''}`}
 const locBar=(all,shown)=>all.length?`<div class="row lfb">${locFilter(all)}${view.lc||view.ls?`<span class="small mute">顯示 ${shown}／${all.length} 人</span><button class="s" data-a="locclr">清除篩選</button>`:''}</div>`:'';
 /* ---------- 資料：Supabase（四張表：candidates、duty、outreach、app_kv） ---------- */
 const cfg=(()=>{let c={};try{c=JSON.parse(localStorage.getItem(CKEY)||'{}')}catch(e){}return {url:SUPABASE_URL||c.url||'',key:SUPABASE_ANON_KEY||c.key||''}})();
@@ -850,14 +873,13 @@ function shell(active,body){
   if(isHR()&&active==='home')body=goalBar()+body;
   if(isMsg()&&active==='home')body=rgMini()+body;
   const pend=S.cands.filter(c=>c.review?.state==='pending').length;
-  const unread=S.msgs.filter(m=>!m.read).length;
-  const items=isDir()?[['dash','整體概況']]:isMsg()?[['home','首頁'],['import','104 一鍵帶入'],['calls','電訪行事曆'],['sent','發送登記'],['list','候選人'],['tools','功能設定']]:isHR()?[['home','首頁'],['calls','電訪行事曆'],['phone','電訪頁'],['list','候選人']]:[['pending','待審核',pend],['confirm','待確認',cfmList().length],['result','面談結果',resTodo().length],['review','已完成電訪'],['calls','電訪行事曆'],['calendar','面試行事曆'],['msgs','訊息',unread],['roster','排班'],['list','候選人'],['log','操作紀錄'],...(isAdm()?[['admin','版本還原']]:[])];
+  const items=isDir()?[['dash','整體概況']]:isMsg()?[['home','首頁'],['import','104 一鍵帶入'],['calls','電訪行事曆'],['sent','發送登記'],['list','候選人'],['tools','功能設定']]:isHR()?[['home','首頁'],['calls','電訪行事曆'],['phone','電訪頁'],['list','候選人']]:[['pending','待審核',pend],['confirm','待確認',cfmList().length],['result','面談結果',resTodo().length],['review','已完成電訪'],['calls','電訪行事曆'],['calendar','面試行事曆'],['msgs','訊息'],['roster','排班'],['list','候選人'],['log','操作紀錄'],...(isAdm()?[['admin','版本還原']]:[])];
   if(isHR()){const hi=items.findIndex(x=>x[0]==='home');if(hi>=0)items.splice(hi+1,0,['perf','我的招募成效'])}
   {const li=items.findIndex(x=>x[0]==='list');if(li>=0)items.splice(li,0,['region','各地招募'],['mlog','主管訊息紀錄'])}
   {const li=items.findIndex(x=>x[0]==='list');if(li>=0)items.splice(li,1,['find','找人'],['list','候選人'],['hist','歷史人選庫'],['trash','刪除紀錄'])}
   navItems=items;navActive=active;
   return `<div class="app"><aside class="side"><div class="logo">${logoHtml()}</div>
-  <nav>${items.map(([h,l,n])=>`<a href="#${h}" class="${active===h?'on':''}">${l}${n?`<b>${n}</b>`:''}</a>`).join('')}</nav></aside><div class="mainwrap"><header class="top"><a class="mlogo" href="#${land()}">${logoHtml()}</a><div class="me"><span id="sync" class="sync ${syncState}" title="${esc(syncErr)}">${syncLabel()}</span><span class="who1">${esc(me.name)}｜${isHR()?`<i class="shn">${isMsg()?'訊息班':'電話班'}</i>`:''}<i class="rln">${ROLE_N[me.role]}</i>${isHR()&&!isMsg()&&dutyList(Date.now()).includes(me.id)?'｜<b>值班中</b>':''}</span>${bellBtn()}<div class="tact">${isHR()?`<div class="seg" role="group" aria-label="班別"><button data-a="setshift" data-v="phone" class="${isMsg()?'':'on'}">電話班</button><button data-a="setshift" data-v="msg" class="${isMsg()?'on':''}">訊息班</button></div><button data-a="goroster" class="${active==='roster'?'p':''}">排班</button>`:''}${isDir()?'':(isHR()?'<button data-a="dirwrite">寫給主管</button>':'')+'<button data-a="backup">備份</button>'}<button data-a="logout">登出</button></div></div></header><main>${body}</main></div>${mobNav(items,active)}</div>`}
+  <nav>${items.map(([h,l,n])=>`<a href="#${h}" class="${active===h?'on':''}">${l}${n?`<b>${n}</b>`:''}</a>`).join('')}</nav></aside><div class="mainwrap"><header class="top"><a class="mlogo" href="#${land()}">${logoHtml()}</a>${topFind()}<div class="me"><span id="sync" class="sync ${syncState}" title="${esc(syncErr)}">${syncLabel()}</span><span class="who1">${esc(me.name)}｜${isHR()?`<i class="shn">${isMsg()?'訊息班':'電話班'}</i>`:''}<i class="rln">${ROLE_N[me.role]}</i>${isHR()&&!isMsg()&&dutyList(Date.now()).includes(me.id)?'｜<b>值班中</b>':''}</span>${bellBtn()}<div class="tact">${isHR()?`<div class="seg" role="group" aria-label="班別"><button data-a="setshift" data-v="phone" class="${isMsg()?'':'on'}">電話班</button><button data-a="setshift" data-v="msg" class="${isMsg()?'on':''}">訊息班</button></div><button data-a="goroster" class="${active==='roster'?'p':''}">排班</button>`:''}${isDir()?'':'<button data-a="backup">備份</button>'}<button data-a="logout">登出</button></div></div></header><main>${body}</main></div>${mobNav(items,active)}</div>`}
 
 /* ---------- 手機版：底部選單、更多選單、頁籤改下拉、表格改卡片 ---------- */
 const mqM=matchMedia('(max-width:900px)'),isM=()=>mqM.matches;
@@ -875,7 +897,7 @@ function openSheet(){let s=document.getElementById('msheet');if(!s){s=document.c
   s.innerHTML=`<div class="shb"><div class="row"><b>${esc(me.name)}｜${ROLE_N[me.role]}</b><span class="sp"></span><button type="button" class="s" data-a="shclose">關閉</button></div>
   ${isHR()?`<div class="seg full" role="group" aria-label="班別"><button data-a="setshift" data-v="phone" class="${isMsg()?'':'on'}">電話班</button><button data-a="setshift" data-v="msg" class="${isMsg()?'on':''}">訊息班</button></div>`:''}
   <div class="shg">${rest.map(([h,l,n])=>`<a href="#${h}" class="${navActive===h?'on':''}">${l}${n?`<b>${n}</b>`:''}</a>`).join('')}${isHR()?`<a href="#roster" class="${navActive==='roster'?'on':''}">排班</a>`:''}</div>
-  <div class="shf">${isHR()?'<button data-a="dirwrite">寫給主管</button>':''}<button data-a="backup">備份</button><button data-a="logout">登出</button></div></div>`;
+  <div class="shf"><button data-a="backup">備份</button><button data-a="logout">登出</button></div></div>`;
   if(!s.open)s.showModal()}
 /* 每次畫面更新後：頁籤多的在手機改成下拉；表格補上欄名，手機以卡片顯示 */
 function enhance(){const app=document.getElementById('app');
@@ -883,6 +905,33 @@ function enhance(){const app=document.getElementById('app');
     s.innerHTML=B.map((b,i)=>`<option value="${i}" ${b.classList.contains('on')?'selected':''}>${esc(b.textContent.trim())}</option>`).join('');s.addEventListener('change',()=>{B[+s.value].click()});g.before(s);g.classList.add('hasm')});
   app.querySelectorAll('main table').forEach(t=>{if(t.closest('.pc')||t.classList.contains('keep'))return;const H=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());if(!H.length)return;const few=H.length<=3;t.classList.add(few?'keep':'rt');if(few)return;
     t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((d,i)=>{if(d.colSpan>1){d.classList.add('full');return}d.dataset.l=H[i]||'';const x=d.textContent.trim();if((!x||x==='—')&&!d.querySelector('input,select,button'))d.classList.add('nil')}))})}
+/* ---------- 可打字的下拉：篩選用的 select 畫好後換成輸入框＋清單，選了再回寫 select 並觸發 change ---------- */
+/* 要讓新的下拉可以打字，把 id 加進來即可。option 加 data-zero＝平常不列、打字才找得到 */
+const CBX=['f-lc','f-ls','f-scope','f-ch','f-type','f-src','f-fst','f-ftag','f-fany','f-lwho','f-rgsel'];
+const cbTxt=o=>o.textContent.replace(/（[^）]*）$/,'').trim();
+function cbInit(){for(const id of CBX){const s=document.getElementById(id);if(!s||s.tagName!=='SELECT'||s.nextElementSibling?.classList.contains('cbx'))continue;
+  const O=[...s.options],i=s.selectedIndex,cur=i>0?cbTxt(O[i]):'',lab=s.getAttribute('aria-label')||cbTxt(O[0]),len=Math.max(...O.filter(o=>!('zero' in o.dataset)).map(o=>[...cbTxt(o)].reduce((a,c)=>a+(c<'\u2000'?.6:1),0))),w=document.createElement('span');
+  w.className='cbx';w.style.width=Math.min(230,Math.max(120,len*16+50))+'px';
+  w.innerHTML=`<input id="${id}q" type="text" role="combobox" aria-expanded="false" aria-controls="${id}l" aria-autocomplete="list" aria-label="${esc(lab)}，可輸入" autocomplete="off" enterkeyhint="done" placeholder="${esc(cbTxt(O[0]))}" value="${esc(cur)}" data-cur="${esc(cur)}" data-cb="${id}"><ul id="${id}l" role="listbox" aria-label="${esc(lab)}" hidden>${O.map((o,k)=>`<li role="option" id="${id}o${k}" data-i="${k}" aria-selected="${k===i}" ${'zero' in o.dataset?'data-zero':''}>${esc(o.textContent.trim())}</li>`).join('')}<li class="mute" data-none hidden>沒有符合的選項</li></ul>`;
+  s.classList.add('cbs');s.after(w)}}
+const cbOf=e=>e.target.dataset?.cb?e.target:null,cbUl=i=>document.getElementById(i.dataset.cb+'l');
+function cbShow(i,q){const u=cbUl(i),n=x=>tw2(x).toLowerCase(),k=n(q).trim();let m=0;
+  u.querySelectorAll('[data-i]').forEach(o=>{o.hidden=k?!n(o.textContent).includes(k):'zero' in o.dataset;o.classList.remove('on');if(!o.hidden)m++});
+  u.querySelector('[data-none]').hidden=m>0;u.hidden=false;u.classList.remove('rt');if(u.getBoundingClientRect().right>innerWidth-8)u.classList.add('rt');i.setAttribute('aria-expanded','true');i.removeAttribute('aria-activedescendant');if(k&&m)cbOn(i,u.querySelector('[data-i]:not([hidden])'))}
+function cbOn(i,o){o.parentNode.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));o.classList.add('on');o.scrollIntoView({block:'nearest'});i.setAttribute('aria-activedescendant',o.id)}
+function cbHide(i){const u=cbUl(i);if(!u)return;u.hidden=true;i.setAttribute('aria-expanded','false');i.removeAttribute('aria-activedescendant');i.value=i.dataset.cur}
+function cbSet(i,k){const s=document.getElementById(i.dataset.cb),same=s.selectedIndex===k;i.dataset.cur=k>0?cbTxt(s.options[k]):'';i.blur();if(same)return;s.selectedIndex=k;s.dispatchEvent(new Event('change',{bubbles:true}))}
+document.addEventListener('focusin',e=>{const i=cbOf(e);if(i){i.select();cbShow(i,'')}});
+document.addEventListener('focusout',e=>{const i=cbOf(e);if(i)cbHide(i)});
+document.addEventListener('input',e=>{const i=cbOf(e);if(i&&!e.isComposing)cbShow(i,i.value)});
+document.addEventListener('compositionend',e=>{const i=cbOf(e);if(i)cbShow(i,i.value)});
+/* 按住選項時不讓輸入框失焦，否則清單會先關掉 */
+document.addEventListener('mousedown',e=>{if(e.target.closest?.('.cbx ul'))e.preventDefault()});
+document.addEventListener('click',e=>{const o=e.target.closest?.('.cbx [data-i]'),i=cbOf(e);if(o)cbSet(o.closest('.cbx').querySelector('input'),+o.dataset.i);else if(i&&cbUl(i).hidden)cbShow(i,'')});
+document.addEventListener('keydown',e=>{const i=cbOf(e);if(!i||e.isComposing||e.keyCode===229)return;const u=cbUl(i),L=[...u.querySelectorAll('[data-i]:not([hidden])')],k=L.findIndex(x=>x.classList.contains('on'));
+  if(/^Arrow(Up|Down)$/.test(e.key)){e.preventDefault();if(u.hidden)return cbShow(i,'');if(L.length)cbOn(i,L[e.key==='ArrowDown'?(k+1)%L.length:(k<1?L.length:k)-1])}
+  else if(e.key==='Enter'){e.preventDefault();if(!u.hidden&&L[k])cbSet(i,+L[k].dataset.i);else if(!i.value.trim())cbSet(i,0)}
+  else if(e.key==='Escape')i.blur()});
 /* ---------- login ---------- */
 function login(){const need=!cfg.url||!cfg.key;
   return `<div class="login"><section class="art"><div class="logo" style="font-size:28px">${logoHtml()}</div>
@@ -933,13 +982,15 @@ function home(){
 
 /* ---------- list ---------- */
 /* 手機看板一次看一個階段；沒選過時停在第一個有人的階段 */
-const kstOf=L=>SL[view.ks]&&view.ks!=='reject'?view.ks:(STAGES.find(([s])=>L.some(c=>c.stage===s))||STAGES[0])[0];
+/* 看板四欄。「報到」的人併在「錄取」欄，狀態標籤會寫待報到或已報到；「後續聯絡」的人在歷史人選庫 */
+const KB_ST=STAGES.filter(([s])=>!['onboard','later','reject'].includes(s)),kbCol=c=>c.stage==='onboard'?'offer':c.stage;
+const kstOf=L=>KB_ST.some(([s])=>s===view.ks)?view.ks:(KB_ST.find(([s])=>L.some(c=>kbCol(c)===s))||KB_ST[0])[0];
 function filtered(){const q=view.q.trim();return S.cands.filter(c=>(!q||(c.name+c.phone+c.ta+c.bg+c.status+locTxt(locOf(c))).includes(q))&&(view.scope==='all'||(view.scope==='mine'?c.owner===me.id:!c.owner))&&(!view.ch||view.scope==='pool'||(view.ch==='msg')===(c.stage==='invite'))&&(!view.type||c.jobType===view.type)&&(!view.src||c.source===view.src)&&locHit(c))}
 function kcard(c){return `<article class="kc" draggable="${isHR()||isMgr()}" data-kid="${c.id}"><span class="row"><a class="mgo" href="#cand-${c.id}" draggable="false"><b>${esc(c.name)}</b></a>${light(c)}<span class="sp"></span><span class="pill">${c.jobType}</span></span>
  <span class="mute small">${esc(c.ta||'TA 未分類')}${c.bg?'｜'+esc(c.bg):''}</span>
  ${locOf(c).sure||c.stage!=='invite'?`<span>${locPick(c)}</span>`:''}<span class="row small"><span class="pill ${c.owner?'':'a'}">${c.owner?esc(UN(c.owner)):'待認領'}</span><span class="pill">${chName(c)}</span>${c.source==='104 主動邀約'?'<span class="pill o">主動邀約</span>':''}${c.callAppt&&c.callAppt.confirmed===false&&!c.callAppt.done?'<span class="pill">暫定電訪</span>':''}</span>
  <span class="row"><span class="kst1">${esc(c.status)}</span><span class="sp"></span>${kbPick(c)}</span></article>`}
-function list(){const all=filtered(),L=all.filter(c=>c.stage!=='reject'),ST=STAGES.filter(x=>x[0]!=='reject'),nh=all.length-L.length;
+function list(){const all=filtered(),L=all.filter(c=>c.stage!=='reject'&&c.stage!=='later'),ST=KB_ST,nh=all.length-L.length;
   return shell('list',`<div class="hdr"><h1>候選人｜${JOB}</h1><span class="mute">${L.length} 位</span><span class="sp"></span>${isHR()?'<button class="p" data-a="newcand">＋ 新增候選人</button>':''}<a class="btn" href="#hist">歷史人選庫 ${nh}</a><button data-a="export">匯出清單 (CSV)</button></div>
   <div class="filters"><span class="seg"><button data-a="mode" data-v="kan" class="${view.mode==='kan'?'on':''}">看板</button><button data-a="mode" data-v="tbl" class="${view.mode==='tbl'?'on':''}">表格</button></span>
   <input id="f-q" type="search" placeholder="搜尋姓名、電話、TA、狀態" value="${esc(view.q)}">
@@ -948,7 +999,7 @@ function list(){const all=filtered(),L=all.filter(c=>c.stage!=='reject'),ST=STAG
   <select id="f-type"><option value="">全部類型</option><option>全職</option><option>兼職</option></select>
   <select id="f-src"><option value="">全部來源</option><option>104 應徵</option><option>104 主動邀約</option><option>手動建檔</option></select>${locFilter(S.cands)}</div></details></div>
   ${!S.cands.length?'<section class="card mute">還沒有候選人。按右上角「＋ 新增候選人」，或到「電訪行事曆」登記電訪時直接新增。</section>':''}
-  ${view.mode==='kan'?`<label class="kst">階段<select id="f-kst">${ST.map(([s,l])=>`<option value="${s}" ${kstOf(L)===s?'selected':''}>${l}（${L.filter(c=>c.stage===s).length}）</option>`).join('')}</select></label><p class="small mute kbh">拖曳卡片到別欄，就會改階段和狀態。拖曳時下方會出現「後續聯絡」和「歷史人選庫」。</p><div class="kbz" aria-hidden="true"><span data-drop="later">後續聯絡</span><span data-drop="reject">歷史人選庫</span></div><div class="kan">${ST.map(([s,l])=>{const cs=L.filter(c=>c.stage===s);return `<section class="col ${kstOf(L)===s?'on':''}" data-drop="${s}"><h3><span>${l}</span><span class="mute">${cs.length}</span></h3>${cs.map(kcard).join('')}</section>`}).join('')}</div>`
+  ${view.mode==='kan'?`<label class="kst">階段<select id="f-kst">${ST.map(([s,l])=>`<option value="${s}" ${kstOf(L)===s?'selected':''}>${l}（${L.filter(c=>kbCol(c)===s).length}）</option>`).join('')}</select></label><p class="small mute kbh">拖曳卡片到別欄，就會改階段和狀態。拖曳時下方會出現「歷史人選庫」。</p><div class="kbz" aria-hidden="true"><span data-drop="reject">歷史人選庫</span></div><div class="kan">${ST.map(([s,l])=>{const cs=L.filter(c=>kbCol(c)===s);return `<section class="col ${kstOf(L)===s?'on':''}" data-drop="${s}"><h3><span>${l}</span><span class="mute">${cs.length}</span></h3>${cs.map(kcard).join('')}</section>`}).join('')}</div>`
   :`<div class="tw"><table id="tbl" class="stack"><thead><tr><th>姓名</th><th>階段</th><th>狀態</th><th>類型</th><th>TA 族群</th><th>工作地區／門市</th><th>負責</th><th>班別</th><th>來源</th><th>聯繫日期</th></tr></thead><tbody>${L.map(c=>`<tr data-go="${c.id}"><td><b>${esc(c.name)}</b> ${light(c)}</td><td>${SL[c.stage]}</td><td>${esc(c.status)}</td><td>${c.jobType}</td><td>${esc(c.ta||'—')}</td><td>${locPick(c)}</td><td>${c.owner?esc(UN(c.owner)):'<span class="pill a">待認領</span>'}</td><td>${chName(c)}</td><td>${esc(c.source)}</td><td>${fmtD(c.contactAt)}</td></tr>`).join('')}</tbody></table></div>`}`)}
 
 /* ---------- 看板拖曳：把卡片拖到別欄就改階段與狀態標籤 ---------- */
@@ -960,13 +1011,11 @@ const kbPassed=c=>isMgr()||c.review?.state==='pass'||['interview','offer','onboa
 const kbStatus=(c,to)=>{const a=c.callAppt;return to==='phone'?({pending:'待主管審核',followup:'主管補問'}[c.review?.state]||(!a?'待聯繫':a.done?'電訪完成':a.confirmed===false?'電訪暫定':'已約電訪')):to==='interview'?(c.interview?.at?'已排面試':'待排面試'):to==='offer'?'待報到':to==='onboard'?(c.onboard?.doneAt?'已到職':'待報到'):'待聯繫'};
 function kbSet(c,to){const was=c.stage;setStage(c,to);c.status=kbStatus(c,to);log(c,`看板移動：${SL[was]} → ${SL[to]}，狀態「${c.status}」`)}
 function kbRun(a,c){const b=document.createElement('button');b.dataset.id=c.id;const A=Object.assign({},...ACT_PARTS.map(f=>f({e:{target:b},b,a,c})));A[a]()}
-function kbMove(id,to){const c=byId(id);if(!c||c.stage===to||!SL[to]||!(isHR()||isMgr()))return;document.getElementById('kbs')?.classList.remove('on');kbUndo=null;
+function kbMove(id,to){const c=byId(id);if(!c||kbCol(c)===to||!SL[to]||!(isHR()||isMgr()))return;document.getElementById('kbs')?.classList.remove('on');kbUndo=null;
   if(to==='reject')return kbRun('reject',c);
-  if(to==='later')return kbRun('setlater',c);
   if(['interview','offer','onboard'].includes(to)&&!kbPassed(c))return kbSay(c.review?.state==='pending'?`${c.name} 還在等主管審核，主管通過後才能移到「${SL[to]}」`:`${c.name} 要先送主管審核，通過後才能移到「${SL[to]}」`);
   if(to==='interview'&&c.review&&c.summary&&['pending','followup'].includes(c.review.state))return kbRun('m-pass',c);
   if(to==='offer'&&!c.offer)return kbRun('ivyes',c);
-  if(to==='onboard'){if(!c.offer)return kbSay('先拖到「錄取」填預計報到日，再拖到「報到」');}
   const early=to==='invite'||to==='phone',ask=[];
   if(to==='invite'&&c.callAppt&&!c.callAppt.done)ask.push(`取消 ${fmt(c.callAppt.at)} 的電訪預約`);
   if(c.review&&to==='invite')ask.push('撤回送審，電訪回答會保留');
@@ -981,16 +1030,16 @@ function kbMove(id,to){const c=byId(id);if(!c||c.stage===to||!SL[to]||!(isHR()||
     if(early||to==='interview'){c.offer=null;c.onboard=null;if(c.mg)c.mg=Object.assign({},c.mg,{result:'',start:null})}
     if(to==='interview'&&!c.review)log(c,'主管審核通過（沒有電訪圖卡）');
     kbSet(c,to);kbSay(`${c.name} 已移到「${SL[to]}」，狀態「${c.status}」`)},'確定移動');
-  const old=JSON.stringify(c);if(to==='onboard'&&!c.onboard)c.onboard={start:c.offer.start,docs:{}};
+  const old=JSON.stringify(c);
   kbSet(c,to);kbUndo={id,old};save();render();kbSay(`${c.name} 已移到「${SL[to]}」，狀態「${c.status}」`,true)}
 /* 看板專用提示：停留久一點，可以帶「復原」 */
 function kbSay(m,undo,id=''){let n=document.getElementById('kbs');if(!n){n=document.createElement('div');n.id='kbs';n.setAttribute('role','status');document.body.appendChild(n)}
   n.innerHTML=`<span>${esc(m)}</span>${undo?`<button data-a="${undo===true?'kbundo':undo}" data-id="${id}">復原</button>`:''}`;n.classList.add('on');clearTimeout(kbSay.h);kbSay.h=setTimeout(()=>n.classList.remove('on'),undo?8000:5000)}
 function kbBack(){const u=kbUndo,c=u&&byId(u.id);document.getElementById('kbs')?.classList.remove('on');if(!c)return;kbUndo=null;const o=JSON.parse(u.old);for(const k in c)delete c[k];Object.assign(c,o);log(c,'復原看板移動，回到 '+SL[c.stage]);save();render()}
-const kbPick=c=>`<select class="kmv" data-kmv="${c.id}" aria-label="把${esc(c.name)}移到其他階段"><option value="">移到…</option>${STAGES.filter(([s])=>s!==c.stage).map(([s,l])=>`<option value="${s}">${s==='reject'?'歷史人選庫':l}</option>`).join('')}</select>`;
+const kbPick=c=>`<select class="kmv" data-kmv="${c.id}" aria-label="把${esc(c.name)}移到其他階段"><option value="">移到…</option>${KB_ST.concat([['reject','歷史人選庫']]).filter(([s])=>s!==kbCol(c)).map(([s,l])=>`<option value="${s}">${l}</option>`).join('')}</select>`;
 const kbClr=()=>document.querySelectorAll('[data-drop].over').forEach(x=>x.classList.remove('over'));
 document.addEventListener('dragstart',e=>{const k=e.target.closest?.('.kc[draggable=true]');if(!k)return;kbId=k.dataset.kid;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',kbId);setTimeout(()=>{k.classList.add('drag');document.body.classList.add('kbd')},0)});
-document.addEventListener('dragover',e=>{if(!kbId)return;const d=e.target.closest?.('[data-drop]');kbClr();if(!d)return;e.preventDefault();e.dataTransfer.dropEffect='move';if(byId(kbId)?.stage!==d.dataset.drop)d.classList.add('over')});
+document.addEventListener('dragover',e=>{if(!kbId)return;const d=e.target.closest?.('[data-drop]');kbClr();if(!d)return;e.preventDefault();e.dataTransfer.dropEffect='move';if(kbCol(byId(kbId)||{})!==d.dataset.drop)d.classList.add('over')});
 document.addEventListener('drop',e=>{if(!kbId)return;const d=e.target.closest?.('[data-drop]'),id=kbId;kbEnd();if(d){e.preventDefault();kbMove(id,d.dataset.drop)}});
 const kbEnd=()=>{kbId='';kbClr();document.body.classList.remove('kbd');document.querySelectorAll('.kc.drag').forEach(x=>x.classList.remove('drag'))};
 document.addEventListener('dragend',kbEnd);
@@ -1293,7 +1342,7 @@ function mrView(L){const all=S.cands.filter(c=>c.summary&&c.review),cn=k=>all.fi
   const rows=L.map(c=>{const s=c.summary,r=c.review;return [`<a href="#card-${c.id}"><b>${esc(c.name)}</b></a><div class="small mute">${c.jobType}${c.region?'｜住 '+esc(c.region):''}</div>${locPick(c)}`,`<span class="gb g${grade(c)}" style="width:28px;height:28px;font-size:14px">${grade(c)}</span>`,fitOf(c)+fitNote(c),esc(s.rec||'待確認'),pcLists(c,2),stt[r.state]||'',r.state==='pending'?`<span class="nw">${light(c)} ${waitTxt(c)}</span>`:'—',esc(UN(c.owner)),act(c)]});
   return `<div class="dcard" style="margin-top:14px"><h3>評級分布　<span class="small mute">A ${gr('A')}｜B ${gr('B')}｜C ${gr('C')}</span></h3>`+dtbl(['候選人','評級','匹配度','HR 初判','推薦點／疑慮點','狀態','等待','負責 HR','操作'],rows,'這個分類目前沒有人。',false).replace(/<td class="r"/g,'<td')+`</div>`}
 function pendingPage(){const L0=S.cands.filter(c=>c.summary&&c.review?.state==='pending'),L=L0.filter(locHit).sort((a,b)=>a.review.sentAt-b.review.sentAt);
-  return shell('pending',`${goalCard()}<div class="hdr"><h1>待審核</h1><span class="sp"></span><span class="small mute">點人選進去看履歷和圖卡，再決定。等最久的排最前面</span></div>${locBar(L0,L.length)}${L.length?`<div class="mq">${L.map(mgRow).join('')}</div>`:`<p class="mute">${L0.length?'這個地區沒有待審核的人選，可清除篩選。':'目前沒有待審核的人選。'}</p>`}`)}
+  return shell('pending',`<div class="hdr"><h1>待審核</h1><span class="sp"></span><span class="small mute">點人選進去看履歷和圖卡，再決定。等最久的排最前面</span></div>${locBar(L0,L.length)}${L.length?`<div class="mq">${L.map(mgRow).join('')}</div>`:`<p class="mute">${L0.length?'這個地區沒有待審核的人選，可清除篩選。':'目前沒有待審核的人選。'}</p>`}`)}
 const TW_OUT=[[121.53,25.30],[121.74,25.15],[121.92,25.13],[122.0,25.0],[121.92,24.85],[121.87,24.58],[121.80,24.40],[121.62,24.0],[121.52,23.6],[121.38,23.1],[121.15,22.75],[120.9,22.35],[120.85,21.9],[120.72,22.0],[120.70,22.3],[120.6,22.45],[120.27,22.6],[120.10,23.0],[120.15,23.45],[120.15,23.75],[120.30,24.0],[120.5,24.25],[120.7,24.6],[120.9,24.85],[121.05,25.05],[121.35,25.1],[121.42,25.18]];
 const TW_CITY=[['基隆',121.74,25.13],['台北',121.54,25.06],['新北',121.40,24.93],['桃園',121.20,24.95],['新竹',120.97,24.80],['苗栗',120.82,24.56],['台中',120.75,24.20],['彰化',120.52,24.05],['南投',120.98,23.85],['雲林',120.40,23.72],['嘉義',120.50,23.46],['台南',120.25,23.0],['高雄',120.38,22.78],['屏東',120.58,22.48],['宜蘭',121.72,24.68],['花蓮',121.55,23.85],['台東',121.10,22.85]];
 const twNorm=s=>String(s||'').replace(/臺/g,'台');
@@ -1304,8 +1353,8 @@ function twMap(A){const cnt={};let other=0;A.forEach(c=>{const k=twCity(c.region
   const names=TW_CITY.filter(c=>cnt[c[0]]).map(c=>`<text x="${X(c[1])+ (c[1]>121?22:-22)}" y="${Y(c[2])+4}" text-anchor="${c[1]>121?'start':'end'}" font-size="11" fill="currentColor" opacity=".7">${c[0]}</text>`).join('');
   const rank=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<li><span>${k}</span><b>${n}</b></li>`).join('')||'<li class="mute">還沒有居住地資料</li>';
   return `<div class="twm"><svg viewBox="-40 -30 340 470" role="img" aria-label="台灣各縣市人數"><polygon points="${pts}" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity=".3" stroke-width="1.5" stroke-linejoin="round"/>${names}${dots}</svg><ul class="pr">${rank}${other?`<li class="mute"><span>其他／未填</span><b>${other}</b></li>`:''}</ul></div>`}
-function msgsPage(){const L=S.msgs.slice().sort((a,b)=>b.at-a.at),un=L.filter(m=>!m.read).length;
-  return shell('msgs',`<div class="hdr"><h1>訊息</h1><span class="sp"></span><span class="pill ${un?'a':''}">未讀 ${un}</span></div>${L.map(m=>`<article class="card" style="margin-bottom:10px"><div class="row"><b>${esc(m.from)}</b><span class="small mute">${esc(m.role)}｜${fmt(m.at)}</span><span class="sp"></span>${m.read?'<span class="small mute">已讀</span>':`<button class="s" data-a="dirread" data-id="${m.id}">標示已讀</button>`}</div><p style="margin:6px 0 0;white-space:pre-wrap">${esc(m.text)}</p></article>`).join('')||'<p class="mute">目前沒有訊息。</p>'}`)}
+/* 主管寫給實習生的招募方向。實習生傳訊息給主管的功能已移除，msgs 資料表保留不用 */
+function msgsPage(){return shell('msgs',`<div class="hdr"><h1>訊息</h1><span class="sp"></span><a class="btn" href="#mlog">主管訊息紀錄</a></div>${goalCard()}`)}
 async function offerPage(){const app=document.getElementById('app'),tok=decodeURIComponent(location.hash.slice(7));
   const W=b=>{app.innerHTML=`<div style="max-width:520px;margin:0 auto;padding:24px 16px;color:#333;background:#fff;min-height:100vh"><div style="color:#EC6C00;font-weight:800;font-size:22px;margin-bottom:14px">特力屋ATS</div>${b}</div>`};
   const key=cfg.key,url=cfg.url;if(!key||!url||!window.supabase){W('<h2>此連結目前無法使用</h2><p>請聯絡特力屋招募窗口。</p>');return}
@@ -1722,19 +1771,22 @@ function myFunnel(){const R=['invite','phone','interview','offer','onboard'],rk=
   ${col('① 電訪邀約',tot,'則已傳訊息',[['成功約到電訪（對方同意並已安排）',appt+'（'+pc(appt,tot)+'）'],['有意願、待安排時間',wantN],['不能電訪',decl+'（'+pc(decl,tot)+'）'],['尚未回覆',Math.max(0,tot-appt-wantN-decl)]])}
   ${col('② 電訪後情況',called,'人已電訪',[['進面試',toIv+'（'+pc(toIv,called)+'）'],['電訪後未錄用',rejPh],['電訪中／待結果',wait]])}
   ${col('③ 最後錄取',offer,'人錄取',[['面試中',iv],['已報到',onb+'（'+pc(onb,offer)+'）'],['面試後未錄用',rejIv],['邀約到錄取',pc(offer,tot)]])}</div></section>`}
-function homeX(){const now=Date.now(),td=dayStart(now),msg=isMsg(),mine=S.cands.filter(c=>c.owner===me.id&&c.stage!=='reject'),T=[];
-  S.cands.filter(c=>c.handoff&&c.handoff.to===me.id&&!c.handoff.ack).forEach(c=>T.push([0,'r','交接給我',c,UN(c.handoff.from)+'：'+c.handoff.note]));
-  mine.filter(c=>c.callback&&c.callback<=now+4*H&&(msg?c.stage==='invite':c.stage==='phone')).forEach(c=>T.push([c.callback<=now?1:2,c.callback<=now?'r':'a',c.callback<=now?'回撥已到期':'即將回撥',c,fmt(c.callback)]));
-  if(!msg){mine.filter(c=>c.review?.state==='pending'&&now-((c.review.esc||[]).slice(-1)[0]?.at||c.review.sentAt)>=24*H).forEach(c=>T.push([1,'r','主管未回覆，需追蹤',c,waitTxt(c)]));
-    mine.filter(c=>c.review?.state==='followup').forEach(c=>T.push([1,'r','主管補問',c,c.review.ask||'']));
-    bellList().forEach(c=>T.push([1,'r','通過後滿 2 天，確認面談是否安排',c,days(passAt(c))+'通過','#confirm']));
-    S.cands.filter(c=>c.callAppt&&c.callAppt.confirmed!==false&&!c.callAppt.done&&c.callAppt.hr===me.id&&c.stage!=='reject'&&c.callAppt.at<=now).forEach(c=>T.push([0,'r','電訪時間已到',c,fmt(c.callAppt.at)]))}
+/* 實習生的待辦：首頁與右上角鈴鐺共用。每筆是 [順序, 顏色, 標題, 人選, 說明, 連結, 時間] */
+function hrTodo(){const now=Date.now(),msg=isMsg(),mine=S.cands.filter(c=>c.owner===me.id&&c.stage!=='reject'),T=[];
+  S.cands.filter(c=>c.handoff&&c.handoff.to===me.id&&!c.handoff.ack).forEach(c=>T.push([0,'r','交接給我',c,UN(c.handoff.from)+'：'+c.handoff.note,'',c.handoff.t]));
+  mine.filter(c=>c.callback&&c.callback<=now+4*H&&(msg?c.stage==='invite':c.stage==='phone')).forEach(c=>T.push([c.callback<=now?1:2,c.callback<=now?'r':'a',c.callback<=now?'回撥已到期':'即將回撥',c,fmt(c.callback),'',c.callback]));
+  if(!msg){mine.filter(c=>c.review?.state==='pending'&&now-((c.review.esc||[]).slice(-1)[0]?.at||c.review.sentAt)>=24*H).forEach(c=>T.push([1,'r','主管未回覆，需追蹤',c,waitTxt(c),'',c.review.sentAt]));
+    mine.filter(c=>c.review?.state==='followup').forEach(c=>T.push([1,'r','主管補問',c,c.review.ask||'','',c.review.sentAt]));
+    bellList().forEach(c=>T.push([1,'r','通過後滿 2 天，確認面談是否安排',c,days(passAt(c))+'通過','#confirm',passAt(c)]));
+    S.cands.filter(c=>c.callAppt&&c.callAppt.confirmed!==false&&!c.callAppt.done&&c.callAppt.hr===me.id&&c.stage!=='reject'&&c.callAppt.at<=now).forEach(c=>T.push([0,'r','電訪時間已到',c,fmt(c.callAppt.at),'#phone-'+c.id,c.callAppt.at]))}
   let trk=[];
   if(msg){S.cands.filter(c=>c.stage==='invite').forEach(c=>{const a=c.callAppt;
-    if(a&&a.confirmed===false&&!a.done)trk.push([2,'a','暫定、待對方確認',c,fmt(a.at),'#calls']);
-    else if(!a&&c.intent==='yes'&&!c.amSkip){if(c.replyTime&&!c.sentSlotsAt)trk.push([0,'gr','對方已回時間、待安排',c,'','#import']);else if(c.sentSlotsAt)trk.push([1,'a','已傳時段、待對方回覆',c,fmt(c.sentSlotsAt),'#import']);else trk.push([0,'o','有意願、待傳時段',c,'','#import'])}});
+    if(a&&a.confirmed===false&&!a.done)trk.push([2,'a','暫定、待對方確認',c,fmt(a.at),'#calls',a.at]);
+    else if(!a&&c.intent==='yes'&&!c.amSkip){if(c.replyTime&&!c.sentSlotsAt)trk.push([0,'gr','對方已回時間、待安排',c,'','#import',c.contactAt]);else if(c.sentSlotsAt)trk.push([1,'a','已傳時段、待對方回覆',c,fmt(c.sentSlotsAt),'#import',c.sentSlotsAt]);else trk.push([0,'o','有意願、待傳時段',c,'','#import',c.contactAt])}});
     trk.sort((a,b)=>a[0]-b[0])}
   T.sort((x,y)=>x[0]-y[0]);
+  return {T,trk}}
+function homeX(){const now=Date.now(),td=dayStart(now),msg=isMsg(),{T,trk}=hrTodo();
   const li=([,k,l,c,d,hr])=>`<li><span class="pill ${k}">${l}</span><a href="${hr||'#cand-'+c.id}">${esc(c.name)}</a><span class="mute small">${esc(d||'')}</span></li>`;
   const calls=S.cands.filter(c=>c.callAppt&&!c.callAppt.done&&c.stage!=='reject'&&dayStart(c.callAppt.at)===td&&callVis(c)).sort((a,b)=>a.callAppt.at-b.callAppt.at);
   const todo=`<section class="card"><div class="row"><h2>待辦事項</h2><span class="pill ${T.length?'a':''}">${T.length}</span></div><ul class="todo">${T.map(li).join('')||'<li class="mute">目前沒有待辦</li>'}</ul></section>`;
@@ -1879,7 +1931,6 @@ const cfmMine=c=>isMgr()||c.owner===me.id||c.callAppt?.hr===me.id;
 const cfmDue=c=>Date.now()>=Math.max(passAt(c),c.cfmAt||0)+CFM_DAYS*D;
 const bellList=()=>cfmList().filter(c=>cfmMine(c)&&cfmDue(c));
 const days=t=>{const n=Math.floor((Date.now()-t)/D);return n<1?'今天':n+' 天前'};
-const bellBtn=()=>{if(!isMgr()&&!isHR())return '';const n=bellList().length;return `<a class="bell ${n?'on':''}" href="#confirm" aria-label="${n?n+' 位通過後滿 2 天還沒安排面談':'沒有待確認提醒'}" title="${n?n+' 位通過後滿 2 天還沒安排面談':'沒有待確認提醒'}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>${n?`<b>${n}</b>`:''}</a>`};
 function cfmRow(c){const o=S.offers.find(x=>x.id===c.slotOffer),due=cfmDue(c),mg=isMgr(),st=o?o.answeredAt&&!o.chosen?['對方說時間不方便，要重新提供','r']:['已給時段，等對方選','a']:['還沒提供面談時段','o'];
   return `<article class="card cfr ${due?'due':''}"><div class="row"><a href="#${mg&&c.review?'card':'cand'}-${c.id}"><b class="nm">${esc(c.name)}</b></a>${locPick(c)}<span class="pill ${st[1]}">${st[0]}</span><span class="sp"></span><span class="small mute">${days(passAt(c))}通過｜負責 ${esc(UN(c.owner))}</span></div>
   ${due?`<div class="banner r" style="margin:10px 0 0"><b>已滿 ${CFM_DAYS} 天：</b>請確認面談有沒有安排。</div>`:''}${o?.reply?`<p class="small" style="margin:8px 0 0"><span class="mute">對方留言：</span>${esc(o.reply)}</p>`:''}
@@ -1998,6 +2049,43 @@ function trashPage(){const q=(view.tq||'').trim(),A=S.trash.slice().sort((a,b)=>
   ${A.length?`<input id="f-tq" type="search" placeholder="搜尋姓名、電話、刪除的人，按 Enter" aria-label="搜尋刪除紀錄" value="${esc(q)}" style="margin-bottom:12px">`:''}
   <div class="stack">${L.slice(0,mx).map(row).join('')||`<p class="mute">${A.length?'沒有符合的紀錄。':'目前沒有刪除紀錄。'}</p>`}</div>${L.length>mx?'<div class="acts"><button data-a="trmore">再看 50 位</button></div>':''}`)}
 document.addEventListener('change',e=>{if(e.target.id==='f-tq'){view.tq=e.target.value.trim();save();render()}});
+/* ---------- 上方工具：搜尋直接跳到人選、鈴鐺列出待辦與時間 ---------- */
+const tbIco=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const TB_Q='M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16 16l5 5',TB_B='M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4';
+/* 不存檔：關掉頁面就清空 */
+let tbQ='',tbOpen='',tbI=-1;
+const tbLi=(href,l,at,sub)=>`<a href="${href}"><b>${l}</b><time>${at?fmt(at):''}</time>${sub?`<small>${sub}</small>`:''}</a>`;
+/* 鈴鐺內容：todo 計入數字；today 是今天的行程，只列出不計數 */
+function bellItems(){const now=Date.now(),td=dayStart(now),row=([,,l,c,d,hr,at])=>({href:hr||'#cand-'+c.id,l:esc(c.name)+'｜'+l,at,sub:d&&d!==fmt(at)?esc(d):''});
+  if(isHR()){const {T,trk}=hrTodo();return {todo:T.concat(trk).map(row),today:isMsg()?[]:S.cands.filter(c=>c.callAppt&&!c.callAppt.done&&c.callAppt.hr===me.id&&c.stage!=='reject'&&c.callAppt.at>now&&dayStart(c.callAppt.at)===td).sort((a,b)=>a.callAppt.at-b.callAppt.at).map(c=>({href:'#phone-'+c.id,l:esc(c.name)+'｜電訪',at:c.callAppt.at,sub:c.callAppt.confirmed===false?'暫定':''}))}}
+  const L=[];
+  S.cands.filter(c=>c.review?.state==='pending').sort((a,b)=>a.review.sentAt-b.review.sentAt).forEach(c=>L.push({href:fdLink(c),l:esc(c.name)+'｜待審核',at:c.review.sentAt,sub:esc(UN(c.owner))+' 送審'}));
+  bellList().forEach(c=>L.push({href:'#confirm',l:esc(c.name)+'｜通過滿 2 天還沒排面談',at:passAt(c),sub:''}));
+  resTodo().forEach(c=>L.push({href:'#result',l:esc(c.name)+'｜待填面談結果',at:c.interview.at,sub:esc(c.interview.store||'')}));
+  return {todo:L,today:S.cands.filter(c=>c.stage==='interview'&&c.interview?.at>now&&dayStart(c.interview.at)===td).sort((a,b)=>a.interview.at-b.interview.at).map(c=>({href:'#calendar',l:esc(c.name)+'｜面談',at:c.interview.at,sub:esc(c.interview.store||'')}))}}
+function bellBtn(){if(!isMgr()&&!isHR())return '';const {todo,today}=bellItems(),n=todo.length,on=tbOpen==='bell',t=n?`待辦 ${n} 件`:'沒有待辦';
+  return `<button type="button" class="bell tfo" data-tb="find" aria-label="搜尋人選">${tbIco(TB_Q)}</button><div class="tbw"><button type="button" class="bell ${n?'on':''}" data-tb="bell" aria-expanded="${on}" aria-label="${t}" title="${t}">${tbIco(TB_B)}${n?`<b>${n>99?'99+':n}</b>`:''}</button>${on?`<div class="tpop" id="tbbell"><h3>待辦事項 ${n}</h3>${todo.map(x=>tbLi(x.href,x.l,x.at,x.sub)).join('')||'<p class="mute">目前沒有待辦</p>'}${today.length?`<h3>${isHR()?'今天稍後的電訪':'今天稍後的面談'}</h3>${today.map(x=>tbLi(x.href,x.l,x.at,x.sub)).join('')}`:''}</div>`:''}</div>`}
+function tbRes(){const q=tbQ.trim();if(!q)return '';const P=fdParse(q),R=S.cands.map(c=>[c,fdMatch(c,P)]).filter(x=>x[1]).sort((a,b)=>b[1].sc-a[1].sc||(b[0].contactAt||0)-(a[0].contactAt||0));
+  return `<div class="tpop" id="tbres">${R.slice(0,7).map(([c,m])=>{const h=m.hit.find(x=>x[1]!=='基本資料');return `<a href="${fdLink(c)}"><b>${fdMark(c.name,m.hit.map(x=>x[0]))}</b><time>${SL[c.stage]}</time>${h?`<small>${esc(h[1])}：${esc(h[2].slice(Math.max(0,h[3]-10),h[3]+30).replace(/\s+/g,' '))}</small>`:''}</a>`}).join('')||'<p class="mute">找不到符合的人</p>'}${R.length?`<a href="#find" data-tb="all"><b>看全部 ${R.length} 位</b><time></time></a>`:''}</div>`}
+const topFind=()=>`<div class="tfd" role="search">${tbIco(TB_Q).replace('width="22" height="22"','width="18" height="18"')}<input id="tbq" type="search" enterkeyhint="search" autocomplete="off" aria-label="搜尋人選" placeholder="搜尋姓名、地區、經歷" value="${esc(tbQ)}"><button type="button" class="tfx" data-tb="close" aria-label="關閉搜尋">×</button><div id="tbrw">${tbOpen==='find'?tbRes():''}</div></div>`;
+const tbDraw=()=>{const w=document.getElementById('tbrw');tbI=-1;if(w)w.innerHTML=tbOpen==='find'?tbRes():''};
+function tbBell(){const w=document.querySelector('.tbw');if(!w)return;const t=document.createElement('div');t.innerHTML=bellBtn();w.replaceWith(t.querySelector('.tbw'))}
+function tbClose(clear){const was=tbOpen;tbOpen='';if(clear){tbQ='';const i=document.getElementById('tbq');if(i)i.value=''}document.querySelector('.top')?.classList.remove('fdon');tbDraw();if(was==='bell')tbBell()}
+function tbAll(){view.fq=tbQ.trim();view.fmax=30;view.lc=view.fst=view.ftag=view.fany='';document.activeElement?.blur();tbClose(true);save();if(location.hash==='#find')render();else location.hash='find'}
+document.addEventListener('input',e=>{if(e.target.id!=='tbq')return;tbQ=e.target.value;tbOpen='find';if(!e.isComposing)tbDraw()});
+document.addEventListener('compositionend',e=>{if(e.target.id==='tbq'){tbQ=e.target.value;tbDraw()}});
+document.addEventListener('focusin',e=>{if(e.target.id==='tbq'){if(tbOpen==='bell')tbClose();tbOpen='find';tbDraw()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tbOpen){const b=tbOpen==='bell';tbClose(true);if(b)document.querySelector('.tbw .bell')?.focus();return}
+  if(e.target.id!=='tbq'||e.isComposing||e.keyCode===229)return;const L=[...document.querySelectorAll('#tbres a')];
+  if(/^Arrow(Up|Down)$/.test(e.key)&&L.length){e.preventDefault();tbI=(tbI+(e.key==='ArrowDown'?1:-1)+L.length)%L.length;L.forEach((a,i)=>a.classList.toggle('on',i===tbI));L[tbI].scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'){e.preventDefault();if(L[tbI])L[tbI].click();else if(tbQ.trim())tbAll()}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tb]'),k=t?.dataset.tb;
+  if(k==='bell'){const o=tbOpen==='bell';tbClose();if(!o){tbOpen='bell';tbBell()}return}
+  if(k==='find'){tbClose();document.querySelector('.top').classList.add('fdon');document.getElementById('tbq').focus();return}
+  if(k==='close')return tbClose(true);
+  if(k==='all'){e.preventDefault();return tbAll()}
+  if(e.target.closest('.tpop a')){document.activeElement?.blur();return tbClose(true)}
+  if(tbOpen&&!e.target.closest('.tpop,.tfd'))tbClose()});
 /* ---------- 台灣地圖：缺額／已招募／重點地區 ---------- */
 const TWM=[['桃園市',1,0,'桃園'],['新北市',2,0,'新北'],['基隆市',3,0,'基隆'],['新竹市',0,1,'新竹市'],['新竹縣',1,1,'新竹縣'],['臺北市',2,1,'台北'],['宜蘭縣',3,1,'宜蘭'],['苗栗縣',1,2,'苗栗'],['臺中市',2,2,'台中'],['彰化縣',1,3,'彰化'],['南投縣',2,3,'南投'],['花蓮縣',3,3,'花蓮'],['雲林縣',1,4,'雲林'],['嘉義縣',2,4,'嘉義縣'],['嘉義市',0,5,'嘉義市'],['臺南市',1,5,'台南'],['高雄市',2,5,'高雄'],['臺東縣',3,5,'台東'],['屏東縣',2,6,'屏東']];
 const twCounty=r=>{const s=String(r||'').replace(/台/g,'臺');for(const [n] of TWM)if(s.startsWith(n))return n;const k=TWM.find(([n])=>s.startsWith(n.slice(0,2)));return k?k[0]:''};
@@ -2070,11 +2158,13 @@ function rgMap(st,sel){let [x0,y0,w,h]=TW_VB,sh='',tx='',dt='';const bx=sel&&cnt
     if(at)tx+=`<text x="${at[0].toFixed(2)}" y="${at[1].toFixed(2)}" text-anchor="${at[2]}" font-size="${f.toFixed(2)}" font-weight="700" fill="${g?'#A3000C':'#2B2622'}" stroke="#fff" stroke-width="${(3*k).toFixed(2)}" paint-order="stroke" pointer-events="none">${t}</text>`;else{no.push(t);tx+=`<text x="${x.toFixed(2)}" y="${(y+R*.42).toFixed(2)}" text-anchor="middle" font-size="${(R*1.2).toFixed(2)}" font-weight="700" fill="#fff" pointer-events="none">${no.length}</text>`}}
   return `<svg class="twsvg" viewBox="${[x0,y0,w,h].map(v=>+v.toFixed(2)).join(' ')}" role="img" aria-label="${zoom?sel+'門市位置':'台灣各縣市招募概況與門市位置'}">${sh}${dt}${tx}</svg>${no.length?`<p class="small rgno">${no.map((t,i)=>`<span><b>${i+1}</b> ${t}</span>`).join('')}</p>`:''}`}
 /* 縣市底下的門市清單：目標、現職、缺額，以及目前標在這間門市的候選人數 */
-function rgStores(n){const hc=hcRows(),L=ST_ALL.filter(s=>s.county===n);if(!L.length)return '<p class="small mute" style="margin:0">這個縣市目前沒有門市</p>';const act=S.cands.filter(c=>!['reject','later','onboard'].includes(c.stage));
-  const R=L.map(s=>{const h=hc.find(x=>x.name===s.name),k=act.filter(c=>locOf(c).store===s.name).length,g=h?Math.max(0,h.target-h.cur):0;return {s,h,k,g}}).sort((a,b)=>b.g-a.g);
-  return `<details class="rgst" data-rgst="${n}" ${view.rgOpen===n?'open':''}><summary>門市 ${L.length} 間${R.some(x=>x.g)?`，${R.filter(x=>x.g).length} 間有缺`:''}</summary><ul>${R.map(({s,h,k,g})=>`<li><span><b>${s.name}</b> <span class="small mute">${s.dist}｜${s.type}</span></span><span class="small">${h?`${h.cur}／${h.target} 人`:'未列編制'}${g?` <span class="pill r">缺 ${g}</span>`:''}${k?` <span class="pill o">候選 ${k}</span>`:''}</span></li>`).join('')}</ul></details>`}
+function rgStores(n,ed){const hc=hcRows(),L=ST_ALL.filter(s=>s.county===n);if(!L.length)return '<p class="small mute" style="margin:0">這個縣市目前沒有門市</p>';const act=S.cands.filter(c=>!['reject','later','onboard'].includes(c.stage));
+  const R=L.map(s=>{const h=hc.find(x=>x.name===s.name),k=act.filter(c=>locOf(c).store===s.name).length,g=h?Math.max(0,h.target-h.cur):0;return {s,h,k,g}}).sort((a,b)=>ed?0:b.g-a.g),f=(h,k,l)=>`<label>${l}<input type="number" min="0" inputmode="numeric" data-hc="${k}" data-c="${h.code}" value="${h[k]}" aria-label="${esc(h.name)}${l}人數"></label>`;
+  return `<div class="rgst"><div class="rgh"><b>門市 ${L.length} 間</b><span class="small mute">${R.some(x=>x.g)?R.filter(x=>x.g).length+' 間有缺':'都滿編'}</span></div><ul>${R.map(({s,h,k,g})=>`<li><span><b>${s.name}</b>${g?` <span class="pill r">缺 ${g}</span>`:''}${k?` <span class="pill o">候選 ${k}</span>`:''}<br><span class="small mute">${s.dist}｜${s.type}</span></span>${h?ed?`<span class="rghc">${f(h,'cur','現職')}${f(h,'target','目標')}</span>`:`<span class="small">${h.cur}／${h.target} 人</span>`:'<span class="small mute">未列編制</span>'}</li>`).join('')}</ul></div>`}
 /* 目前放大的縣市。不存檔：每次進頁面都先看全台小地圖 */
 let rgSel='';
+/* 改完一格按 Tab 會重畫，重畫後把游標放回正要編輯的那一格 */
+const rgRe=()=>setTimeout(()=>{const a=document.activeElement?.dataset||{},q=a.hc?`[data-hc="${a.hc}"][data-c="${a.c}"]`:a.rg?`[data-rg="${a.rg}"][data-n="${a.n}"]`:'',w=document.activeElement?.closest?.('.rgpan')?'.rgpan ':'';render();if(q)document.querySelector(w+q)?.focus({preventScroll:true})},0);
 /* 切換縣市：地圖卡片從原本位置長大，視野同時移到選的縣市（或退回全台） */
 function rgGo(n){const o=document.querySelector('.twsvg'),card=o?.closest('.dcard')||o,r0=card?.getBoundingClientRect(),v0=o?.getAttribute('viewBox').split(' ').map(Number),home=!!o?.closest('.rgmini');rgSel=n;
   const play=()=>{const s=document.querySelector('.rgright .twsvg');if(!s)return;const c=s.closest('.dcard');if(isM()&&n&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start'});
@@ -2087,10 +2177,13 @@ function rgGo(n){const o=document.querySelector('.twsvg'),card=o?.closest('.dcar
 let rgKeep=false;
 addEventListener('hashchange',()=>{if(!rgKeep&&rgSel){rgSel='';if(/^#(region|dash)/.test(location.hash))render()}rgKeep=false});
 function regionView(){const st=twStats(),ed=isMgr(),all=Object.values(st),need=all.reduce((a,x)=>a+x.need,0),hired=all.reduce((a,x)=>a+x.hired,0),sel=rgSel,focusN=all.filter(x=>x.focus).length;
-  const left=RG_GROUPS.map(([t,L])=>{const sn=L.reduce((a,n)=>a+st[n].need,0),sh=L.reduce((a,n)=>a+st[n].hired,0);return `<div class="rgg"><div class="rgh"><b>${t}</b><span class="small mute">缺 ${sn}｜已錄取 ${sh}</span></div>${L.map(n=>{const g=st[n];return `<div class="rgr ${g.focus?'f':''} ${sel===n?'on':''}"><div class="rgn" data-a="rgsel" data-n="${n}"><b>${n}</b><span class="small mute">缺 ${g.need}｜錄取 ${g.hired}</span>${g.focus?'<span class="pill o">重點</span>':''}</div>${rgFields(n,g,ed)}${rgStores(n)}</div>`}).join('')}</div>`}).join('');
-  const sg=sel&&st[sel]?`<div class="rgsel"><div class="rgh"><b>${sel}</b><span class="small mute">缺 ${st[sel].need}｜已錄取 ${st[sel].hired}</span></div>${ed?rgFields(sel,st[sel],true):`<p class="small">${st[sel].focus?'<b style="color:#EC6C00">主管重點著重地區</b><br>':''}${st[sel].note?esc(st[sel].note):'尚無備註'}</p>`}</div>`:`<p class="small mute" style="margin:10px 0 0">${ed?'點地圖上的縣市，可直接在這裡填缺額、勾重點、寫狀況。':'點地圖上的縣市查看狀況。'}</p>`;
+  const o=n=>`<option value="${n}" ${sel===n?'selected':''}>${tw2(n)}${st[n].need?`（缺 ${st[n].need}）`:''}</option>`,pick=`<select id="f-rgsel" aria-label="選縣市"><option value="">${sel?'看全台':'選縣市'}</option>${RG_GROUPS.map(([t,L])=>`<optgroup label="${t}">${L.map(o).join('')}</optgroup>`).join('')}</select>`;
+  const chip=L=>`<div class="rgch">${L.map(n=>`<button class="s" data-a="rgsel" data-n="${n}">${tw2(n)}${st[n].need?` <b>缺 ${st[n].need}</b>`:''}</button>`).join('')}</div>`,N=RG_GROUPS.flatMap(x=>x[1]),foc=N.filter(n=>st[n].focus),top=N.filter(n=>st[n].need>0).sort((a,b)=>st[b].need-st[a].need).slice(0,6);
+  const g=sel&&st[sel],pan=g?`<div class="rgh"><h2>${tw2(sel)}</h2>${pick}</div><p class="small mute" style="margin:0 0 10px">缺 <b>${g.need}</b>｜已錄取 <b>${g.hired}</b>${g.focus?' <span class="pill o">重點地區</span>':''}</p>${ed?rgFields(sel,g,true):`<p style="margin:0;white-space:pre-line">${g.note?esc(g.note):'<span class="mute">主管還沒寫這個地區的狀況</span>'}</p>`}${rgStores(sel,ed)}`
+    :`<h2>${ed?'點地圖上的縣市來編輯':'點地圖上的縣市看細節'}</h2><p class="small mute" style="margin:4px 0 12px">${ed?'點進去可改缺額、重點、狀況，以及每間門市的現職與目標。':'點進去可看缺額、主管寫的狀況，以及每間門市的人數。'}</p>${pick}${foc.length?`<h3>重點地區</h3>${chip(foc)}`:''}${top.length?`<h3>缺最多</h3>${chip(top)}`:''}<h3>各區</h3><ul class="rgsum">${RG_GROUPS.map(([t,L])=>`<li><b>${t}</b><span class="small">缺 ${L.reduce((a,n)=>a+st[n].need,0)}｜已錄取 ${L.reduce((a,n)=>a+st[n].hired,0)}</span></li>`).join('')}</ul>`;
   return `<div class="hdr"><h1>各地招募概況</h1><span class="sp"></span><span class="small mute">全台缺額 <b>${need}</b>｜已錄取 <b>${hired}</b>｜重點地區 <b>${focusN}</b></span></div>
-  <div class="rgwrap ${sel?'big':''}"><div class="rgleft">${left}</div><div class="rgright"><div class="dcard" style="margin:0"><div class="row rgtop"><b>${sel&&st[sel]?tw2(sel)+'門市':'全台門市'}</b><span class="sp"></span>${sel?'<button class="s" data-a="rgall">看全台</button>':'<span class="small mute">點縣市放大看店名</span>'}</div>${rgMap(st,sel)}<div class="rglg"><span><i style="background:#EC6C00"></i>重點著重</span><span><i style="background:#F6B779"></i>有缺額</span><span><i style="background:#EDE7DC"></i>無缺額</span><span><i class="dot" style="background:#C4000F"></i>門市有缺</span><span><i class="dot" style="background:#1F5D50"></i>門市滿編</span></div><p class="small mute" style="margin:4px 0 0">門市點依行政區標示，不是門牌位置。澎湖、金門門市不在地圖上。</p>${sg}</div></div></div>${hcView(ed)}`}
+  <div class="rgwrap ${sel?'big':''}"><div class="rgright"><div class="dcard" style="margin:0"><div class="row rgtop"><b>${g?tw2(sel)+'門市':'全台門市'}</b><span class="sp"></span>${sel?'<button class="s" data-a="rgall">看全台</button>':'<span class="small mute">點縣市放大看店名</span>'}</div>${rgMap(st,sel)}<div class="rglg"><span><i style="background:#EC6C00"></i>重點著重</span><span><i style="background:#F6B779"></i>有缺額</span><span><i style="background:#EDE7DC"></i>無缺額</span><span><i class="dot" style="background:#C4000F"></i>門市有缺</span><span><i class="dot" style="background:#1F5D50"></i>門市滿編</span></div><p class="small mute" style="margin:4px 0 0">門市點依行政區標示，不是門牌位置。澎湖、金門門市不在地圖上。</p></div></div><section class="card rgpan" aria-label="${g?sel+'招募內容':'縣市總覽'}">${pan}</section></div>${hcView(ed)}`}
+document.addEventListener('change',e=>{if(e.target.id==='f-rgsel')rgGo(e.target.value)});
 function hcView(ed){const hc=S.storeHC&&S.storeHC.rows?S.storeHC:DEF_STOREHC,R=hcRows(),AR=['北區','中區','南區'],sum=L=>[L.reduce((a,x)=>a+x.target,0),L.reduce((a,x)=>a+x.cur,0)];
   const dcol=d=>d<0?'color:#E60012':d>0?'color:#2E7D32':'';const df=d=>`<b style="${dcol(d)}">${d>0?'+'+d:d}</b>`;
   const [T,C]=sum(R),pct=T?Math.round(C/T*100):0;
@@ -2243,7 +2336,7 @@ function render(){if(/^#offer=/.test(location.hash))return;const app=document.ge
   else html=isHR()?homeX():home();
   app.innerHTML=html;enhance();
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v};
-  set('f-scope',view.scope);set('f-ch',view.ch);set('f-type',view.type);set('f-src',view.src||'');}
+  set('f-scope',view.scope);set('f-ch',view.ch);set('f-type',view.type);set('f-src',view.src||'');cbInit();}
 addEventListener('hashchange',()=>{closeSheet();render();scrollTo(0,0)});
 
 /* ---------- actions ---------- */
@@ -2380,7 +2473,6 @@ ACT_PARTS.push(({e,b,a,c})=>({
 }));
 /* 動作表（misc）：由 29z-actions-dispatch.js 合併；b=被點的按鈕、a=動作名、c=目前候選人、e=事件 */
 ACT_PARTS.push(({e,b,a,c})=>({
-   dirwrite(){modal('寫給主管',`<label>內容<textarea name="text" rows="5" required></textarea></label>`,f=>{if(!f.text.trim()){toast('請輸入內容');return false}S.msgs.unshift({id:uid('m'),at:Date.now(),from:me.name,role:ROLE_N[me.role],text:f.text.trim(),read:false});toast('已送給主管')},'送出')},
    laterback(){const p=c.prevStage&&c.prevStage!=='later'?c.prevStage:'invite';setStage(c,p);c.status='已聯絡，續追';log(c,'後續聯絡完成，回到「'+SL[p]+'」');save();render()},
    mglater(){const k=byId(b.dataset.id);if(!k||!k.later)return;k.later.mgr=b.dataset.v;log(k,'主管決定：'+(b.dataset.v==='keep'?'保留後續追蹤':'不再追蹤'));save();render()},
    mgtag(){const k=byId(b.dataset.id);if(!k||!k.later)return;modal('標籤｜'+k.name,`<label>標籤<input name="tag" value="${esc(k.later.tag||'')}" placeholder="例：2 月可上班"></label>`,f=>{k.later.tag=f.tag.trim();save();render()},'儲存')},
@@ -2396,7 +2488,6 @@ ACT_PARTS.push(({e,b,a,c})=>({
    rgsel(){rgGo(b.dataset.n)},
    sendmgr(){readAnswers(c);const A=c.call.answers;const answers=script(c).map(q=>({key:q.key,text:A[q.id]?.text||'',pick:A[q.id]?.pick||''})).filter(x=>x.text||x.pick);if(!answers.length)return toast('還沒有填任何題目');
      modal('確認送出給主管',`<div class="fl">對方可以去的縣市／門市（主管會看到）${geoSel(locOf(c).county,locOf(c).store,{id:'f-sg',cname:'gk',name:'gs'})}</div>`+'<label>給主管的備註<textarea name="note" placeholder="選填"></textarea></label><p class="small mute">主管會看到履歷、這張圖卡和推薦點／疑慮點。</p>'+(n=>n.length?`<div class="banner" style="margin:0"><b>圖卡還有 ${n.length} 項待確認：</b>${n.map(x=>x[1]).join('、')}。可以先送，也可以取消回去補。</div>`:'')(KC_CRIT.filter(([x])=>kcOf(c).m[x]==='ask'))+(audLive(c.call.audio)?'<p class="small" style="margin:0">已附電訪錄音，主管可以播放。</p>':'<p class="banner" style="margin:0">還沒有上傳錄音檔，主管會聽不到這通電訪。可以先送出，之後再到這位候選人的頁面補上傳。</p>')+rejCheck(),f=>{if(!f.gk){toast('請先選縣市，主管要知道是哪個地區');return false}setLoc(c,f.gk,f.gs);sendMgr(c,answers,f.note)},'確認送出')},
-   dirread(){const m=S.msgs.find(x=>x.id===b.dataset.id);if(m){m.read=true;save();render()}},
    offnew(){const k=byId(b.dataset.id),o=S.offers.find(x=>x.id===k.slotOffer);modal('提供面試時段｜'+k.name,offerFields(k,o),f=>{if(makeOffer(k,f)===false)return false;toast('已建立，請複製通知訊息或用 Email 寄出')},'建立')},
    offcopy(){const k=byId(b.dataset.id),o=S.offers.find(x=>x.id===k.slotOffer);if(!o)return;navigator.clipboard.writeText(offMsg(k,o)).then(()=>toast('已複製，可貼到 104 站內信、LINE 或 Email'),()=>toast('無法自動複製，請手動選取連結'))},
    mgsave(){const k=byId(b.dataset.id),g=id=>val('f-mg-'+id),mg=k.mg||(k.mg={});mg.nextAct=g('na');mg.result=g('rs');const stv=g('st'),iv=g('iv'),dc=g('dc'),sd=g('sd'),t=iv?+new Date(iv):0;
@@ -2519,7 +2610,7 @@ document.addEventListener('click',e=>{
   const A=Object.assign({},...ACT_PARTS.map(f=>f({e,b,a,c})));
   if(A[a]){e.preventDefault&&a!=='poolview'&&e.preventDefault();A[a]()}
 });
-document.addEventListener('toggle',e=>{if(e.target.id==='setdet')view.setOpen=e.target.open;if(e.target.id==='rankdet')view.rankOpen=e.target.open;if(e.target.dataset?.rgst){if(e.target.open)view.rgOpen=e.target.dataset.rgst;else if(view.rgOpen===e.target.dataset.rgst)view.rgOpen=''}if(e.target.id==='fltd'&&isM())view.fo=e.target.open},true);
+document.addEventListener('toggle',e=>{if(e.target.id==='setdet')view.setOpen=e.target.open;if(e.target.id==='rankdet')view.rankOpen=e.target.open;if(e.target.id==='fltd'&&isM())view.fo=e.target.open},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='f-pw')document.querySelector('[data-a=dologin]')?.click()});
 document.addEventListener('change',e=>{const t=e.target;const c=cur();
   if(t.dataset.declcat){const k=byId(t.dataset.declcat);if(k){k.reject=k.reject||{reason:'訊息婉拒',note:'',cat:'',hrCat:''};k.reject.cat=t.value;save();render()}return}
@@ -2537,8 +2628,8 @@ document.addEventListener('change',e=>{const t=e.target;const c=cur();
   if(t.dataset.doc!==undefined&&c){const d=DOCS[+t.dataset.doc];c.onboard.docs[d]=t.checked;log(c,(t.checked?'勾選文件：':'取消文件：')+d);save();render();return}
   if(t.id==='f-cid'){document.getElementById('newc').style.display=t.value==='new'?'grid':'none';return}
   if(t.id==='f-phsel'){if(t.value)location.hash='#phone-'+t.value;return}
-  if(t.dataset.hc){const H0=S.storeHC&&S.storeHC.rows?S.storeHC:(S.storeHC=JSON.parse(JSON.stringify(DEF_STOREHC)));H0.rows=hcRows().map(x=>({...x}));const r=H0.rows.find(x=>x.code===t.dataset.c);if(r){r[t.dataset.hc]=Math.max(0,+t.value||0);save();render()}return}
-  if(t.dataset.rg){const n=t.dataset.n,es=S.regions||(S.regions={}),g=es[n]||(es[n]={need:hcNeed()[n]||0,focus:false,note:''});if(t.dataset.rg==='need'){g.need=Math.max(0,+t.value||0);g.manual=true}else if(t.dataset.rg==='focus')g.focus=t.checked;else g.note=t.value.trim();save();render();return}
+  if(t.dataset.hc){const H0=S.storeHC&&S.storeHC.rows?S.storeHC:(S.storeHC=JSON.parse(JSON.stringify(DEF_STOREHC)));H0.rows=hcRows().map(x=>({...x}));const r=H0.rows.find(x=>x.code===t.dataset.c);if(r){r[t.dataset.hc]=Math.max(0,+t.value||0);save();rgRe()}return}
+  if(t.dataset.rg){const n=t.dataset.n,es=S.regions||(S.regions={}),g=es[n]||(es[n]={need:hcNeed()[n]||0,focus:false,note:''});if(t.dataset.rg==='need'){g.need=Math.max(0,+t.value||0);g.manual=true}else if(t.dataset.rg==='focus')g.focus=t.checked;else g.note=t.value.trim();save();rgRe();return}
   if(t.id==='f-bd'){const bt=document.getElementById('f-bt');if(bt){bt.innerHTML=timeOpts(t.value,openSlots(),0);bt.dispatchEvent(new Event('change',{bubbles:true}))}return}
   if(t.id==='f-bt'){const el=document.getElementById('bkduty2'),sh=document.getElementById('f-bthr');if(el&&t.value){const ts=+new Date(t.value);el.innerHTML=dutyTxt(ts);if(sh)sh.innerHTML=dutyOpts(ts,sh.value)}return}
   if(t.id==='f-bk'){const el=document.getElementById('bkduty'),sh=document.getElementById('f-bkhr');if(el&&t.value){const ts=+new Date(t.value);el.innerHTML=dutyTxt(ts);if(sh)sh.innerHTML=dutyOpts(ts,sh.value)}return}

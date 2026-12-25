@@ -9,19 +9,22 @@ function myFunnel(){const R=['invite','phone','interview','offer','onboard'],rk=
   ${col('① 電訪邀約',tot,'則已傳訊息',[['成功約到電訪（對方同意並已安排）',appt+'（'+pc(appt,tot)+'）'],['有意願、待安排時間',wantN],['不能電訪',decl+'（'+pc(decl,tot)+'）'],['尚未回覆',Math.max(0,tot-appt-wantN-decl)]])}
   ${col('② 電訪後情況',called,'人已電訪',[['進面試',toIv+'（'+pc(toIv,called)+'）'],['電訪後未錄用',rejPh],['電訪中／待結果',wait]])}
   ${col('③ 最後錄取',offer,'人錄取',[['面試中',iv],['已報到',onb+'（'+pc(onb,offer)+'）'],['面試後未錄用',rejIv],['邀約到錄取',pc(offer,tot)]])}</div></section>`}
-function homeX(){const now=Date.now(),td=dayStart(now),msg=isMsg(),mine=S.cands.filter(c=>c.owner===me.id&&c.stage!=='reject'),T=[];
-  S.cands.filter(c=>c.handoff&&c.handoff.to===me.id&&!c.handoff.ack).forEach(c=>T.push([0,'r','交接給我',c,UN(c.handoff.from)+'：'+c.handoff.note]));
-  mine.filter(c=>c.callback&&c.callback<=now+4*H&&(msg?c.stage==='invite':c.stage==='phone')).forEach(c=>T.push([c.callback<=now?1:2,c.callback<=now?'r':'a',c.callback<=now?'回撥已到期':'即將回撥',c,fmt(c.callback)]));
-  if(!msg){mine.filter(c=>c.review?.state==='pending'&&now-((c.review.esc||[]).slice(-1)[0]?.at||c.review.sentAt)>=24*H).forEach(c=>T.push([1,'r','主管未回覆，需追蹤',c,waitTxt(c)]));
-    mine.filter(c=>c.review?.state==='followup').forEach(c=>T.push([1,'r','主管補問',c,c.review.ask||'']));
-    bellList().forEach(c=>T.push([1,'r','通過後滿 2 天，確認面談是否安排',c,days(passAt(c))+'通過','#confirm']));
-    S.cands.filter(c=>c.callAppt&&c.callAppt.confirmed!==false&&!c.callAppt.done&&c.callAppt.hr===me.id&&c.stage!=='reject'&&c.callAppt.at<=now).forEach(c=>T.push([0,'r','電訪時間已到',c,fmt(c.callAppt.at)]))}
+/* 實習生的待辦：首頁與右上角鈴鐺共用。每筆是 [順序, 顏色, 標題, 人選, 說明, 連結, 時間] */
+function hrTodo(){const now=Date.now(),msg=isMsg(),mine=S.cands.filter(c=>c.owner===me.id&&c.stage!=='reject'),T=[];
+  S.cands.filter(c=>c.handoff&&c.handoff.to===me.id&&!c.handoff.ack).forEach(c=>T.push([0,'r','交接給我',c,UN(c.handoff.from)+'：'+c.handoff.note,'',c.handoff.t]));
+  mine.filter(c=>c.callback&&c.callback<=now+4*H&&(msg?c.stage==='invite':c.stage==='phone')).forEach(c=>T.push([c.callback<=now?1:2,c.callback<=now?'r':'a',c.callback<=now?'回撥已到期':'即將回撥',c,fmt(c.callback),'',c.callback]));
+  if(!msg){mine.filter(c=>c.review?.state==='pending'&&now-((c.review.esc||[]).slice(-1)[0]?.at||c.review.sentAt)>=24*H).forEach(c=>T.push([1,'r','主管未回覆，需追蹤',c,waitTxt(c),'',c.review.sentAt]));
+    mine.filter(c=>c.review?.state==='followup').forEach(c=>T.push([1,'r','主管補問',c,c.review.ask||'','',c.review.sentAt]));
+    bellList().forEach(c=>T.push([1,'r','通過後滿 2 天，確認面談是否安排',c,days(passAt(c))+'通過','#confirm',passAt(c)]));
+    S.cands.filter(c=>c.callAppt&&c.callAppt.confirmed!==false&&!c.callAppt.done&&c.callAppt.hr===me.id&&c.stage!=='reject'&&c.callAppt.at<=now).forEach(c=>T.push([0,'r','電訪時間已到',c,fmt(c.callAppt.at),'#phone-'+c.id,c.callAppt.at]))}
   let trk=[];
   if(msg){S.cands.filter(c=>c.stage==='invite').forEach(c=>{const a=c.callAppt;
-    if(a&&a.confirmed===false&&!a.done)trk.push([2,'a','暫定、待對方確認',c,fmt(a.at),'#calls']);
-    else if(!a&&c.intent==='yes'&&!c.amSkip){if(c.replyTime&&!c.sentSlotsAt)trk.push([0,'gr','對方已回時間、待安排',c,'','#import']);else if(c.sentSlotsAt)trk.push([1,'a','已傳時段、待對方回覆',c,fmt(c.sentSlotsAt),'#import']);else trk.push([0,'o','有意願、待傳時段',c,'','#import'])}});
+    if(a&&a.confirmed===false&&!a.done)trk.push([2,'a','暫定、待對方確認',c,fmt(a.at),'#calls',a.at]);
+    else if(!a&&c.intent==='yes'&&!c.amSkip){if(c.replyTime&&!c.sentSlotsAt)trk.push([0,'gr','對方已回時間、待安排',c,'','#import',c.contactAt]);else if(c.sentSlotsAt)trk.push([1,'a','已傳時段、待對方回覆',c,fmt(c.sentSlotsAt),'#import',c.sentSlotsAt]);else trk.push([0,'o','有意願、待傳時段',c,'','#import',c.contactAt])}});
     trk.sort((a,b)=>a[0]-b[0])}
   T.sort((x,y)=>x[0]-y[0]);
+  return {T,trk}}
+function homeX(){const now=Date.now(),td=dayStart(now),msg=isMsg(),{T,trk}=hrTodo();
   const li=([,k,l,c,d,hr])=>`<li><span class="pill ${k}">${l}</span><a href="${hr||'#cand-'+c.id}">${esc(c.name)}</a><span class="mute small">${esc(d||'')}</span></li>`;
   const calls=S.cands.filter(c=>c.callAppt&&!c.callAppt.done&&c.stage!=='reject'&&dayStart(c.callAppt.at)===td&&callVis(c)).sort((a,b)=>a.callAppt.at-b.callAppt.at);
   const todo=`<section class="card"><div class="row"><h2>待辦事項</h2><span class="pill ${T.length?'a':''}">${T.length}</span></div><ul class="todo">${T.map(li).join('')||'<li class="mute">目前沒有待辦</li>'}</ul></section>`;

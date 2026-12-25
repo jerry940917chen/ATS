@@ -6,7 +6,6 @@ const cfmMine=c=>isMgr()||c.owner===me.id||c.callAppt?.hr===me.id;
 const cfmDue=c=>Date.now()>=Math.max(passAt(c),c.cfmAt||0)+CFM_DAYS*D;
 const bellList=()=>cfmList().filter(c=>cfmMine(c)&&cfmDue(c));
 const days=t=>{const n=Math.floor((Date.now()-t)/D);return n<1?'今天':n+' 天前'};
-const bellBtn=()=>{if(!isMgr()&&!isHR())return '';const n=bellList().length;return `<a class="bell ${n?'on':''}" href="#confirm" aria-label="${n?n+' 位通過後滿 2 天還沒安排面談':'沒有待確認提醒'}" title="${n?n+' 位通過後滿 2 天還沒安排面談':'沒有待確認提醒'}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>${n?`<b>${n}</b>`:''}</a>`};
 function cfmRow(c){const o=S.offers.find(x=>x.id===c.slotOffer),due=cfmDue(c),mg=isMgr(),st=o?o.answeredAt&&!o.chosen?['對方說時間不方便，要重新提供','r']:['已給時段，等對方選','a']:['還沒提供面談時段','o'];
   return `<article class="card cfr ${due?'due':''}"><div class="row"><a href="#${mg&&c.review?'card':'cand'}-${c.id}"><b class="nm">${esc(c.name)}</b></a>${locPick(c)}<span class="pill ${st[1]}">${st[0]}</span><span class="sp"></span><span class="small mute">${days(passAt(c))}通過｜負責 ${esc(UN(c.owner))}</span></div>
   ${due?`<div class="banner r" style="margin:10px 0 0"><b>已滿 ${CFM_DAYS} 天：</b>請確認面談有沒有安排。</div>`:''}${o?.reply?`<p class="small" style="margin:8px 0 0"><span class="mute">對方留言：</span>${esc(o.reply)}</p>`:''}

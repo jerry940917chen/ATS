@@ -33,6 +33,6 @@ function render(){if(/^#offer=/.test(location.hash))return;const app=document.ge
   else html=isHR()?homeX():home();
   app.innerHTML=html;enhance();
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v};
-  set('f-scope',view.scope);set('f-ch',view.ch);set('f-type',view.type);set('f-src',view.src||'');}
+  set('f-scope',view.scope);set('f-ch',view.ch);set('f-type',view.type);set('f-src',view.src||'');cbInit();}
 addEventListener('hashchange',()=>{closeSheet();render();scrollTo(0,0)});
 

@@ -34,10 +34,11 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.geo!==undefined){const s=document.getElementById(t.dataset.geo);if(s)s.innerHTML=storeOpts(t.value,'')}
   if(t.dataset.gcid){const c=byId(t.dataset.gcid),w=t.closest('.geo'),k=w.querySelector('[data-geo]').value,s=w.querySelector('[data-gst]').value;if(c){setLoc(c,k,s);save();render()}return}
   if(t.id==='f-kst'){view.ks=t.value;save();render()}
-  if(t.id==='f-lc'){view.lc=t.value;view.ls='';save();render()}
+  if(t.id==='f-lc'){view.lc=t.value;view.ls='';save();render();return}
   if(t.id==='f-ls'){view.ls=t.value;save();render()}});
 /* 依地區篩選（候選人列表、待審核、已完成電訪共用） */
 const locHit=c=>{if(!view.lc&&!view.ls)return true;const l=locOf(c);return view.lc==='none'?!l.county&&!l.store:(!view.lc||l.county===view.lc)&&(!view.ls||l.store===view.ls)};
 function locFilter(L){const n={},m={};L.forEach(c=>{const l=locOf(c);n[l.county||'none']=(n[l.county||'none']||0)+1;if(l.store&&l.county===view.lc)m[l.store]=(m[l.store]||0)+1});const ks=COUNTIES.filter(k=>n[k]||k===view.lc),ss=Object.keys(m);if(view.ls&&!ss.includes(view.ls))ss.push(view.ls);
-  return `<select id="f-lc" aria-label="依縣市篩選"><option value="">全部縣市</option>${ks.map(k=>`<option value="${k}" ${view.lc===k?'selected':''}>${tw2(k)}（${n[k]||0}）</option>`).join('')}${n.none||view.lc==='none'?`<option value="none" ${view.lc==='none'?'selected':''}>地區未確認（${n.none||0}）</option>`:''}</select>${view.lc&&view.lc!=='none'&&ss.length?`<select id="f-ls" aria-label="依門市篩選"><option value="">全部門市</option>${ss.map(s=>`<option value="${esc(s)}" ${view.ls===s?'selected':''}>${esc(s)}（${m[s]||0}）</option>`).join('')}</select>`:''}`}
+  const op=(v,l,x='')=>`<option value="${v}" ${(view.lc||'')===v?'selected':''} ${x}>${l}</option>`;
+  return `<select id="f-lc" aria-label="依縣市篩選">${op('','全部縣市')}${n.none||view.lc==='none'?op('none',`地區未確認（${n.none||0}）`):''}${COUNTIES.map(k=>op(k,`${tw2(k)}（${n[k]||0}）`,ks.includes(k)?'':'data-zero')).join('')}</select>${view.lc&&view.lc!=='none'&&ss.length?`<select id="f-ls" aria-label="依門市篩選"><option value="">全部門市</option>${ss.map(s=>`<option value="${esc(s)}" ${view.ls===s?'selected':''}>${esc(s)}（${m[s]||0}）</option>`).join('')}</select>`:''}`}
 const locBar=(all,shown)=>all.length?`<div class="row lfb">${locFilter(all)}${view.lc||view.ls?`<span class="small mute">顯示 ${shown}／${all.length} 人</span><button class="s" data-a="locclr">清除篩選</button>`:''}</div>`:'';
