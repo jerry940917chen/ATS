@@ -34,7 +34,7 @@ function dash(){const A=S.cands,now=Date.now(),R=view.dr||30,t0=dayStart(now),si
     const rows=W.map(w=>{const [a,b]=wr(w);return [`${fmtD(w)} 至 ${fmtD(w+6*D)}`,cnt(c=>inR(made(c),a,b)),cnt(c=>c.callAppt&&inR(c.callAppt.t||c.callAppt.at,a,b)),cnt(c=>c.interview?.at&&inR(c.interview.at,a,b)),cnt(c=>startOf(c)&&inR(startOf(c),a,b)),cnt(c=>actualOf(c)&&inR(actualOf(c),a,b))]}).reverse();
     pane=dsec('歷週累積','截至目前',dk([['累計候選人',A.length,'人'],['累計完成電訪',tel,'人'],['累計面談',ivN,'人'],['累計錄取',cnt(ofrd),'人']]))
      +dsec('每週對照','週一至週日',dtbl(['資料週','新增邀約','預約電訪','面談','預計報到','實際到職'],rows))}
-  else if(tab==='trend'){const stOfC=c=>c.interview?.store||c.store||c.appStore||'',stores=[...new Set(A.map(stOfC).filter(Boolean))];
+  else if(tab==='trend'){const stOfC=c=>c.interview?.store||c.store||'',stores=[...new Set(A.map(stOfC).filter(Boolean))];
     const rows=stores.map(s=>{const L=A.filter(c=>stOfC(c)===s),h=L.filter(hired),y=h.filter(c=>c.stay90==='是').length,n=h.filter(c=>c.stay90==='否').length;return [`<b>${esc(s)}</b>`,L.filter(c=>c.interview?.at).length,L.filter(ofrd).length,h.length,h.length?`${y} 是／${n} 否`:'—']}).sort((a,b)=>b[1]-a[1]);
     const weeks=[...Array(8)].map((_,i)=>{const w=wk0-(7-i)*D*7;return [`${new Date(w).getMonth()+1}/${new Date(w).getDate()} 週`,cnt(c=>c.interview?.at&&inR(c.interview.at,w,w+7*D))]});
     pane=dsec('門市招募趨勢','依面談門市',dtbl(['面談門市','面談人數','錄取','已到職','90 天在職'],rows,'還沒有排定面談門市的人'))+`<div class="dcard"><h3>每週面談人數（近 8 週）</h3>${barsH(weeks)}</div>`}

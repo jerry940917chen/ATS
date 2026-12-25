@@ -8,6 +8,7 @@ ACT_PARTS.push(({b,a})=>{const k=b.dataset.id?byId(b.dataset.id):null;return {
    pdfcard(){pdfDl(k.id,['card'])},
    resopen(){resOpen(k)},
    resdel(){modal('刪除履歷原檔',`<p>要刪除 ${esc(k.name)} 的履歷原檔嗎？刪除後無法復原，系統存的履歷文字會留著。</p>`,()=>{const p=k.resumeFile?.path;k.resumeFile=null;log(k,'刪除履歷原檔');resRemove(p)},'刪除')},
+   kbundo(){kbBack()},
    cfmlater(){k.cfmAt=Date.now();log(k,'面談還沒安排，2 天後再提醒');save();render();toast('2 天後再提醒')},
    rstab(){view.rst=b.dataset.v;save();render()},
    ivyes(){modal('錄取 '+k.name,reasonBody(OFFER_R,`<label>預計報到日<input type="date" name="start" required value="${toLocalDate(Date.now()+7*D)}"></label>`),f=>{if(!f.start){toast('請選預計報到日');return false}k.offer={reason:f.reason,note:f.note,start:parseDate(f.start)};k.mg=Object.assign({},k.mg,{result:'錄取',start:k.offer.start});setStage(k,'offer');k.status='待報到';log(k,`錄取：${f.reason}${f.note?'｜'+f.note:''}，預計到職 ${fmtD(k.offer.start)}`);toast('已記錄錄取')},'確認錄取')},
