@@ -435,3 +435,20 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
 .mlc{margin-bottom:10px}.edh{margin-top:8px}.edh summary{cursor:pointer;font-size:14px;color:var(--mute)}.edh ol,.ghl{list-style:none;margin:8px 0 0;padding:0}.edh li{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin-bottom:8px}.edh p,.ghl p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.edh p{color:var(--mute)}.ghl li{border-top:1px solid var(--line);padding:12px 0}.ghl li:first-child{border-top:0}.ghl li:last-child{padding-bottom:0}
 .mlb{display:inline-flex;gap:8px;flex:none;margin-left:auto}
 .rof{background:#F5F5F5!important;color:#333;cursor:default}
+/* ---------- 精簡版：電訪頁、審核頁 ---------- */
+.stp{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#EC6C00;color:#fff;font-style:normal;font-size:15px;margin-right:8px}
+.phr{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.phr>*{margin:0!important}
+.hdr #f-phsel{width:auto;max-width:360px;min-width:0}
+.cbm{margin-top:12px;gap:8px 10px}.cbm .tel{font-size:26px;font-weight:700;margin-right:8px}.cbm>input{max-width:200px}.cbrow{display:flex;align-items:center;gap:8px;margin-left:auto}.cbrow input{width:210px;min-width:0}
+.cbn{background:var(--redbg);border-radius:8px;padding:8px 12px;margin:10px 0 0;white-space:pre-wrap;font-size:14px}
+.fc{border:0;padding:0;margin-top:8px;border-radius:0}.fc h4{margin:12px 0 6px}
+.fcg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fcg .fcr,.fcg .fcr.nf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;align-content:start}.fcg .fcr:last-child{border-bottom:1px solid var(--line)}
+.fcg .fcl{font-size:14px}.fcg .fct{grid-column:1/-1;font-size:14px;color:#444}.rsv{color:var(--mute)}
+.qa{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:6px 20px}.qa .qq{align-content:start}.qt{flex:1 0 100%;margin:0;font-size:14px;line-height:1.6;color:#555;white-space:pre-line}.qt summary{cursor:pointer}.qr{display:flex;flex-direction:column;gap:6px;min-width:0}.qr>textarea{field-sizing:content;max-height:320px}
+textarea.ref{color:#7A5A2E;background:#FFFAF2;border:1px dashed #D9A066}.refn{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}.refu{align-self:flex-start}
+.rvf b{font-size:26px}.rvh .row{gap:8px 12px}
+@media(max-width:1100px){.fcg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.fcg{grid-template-columns:minmax(0,1fr);gap:8px}.qa{grid-template-columns:minmax(0,1fr)}.cbrow{margin-left:0;flex:1 1 100%}.cbrow input{flex:1}.cbm button{flex:1}.cbm .tel{flex:1 1 100%}.hdr #f-phsel{max-width:none;flex:1 1 100%;order:3}}
+.qr .locrow{display:flex;flex-wrap:wrap}.qr .locrow .geo{flex:1 1 260px}.qr .locrow>*{min-width:0}.qa .qn{background:#EFEBE4;color:#444}
+.qt[open]{white-space:pre-line}.qt[open] summary{color:var(--mute)}.kcmiss .banner{font-size:14px}

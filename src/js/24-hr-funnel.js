@@ -17,7 +17,7 @@ function hrTodo(){const now=Date.now(),msg=isMsg(),mine=S.cands.filter(c=>c.owne
     mine.filter(c=>c.review?.state==='followup').forEach(c=>T.push([1,'r','主管補問',c,c.review.ask||'','',c.review.sentAt]));
     mine.filter(c=>c.review?.state==='pending'&&!c.call?.audio).forEach(c=>T.push([2,'a','還沒放電訪錄音',c,'主管審核時要聽','',c.review.sentAt]));
     bellList().forEach(c=>T.push([1,'r','通過後滿 2 天，確認面談日期',c,days(passAt(c))+'通過','#confirm',passAt(c)]));
-    S.cands.filter(c=>c.callAppt&&c.callAppt.confirmed!==false&&!c.callAppt.done&&c.callAppt.hr===me.id&&c.stage!=='reject'&&c.callAppt.at<=now).forEach(c=>T.push([0,'r','電訪時間已到',c,fmt(c.callAppt.at),'#phone-'+c.id,c.callAppt.at]))}
+    S.cands.filter(c=>c.callAppt&&c.callAppt.confirmed!==false&&!c.callAppt.done&&!c.callAppt.conn&&c.callAppt.hr===me.id&&c.stage!=='reject'&&c.callAppt.at<=now).forEach(c=>T.push([0,'r','電訪時間已到',c,fmt(c.callAppt.at),'#phone-'+c.id,c.callAppt.at]))}
   S.cands.filter(c=>c.callAppt&&!c.callAppt.done&&c.stage!=='reject'&&c.callAppt[msg?'by':'hr']===me.id&&!c.resumeText&&!c.resumeFile?.path).forEach(c=>T.push([2,'a','已約電訪，還沒有履歷',c,'在 104 打開履歷按書籤就會存檔','',c.callAppt.at]));
   let trk=[];
   if(msg){S.cands.filter(c=>c.stage==='invite').forEach(c=>{const a=c.callAppt;
@@ -32,7 +32,7 @@ function homeX(){const now=Date.now(),td=dayStart(now),msg=isMsg(),{T,trk}=hrTod
   const todo=`<section class="card"><div class="row"><h2>待辦事項</h2><span class="pill ${T.length?'a':''}">${T.length}</span></div><ul class="todo">${T.map(li).join('')||'<li class="mute">目前沒有待辦</li>'}</ul></section>`;
   const body=msg?`<section class="card"><div class="row"><h2>待追蹤回覆</h2><span class="pill ${trk.length?'a':''}">${trk.length}</span></div><ul class="todo">${trk.map(li).join('')||'<li class="mute">目前沒有</li>'}</ul></section>${T.length?todo:''}`
    :`<section class="card"><div class="row"><h2>今日電訪</h2><span class="pill">${calls.length}</span><span class="sp"></span>${callSeg()}</div><ul class="todo">${calls.map(c=>`<li><b>${fmt(c.callAppt.at).slice(6)}</b><a href="#phone-${c.id}">${esc(c.name)}</a><span class="pill ${c.callAppt.hr===me.id?'gr':''}">→ ${esc(UN(c.callAppt.hr))}</span>${c.callAppt.confirmed===false?'<span class="pill">暫定</span>':''}</li>`).join('')||'<li class="mute">'+(callAll?'今天沒有電訪':'今天沒有排給你的電訪')+'</li>'}</ul></section>${todo}`;
-  return shell('home',`<div class="hdr"><h1>首頁</h1><span class="sp"></span><span class="mute small">${fmtD(now)}｜${esc(me.name)}</span></div><div class="stack">${body}</div>`)}
+  return shell('home',`<div class="hdr"><h1>首頁</h1></div><div class="stack">${body}</div>`)}
 
 function phoneFunnel(){const R=['invite','phone','interview','offer','onboard'],rk=c=>{const s=c.stage==='reject'?(c.prevStage||'invite'):c.stage,i=R.indexOf(s);return i<0?0:i};
   const mine=S.cands.filter(c=>c.callAppt?.hr===me.id||c.callAppt?.by===me.id&&!c.callAppt?.hr),n=f=>mine.filter(f).length,pc=(a,b)=>b?Math.round(a/b*100)+'%':'—';
@@ -40,7 +40,7 @@ function phoneFunnel(){const R=['invite','phone','interview','offer','onboard'],
   const sent=n(c=>c.review),pend=n(c=>c.review?.state==='pending'),ask=n(c=>c.review?.state==='followup'),pass=n(c=>c.review?.state==='pass'||rk(c)>=2),fail=n(c=>c.review?.state==='fail'||(c.reject?.reason==='主管未通過'));
   const iv=n(c=>c.stage==='interview'),offer=n(c=>rk(c)>=3),onb=n(c=>rk(c)>=4),rejIv=n(c=>c.stage==='reject'&&rk(c)>=2);
   const col=(t,big,bl,rows)=>`<div style="flex:1;min-width:230px"><div class="mute small">${t}</div><div style="display:flex;align-items:baseline;gap:8px;margin:4px 0 8px"><b style="font-size:34px;line-height:1">${big}</b><span class="small mute">${bl}</span></div>${rows.map(([a,b])=>`<div class="row small" style="justify-content:space-between;padding:3px 0;border-top:1px solid var(--line)"><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
-  return `<section class="card"><div class="row"><h2>電話班成效</h2><span class="small mute">分母＝排給你撥打的電訪（含已完成與還沒打的）</span></div><div style="display:flex;gap:28px;flex-wrap:wrap;margin-top:8px">
+  return `<section class="card"><div class="row"><h2>電話班成效</h2></div><div style="display:flex;gap:28px;flex-wrap:wrap;margin-top:8px">
   ${col('① 撥打',tot,'通排給你的電訪',[['已完成電訪',done+'（'+pc(done,tot)+'）'],['待撥打／未接通',Math.max(0,wait)]])}
   ${col('② 送主管審核',sent,'人已送審',[['主管通過（進面試）',pass+'（'+pc(pass,sent)+'）'],['不通過',fail+'（'+pc(fail,sent)+'）'],['補問中',ask],['待主管審核',pend]])}
   ${col('③ 面試到錄取',offer,'人錄取',[['面試中',iv],['已報到',onb+'（'+pc(onb,offer)+'）'],['面試後未錄用',rejIv],['電訪到錄取',pc(offer,done)]])}</div></section>`}

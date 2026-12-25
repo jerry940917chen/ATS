@@ -21,7 +21,7 @@ document.addEventListener('click',e=>{const d=e.target.closest('.ng>summary')?.p
 function shell(active,body){
   if(isDir()||isAdm())return dirShell(body);
   if(isHR()&&active==='home')body=goalBar()+body;
-  if(isMsg()&&active==='home')body=rgMini()+body;
+  if(isMsg()&&active==='home')body=body+'<div style="margin-top:16px">'+rgMini()+'</div>';
   const pend=S.cands.filter(c=>c.review?.state==='pending').length;
   const G=navGroups(pend),items=G.flatMap(g=>g[1]);
   navItems=items;navActive=active;navG=G;

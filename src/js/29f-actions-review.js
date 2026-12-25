@@ -9,8 +9,6 @@ ACT_PARTS.push(({b,a})=>{const k=b.dataset.id?byId(b.dataset.id):null;return {
      if(!isMgr()||!k.review||k.offer)return;if(k.stage==='interview'&&k.interview?.at)modal('改回待審核｜'+k.name,`<p style="margin:0">會取消 ${fmtIv(k.interview.at)} 的面談，並請你重新審核。</p>`,()=>{setTimeout(go,0)},'改回待審核');else go()},
    pdfres(){pdfDl(k.id,['res'])},
    pdfcard(){pdfDl(k.id,['card'])},
-   resopen(){resOpen(k)},
-   resdel(){modal('刪除履歷原檔',`<p>要刪除 ${esc(k.name)} 的履歷原檔嗎？刪除後無法復原，系統存的履歷文字會留著。</p>`,()=>{const p=k.resumeFile?.path;k.resumeFile=null;log(k,'刪除履歷原檔');resRemove(p)},'刪除')},
    kbundo(){kbBack()},
    cfmlater(){const u=undoPt(k);k.cfmAt=Date.now();log(k,'對方還沒回覆，2 天後再提醒');save();render();u(k.name+' 2 天後再提醒')},
    cfmok(){const dv=val('f-ivd-'+k.id);if(!dv){toast('請先填面談日期');document.getElementById('f-ivd-'+k.id)?.focus();return}const u=undoPt(k),t=parseDate(dv),st=val('f-ivs-'+k.id),ct=document.querySelector(`[data-geo="f-ivs-${k.id}"]`)?.value||'';k.interview={at:t,store:st||'',county:ct};k.status='已排面試';log(k,`已約好面談 ${fmtIv(t)}${st?'｜'+st:''}`);save();render();u(`${k.name} 面談 ${fmtIv(t)}，已移到「面談結果」`)},
