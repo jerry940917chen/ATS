@@ -290,7 +290,7 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
 /* 列表、地區下拉、待確認、鈴鐺 */
 .mrow{position:relative}.mgo{font-size:18px;color:inherit;text-decoration:none}.mgo::after{content:'';position:absolute;inset:0;border-radius:inherit}.mrow:hover{border-color:var(--red)}.mrow select,.mrow button{position:relative;z-index:1}.mgx{grid-column:2/-1;color:var(--redd);font-weight:700;font-size:14px;text-align:right}
 .lpk{width:auto;max-width:100%;min-height:34px;padding:3px 8px;font-size:14px;border:1px dashed #C25700;border-radius:12px;color:#8A4000;background:#FFF3E6;font-weight:700}
-.nm{font-size:18px}.cfr.due{border-left:4px solid var(--al)}.cfr .ivw>input{width:auto}
+.nm{font-size:18px}.cfr.due{border-left:4px solid var(--al)}.cfr.one{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding-top:12px;padding-bottom:12px}.cfr.one .geo{width:300px;flex:0 1 300px}.cfr.one .cft{margin-left:auto;min-width:0}.cfr.one .acts{margin:0;flex-wrap:nowrap}.cfr.one .acts button{padding-left:12px;padding-right:12px}.cfd{color:var(--al)}
 .bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;color:var(--mute)}.bell.on{color:var(--redd);background:var(--redbg)}.bell b{position:absolute;top:0;right:-2px;background:var(--al);color:#fff;border-radius:10px;font-size:11px;line-height:18px;min-width:18px;padding:0 4px;text-align:center}
 /* 看板拖曳 */
 .kc{position:relative}.kc[draggable=true]{cursor:grab}.kc .mgo{font-size:15px}.kc select{position:relative;z-index:1}.kc.drag{opacity:.4}.kmv{display:none}.kbh{margin:0 0 8px}.kst1{font-size:14px;font-weight:700}
@@ -439,6 +439,8 @@ button.aud{border-color:var(--red);color:var(--redd);font-weight:700;white-space
 /* 評分標準 */
 .rbl{list-style:none;margin:10px 0 0;padding:0}.rbl li{display:grid;grid-template-columns:minmax(140px,230px) minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.rbl textarea{width:100%;min-height:0;field-sizing:content}.rbn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.rbn input{width:76px;text-align:right}
 @media(max-width:700px){.rbl li{grid-template-columns:minmax(0,1fr) auto}.rbl li>span:nth-child(2){grid-column:1/-1;order:3}}
+@media(max-width:1100px) and (min-width:701px){.cfr.one .geo{flex:1 1 230px;width:auto}.cfr.one .acts button{padding-left:9px;padding-right:9px;font-size:14px}.cfr.one{gap:8px}}
+@media(max-width:700px){.cfr.one .geo{flex:1 1 100%;order:1}.cfr.one .acts{flex:1 1 100%;order:2}.cfr.one .acts button,.cfr.one .acts .p{flex:1 1 0}}
 </style>
 </head>
 <body>
@@ -1080,7 +1082,7 @@ let kbId='',kbUndo=null;
 const kbStage=c=>c.stage==='later'?c.prevStage||'invite':c.stage;
 /* 進面試之後的階段要主管通過；主管自己移動不受限 */
 const kbPassed=c=>isMgr()||c.review?.state==='pass'||['interview','offer','onboard'].includes(kbStage(c));
-const kbStatus=(c,to)=>{const a=c.callAppt;return to==='phone'?({pending:'待主管審核',followup:'主管補問'}[c.review?.state]||(!a?'待聯繫':a.done?'電訪完成':a.confirmed===false?'電訪暫定':'已約電訪')):to==='interview'?(c.interview?.at?'已排面試':'待排面試'):to==='offer'?'待報到':to==='onboard'?(c.onboard?.doneAt?'已到職':'待報到'):'待聯繫'};
+const kbStatus=(c,to)=>{const a=c.callAppt;return to==='phone'?({pending:'待主管審核',followup:'主管補問'}[c.review?.state]||(!a?'待聯繫':a.done?'電訪完成':a.confirmed===false?'電訪暫定':'已約電訪')):to==='interview'?(c.interview?.at||c.cfmOk?'已排面試':'待排面試'):to==='offer'?'待報到':to==='onboard'?(c.onboard?.doneAt?'已到職':'待報到'):'待聯繫'};
 function kbSet(c,to){const was=c.stage;setStage(c,to);c.status=kbStatus(c,to);log(c,`看板移動：${SL[was]} → ${SL[to]}，狀態「${c.status}」`)}
 function kbRun(a,c){const b=document.createElement('button');b.dataset.id=c.id;const A=Object.assign({},...ACT_PARTS.map(f=>f({e:{target:b},b,a,c})));A[a]()}
 function kbMove(id,to){const c=byId(id);if(!c||kbCol(c)===to||!SL[to]||!(isHR()||isMgr()))return;document.getElementById('kbs')?.classList.remove('on');kbUndo=null;
@@ -1098,7 +1100,7 @@ function kbMove(id,to){const c=byId(id);if(!c||kbCol(c)===to||!SL[to]||!(isHR()|
   if(ask.length)return modal(`${c.name}：移到「${SL[to]}」`,`<p style="margin:0">這樣會：</p><ul style="margin:0;padding-left:20px">${ask.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,()=>{
     if(to==='invite'){if(c.callAppt&&!c.callAppt.done)c.callAppt=null;c.review=null}
     if(to==='phone'&&c.review?.state==='pass'){rvReset(c)}
-    if(early){c.interview=null;c.slotOffer=''}
+    if(early){c.interview=null;c.slotOffer='';c.cfmAt=c.cfmOk=0}
     if(early||to==='interview'){c.offer=null;c.onboard=null;if(c.mg)c.mg=Object.assign({},c.mg,{result:'',start:null})}
     if(to==='interview'&&!c.review)log(c,'主管審核通過（沒有電訪圖卡）');
     kbSet(c,to);kbSay(`${c.name} 已移到「${SL[to]}」，狀態「${c.status}」`)},'確定移動');
@@ -1858,7 +1860,7 @@ function hrTodo(){const now=Date.now(),msg=isMsg(),mine=S.cands.filter(c=>c.owne
   if(!msg){mine.filter(c=>c.review?.state==='pending'&&now-((c.review.esc||[]).slice(-1)[0]?.at||c.review.sentAt)>=24*H).forEach(c=>T.push([1,'r','主管未回覆，需追蹤',c,waitTxt(c),'',c.review.sentAt]));
     mine.filter(c=>c.review?.state==='followup').forEach(c=>T.push([1,'r','主管補問',c,c.review.ask||'','',c.review.sentAt]));
     mine.filter(c=>c.review?.state==='pending'&&!c.call?.audio).forEach(c=>T.push([2,'a','還沒放電訪錄音',c,'主管審核時要聽','#cand-'+c.id,c.review.sentAt]));
-    bellList().forEach(c=>T.push([1,'r','通過後滿 2 天，確認面談是否安排',c,days(passAt(c))+'通過','#confirm',passAt(c)]));
+    bellList().forEach(c=>T.push([1,'r','通過後滿 2 天，確認對方回覆了沒',c,days(passAt(c))+'通過','#confirm',passAt(c)]));
     S.cands.filter(c=>c.callAppt&&c.callAppt.confirmed!==false&&!c.callAppt.done&&c.callAppt.hr===me.id&&c.stage!=='reject'&&c.callAppt.at<=now).forEach(c=>T.push([0,'r','電訪時間已到',c,fmt(c.callAppt.at),'#phone-'+c.id,c.callAppt.at]))}
   S.cands.filter(c=>c.callAppt&&!c.callAppt.done&&c.stage!=='reject'&&c.callAppt[msg?'by':'hr']===me.id&&!c.resumeText&&!c.resumeFile?.path).forEach(c=>T.push([2,'a','已約電訪，還沒有履歷',c,'在 104 打開履歷按書籤就會存檔','',c.callAppt.at]));
   let trk=[];
@@ -1970,7 +1972,7 @@ function rvZones(c){const r=c.review,s=c.summary||{},g=grade(c),mg=isMgr(),ed=mg
   <section class="card"><h2><i>4</i>推薦點與疑慮點</h2>${kcPts(c,mg)}${ivCard(c)?`<details class="zd"><summary><b>面試題建議</b></summary>${ivCard(c)}</details>`:''}</section></div>`}
 const pdfBar=c=>`<section class="card"><div class="row"><b>兩份 PDF</b><span class="small mute">${c.resumeText||resHas(c)?'':'沒有履歷原檔也沒有文字，只能產生圖卡'}</span><span class="sp"></span>${resHas(c)||c.resumeText?`<button class="s" data-a="pdfres" data-id="${c.id}">下載履歷 PDF</button>`:''}<button class="s" data-a="pdfcard" data-id="${c.id}">下載完整圖卡 PDF</button></div></section>`;
 function cardPage(){const k=byId(location.hash.slice(6));if(!k||!k.review)return shell('pending','<p class="mute">找不到這張圖卡。</p><p><a href="#pending">回待審核</a></p>');
-  const p=k.review.state,back=p==='pending'?['pending','待審核']:p==='pass'?(k.stage==='interview'&&!resDue(k)&&!k.interview?.at?['confirm','待確認']:['result','面談結果']):['review','已完成電訪'];
+  const p=k.review.state,back=p==='pending'?['pending','待審核']:p==='pass'?(k.stage==='interview'&&!resDue(k)&&!k.interview?.at&&!k.cfmOk?['confirm','待確認']:['result','面談結果']):['review','已完成電訪'];
   return shell(back[0],`<p style="margin:0 0 8px"><a class="btn" href="#${back[0]}">← ${back[1]}</a></p><div class="stack">${rvZones(k)}${p==='pass'?pdfBar(k):''}</div>${p==='pending'?`<div class="dbtn"><button data-a="m-fail" data-id="${k.id}">不通過</button><button data-a="m-ask" data-id="${k.id}">補問</button><button class="p" data-a="m-pass" data-id="${k.id}">通過</button></div>`:`<section class="card" style="margin-top:14px"><div class="row"><b>${{pass:'已通過',fail:'不通過',followup:'已退回補問'}[p]||''}</b><span class="small mute">點錯了可以改回來，電訪、圖卡和你改過的內容都會留著。</span><span class="sp"></span>${k.offer?'<span class="small mute">已錄取，不能改回待審核</span>':`<button data-a="rvback" data-id="${k.id}">改回待審核</button>`}</div></section><p><a href="#cand-${k.id}">看完整進度與面談欄位</a></p>`}`)}
 /* ---------- 產生 PDF（不用外部套件）：用系統字型畫成頁面圖片，再疊一層看不見的文字，可以搜尋與複製 ---------- */
 const PDF_F='"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",sans-serif';
@@ -2020,21 +2022,20 @@ async function pdfResume(c){if(resHas(c)){const b=await resBlob(c);return /\.pdf
   return c.resumeText?pdfResText(c):null}
 async function pdfDl(id,kinds){const c=byId(id);if(!c)return;const out=[];for(const k of kinds){try{const b=await(k==='res'?pdfResume(c):pdfCard(c));if(!b){out.push('沒有履歷原檔也沒有文字，履歷 PDF 沒有產生');continue}if(out.ok)await new Promise(r=>setTimeout(r,700));dlBlob(pdfFile(c,k==='res'?'履歷':'完整圖卡'),b);out.ok=1}catch(e){out.push((k==='res'?'履歷':'圖卡')+' PDF 失敗：'+(e.message||e))}}
   toast(out.length?out.join('；'):kinds.length>1?'已產生履歷與完整圖卡兩份 PDF':'已下載')}
-/* ---------- 通過後的兩個階段：待確認（還沒排面談，滿 2 天鈴鐺提醒）→ 面談結果 ---------- */
+/* ---------- 通過後的兩個階段：待確認（等對方回覆，滿 2 天鈴鐺提醒）→ 面談結果 ---------- */
 const CFM_DAYS=2;
 const passAt=c=>c.review?.decidedAt||c.timeline.find(x=>/審核通過/.test(x.text))?.t||c.review?.sentAt||c.createdAt||0;
-const cfmList=()=>S.cands.filter(c=>c.stage==='interview'&&!c.interview?.at).sort((a,b)=>passAt(a)-passAt(b));
+const cfmList=()=>S.cands.filter(c=>c.stage==='interview'&&!c.interview?.at&&!c.cfmOk).sort((a,b)=>passAt(a)-passAt(b));
 const cfmMine=c=>isMgr()||c.owner===me.id||c.callAppt?.hr===me.id;
 const cfmDue=c=>Date.now()>=Math.max(passAt(c),c.cfmAt||0)+CFM_DAYS*D;
 const bellList=()=>cfmList().filter(c=>cfmMine(c)&&cfmDue(c));
 const days=t=>{const n=Math.floor((Date.now()-t)/D);return n<1?'今天':n+' 天前'};
-function cfmRow(c){const o=S.offers.find(x=>x.id===c.slotOffer),due=cfmDue(c),mg=isMgr(),pl=mg?phoneLoc(c):null,st=o?o.answeredAt&&!o.chosen?['對方說時間不方便，要重新提供','r']:['已給時段，等對方選','a']:['還沒提供面談時段','o'];
-  return `<article class="card cfr ${due?'due':''}"><div class="row"><a href="#${mg&&c.review?'card':'cand'}-${c.id}"><b class="nm">${esc(c.name)}</b></a>${locPick(c)}<span class="pill ${st[1]}">${st[0]}</span><span class="sp"></span><span class="small mute">${days(passAt(c))}通過｜負責 ${esc(UN(c.owner))}</span></div>
-  ${due?`<div class="banner r" style="margin:10px 0 0"><b>已滿 ${CFM_DAYS} 天：</b>請確認面談進度。${mg?'<a href="#result-todo">到「面談結果」選結果</a>':''}</div>`:''}${o?.reply?`<p class="small" style="margin:8px 0 0"><span class="mute">對方留言：</span>${esc(o.reply)}</p>`:''}
-  ${mg?`<div class="ivw row" style="margin-top:10px">${geoSel(pl.county,c.interview?.store||pl.store,{id:'f-ivs-'+c.id})}<input type="datetime-local" id="f-iv-${c.id}" step="1800" aria-label="面談時間" value="${toLocalInput(at(1,10))}"><button class="p" data-a="msched" data-id="${c.id}">已安排，存面談時間</button></div>${pl.src?`<p class="small mute" style="margin:6px 0 0">電訪回答：${esc(pl.src.length>60?pl.src.slice(0,60)+'…':pl.src)}</p>`:''}`:''}
-  <div class="acts"><button data-a="cfmlater" data-id="${c.id}">還沒，2 天後再提醒</button>${mg?`<button data-a="offnew" data-id="${c.id}">${o?'重新提供時段':'提供時段讓對方選'}</button>${o?`<button data-a="offcopy" data-id="${c.id}">複製通知訊息</button>`:''}<button data-a="ivno" data-id="${c.id}">不安排了</button>`:''}</div></article>`}
+/* 每人一排：對方有回覆才按狀態。按「已約好面談」（cfmOk）就移到面談結果，不必填日期 */
+function cfmRow(c){const o=S.offers.find(x=>x.id===c.slotOffer),due=cfmDue(c),pl=phoneLoc(c),said=o?.answeredAt&&!o.chosen?'對方說時間不方便'+(o.reply?'：'+o.reply:''):o?.reply?'對方留言：'+o.reply:'';
+  return `<article class="card cfr one ${due?'due':''}"><a href="#${isMgr()&&c.review?'card':'cand'}-${c.id}"><b class="nm">${esc(c.name)}</b></a>${geoSel(pl.county,pl.store,{id:'f-ivs-'+c.id,cid:c.id})}${said?`<span class="pill r" title="${esc(said)}">${esc(said.length>16?said.slice(0,16)+'…':said)}</span>`:''}<span class="small cft">${due?`<b class="cfd">滿 ${CFM_DAYS} 天，請確認</b>`:`<span class="mute">${days(passAt(c))}通過</span>`}</span>
+  <div class="acts"><button class="p" data-a="cfmok" data-id="${c.id}">已約好面談</button><button data-a="cfmlater" data-id="${c.id}" title="${CFM_DAYS} 天後再提醒">還沒回覆</button><button data-a="ivno" data-id="${c.id}">婉拒</button></div></article>`}
 function confirmPage(){const A=cfmList().filter(cfmMine),L=A.filter(locHit).sort((a,b)=>cfmDue(b)-cfmDue(a)||passAt(a)-passAt(b));
-  return shell('confirm',`<div class="hdr"><h1>待確認</h1><span class="sp"></span><span class="small mute">主管已通過、還沒排定面談。滿 ${CFM_DAYS} 天會用鈴鐺提醒。</span></div>${locBar(A,L.length)}<div class="stack">${L.map(cfmRow).join('')||'<p class="mute">目前沒有待確認的人選。</p>'}</div>`)}
+  return shell('confirm',`<div class="hdr"><h1>待確認</h1><span class="sp"></span><span class="small mute">對方有回覆再更新狀態，滿 ${CFM_DAYS} 天會提醒</span></div>${locBar(A,L.length)}<div class="stack">${L.map(cfmRow).join('')||'<p class="mute">目前沒有待確認的人選。</p>'}</div>`)}
 /* 面談結果 */
 const resOf=c=>c.mg?.result||ivResult(c);
 const resAll=()=>S.cands.filter(c=>(['interview','offer','onboard'].includes(c.stage)||c.stage==='reject'&&['interview','offer','onboard'].includes(c.prevStage)));
@@ -2043,8 +2044,10 @@ const resTodo=()=>resAll().filter(c=>!resOf(c)&&resDue(c));
 const resT=c=>c.interview?.at||passAt(c);
 function resultPage(){const A=resAll(),G={todo:A.filter(c=>!resOf(c)&&resDue(c)),soon:A.filter(c=>!resOf(c)&&!resDue(c)),done:A.filter(resOf)},tab=G[view.rst]?view.rst:'todo';
   const L=G[tab].filter(locHit).sort((a,b)=>tab==='done'?resT(b)-resT(a):resT(a)-resT(b));
-  const row=c=>{const r=resOf(c),why=c.reject?.hrCat||c.reject?.reason||'',s=c.mg?.start||c.onboard?.start||c.offer?.start;return `<article class="card cfr"><div class="row"><a href="#cand-${c.id}"><b class="nm">${esc(c.name)}</b></a>${locPick(c)}${r?`<span class="pill ${r==='錄取'?'gr':'r'}">${esc(r)}</span>`:''}<span class="sp"></span><span class="small"><b>${c.interview?.at?fmt(c.interview.at):r?'沒有填面談時間':days(passAt(c))+'通過'}</b>｜${esc(c.interview?.store||'門市未填')}</span></div>
-   ${r?`<p class="small" style="margin:8px 0 0">${r==='錄取'?`預計報到 ${s?fmtD(s):'未填'}${c.mg?.actual||c.onboard?.doneAt?`｜實際到職 ${fmtD(c.mg?.actual||c.onboard.doneAt)}`:''}`:esc([why,c.reject?.note].filter(Boolean).join('｜')||'沒有填原因')}</p>`:`<div class="acts"><button class="p" data-a="ivyes" data-id="${c.id}">錄取</button><button data-a="ivno" data-r="1" data-id="${c.id}">不錄取</button>${c.interview?.at?'':`<button data-a="cfmlater" data-id="${c.id}">還沒面談，2 天後再提醒</button>`}<button data-a="ivmove" data-id="${c.id}">${c.interview?.at?'改期／沒到':'填面談時間'}</button></div>`}</article>`};
+  const row=c=>{const r=resOf(c),why=c.reject?.hrCat||c.reject?.reason||'',s=c.mg?.start||c.onboard?.start||c.offer?.start,ac=c.mg?.actual||c.onboard?.doneAt;
+   const t=r==='錄取'?`預計報到 ${s?fmtD(s):'未填'}${ac?`｜實際到職 ${fmtD(ac)}`:''}`:r?[why,c.reject?.note].filter(Boolean).join('｜')||'沒有填原因':c.interview?.at?fmt(c.interview.at)+' 面談':days(passAt(c))+'通過';
+   return `<article class="card cfr one"><a href="#cand-${c.id}"><b class="nm">${esc(c.name)}</b></a>${locPick(c)}${r?`<span class="pill ${r==='錄取'?'gr':'r'}">${esc(r)}</span>`:''}<span class="small mute cft">${esc(t)}</span>${r?'':`
+   <div class="acts"><button class="p" data-a="ivyes" data-id="${c.id}">錄取</button><button data-a="ivno" data-r="1" data-id="${c.id}">不錄取</button>${c.interview?.at?`<button data-a="ivmove" data-id="${c.id}">改期／沒到</button>`:`<button data-a="cfmlater" data-id="${c.id}" title="${CFM_DAYS} 天後再提醒">還沒面談</button>`}</div>`}</article>`};
   return shell('result',`<div class="hdr"><h1>面談結果</h1><span class="sp"></span><span class="small mute">通過滿 ${CFM_DAYS} 天或面談時間過了會提醒，也可以隨時先選結果</span></div><div class="seg" style="margin-bottom:10px">${[['todo','待填結果'],['soon','還沒到提醒'],['done','已有結果']].map(([k,l])=>`<button data-a="rstab" data-v="${k}" class="${tab===k?'on':''}">${l} ${G[k].length}</button>`).join('')}</div>${locBar(G[tab],L.length)}<div class="stack">${L.map(row).join('')||'<p class="mute">這個分類目前沒有人。</p>'}</div>`)}
 /* ---------- 找人：搜尋履歷、104 對話、電訪、背景（每個角色都能用） ---------- */
 /* 相近詞：打其中一個，其他的也會找到，但排在後面 */
@@ -2109,7 +2112,7 @@ function histCls(c){const h=c.hist;if(!h)return {...histAuto(c),auto:true};if(h.
 const histAll=()=>S.cands.filter(c=>c.stage==='reject'||c.stage==='later');
 /* 重新聯絡：這一輪的紀錄收進 c.past，再從邀約開始 */
 function histBack(c){(c.past=c.past||[]).push({at:Date.now(),by:me.name,stage:c.prevStage||'',end:endAt(c),reject:c.reject,later:c.later||null,review:c.review,summary:c.summary,kc:c.kc||null,answers:c.call?.answers||{},callAppt:c.callAppt,interview:c.interview,offer:c.offer,onboard:c.onboard,mg:c.mg||null});
-  c.call=Object.assign({},c.call,{answers:{}});c.review=c.summary=c.callAppt=c.interview=c.offer=c.onboard=c.reject=c.later=c.kc=c.mg=c.hist=null;c.slotOffer='';c.intent='';c.sentSlotsAt=0;c.recontact=0;c.rejAt=0;c.reached=['invite'];c.stage='invite';c.prevStage=null;c.status='待聯繫';if(isHR())c.owner=me.id;log(c,'從歷史人選庫重新聯絡')}
+  c.call=Object.assign({},c.call,{answers:{}});c.review=c.summary=c.callAppt=c.interview=c.offer=c.onboard=c.reject=c.later=c.kc=c.mg=c.hist=null;c.slotOffer='';c.intent='';c.sentSlotsAt=0;c.cfmAt=c.cfmOk=0;c.recontact=0;c.rejAt=0;c.reached=['invite'];c.stage='invite';c.prevStage=null;c.status='待聯繫';if(isHR())c.owner=me.id;log(c,'從歷史人選庫重新聯絡')}
 const pastBox=c=>(c.past||[]).length?`<details class="zd"><summary><b>前次紀錄</b>（${c.past.length} 次）</summary>${c.past.slice().reverse().map(p=>`<div class="small" style="margin-top:8px"><b>${fmtD(p.end||p.at)} ${esc([p.reject?.reason,p.reject?.cat||p.reject?.hrCat,p.reject?.note].filter(Boolean).join('｜')||'後續聯絡')}</b>${p.summary?`<ul style="margin:4px 0 0;padding-left:18px">${(p.summary.points||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`).join('')}</details>`:'';
 /* 走到哪一步結束 */
 const histStep=c=>({invite:'邀約時',phone:'電訪後',interview:'面談後',offer:'錄取後',onboard:'報到後'}[c.prevStage]||'');
@@ -2686,7 +2689,7 @@ ACT_PARTS.push(({e,b,a,c})=>({
      mg.start=sd?parseDate(sd):0;{const ad=g('ad');mg.actual=ad?parseDate(ad):0}k.stay90=g('s9');k.email=g('em').trim();log(k,'主管更新面談紀錄');save();render();toast('已儲存')},
    'm-pass'(){const k=byId(b.dataset.id),pl=phoneLoc(k);modal('通過 '+k.name,`<p class="small" style="margin:0">按「通過」會下載兩份 PDF：履歷、完整圖卡。瀏覽器若問能不能下載多個檔案，請選允許。</p>${resHas(k)||k.resumeText?'':'<div class="banner">這位還沒有履歷，只會下載圖卡。</div>'}<div class="fl">面談門市（先帶入電訪問到的，可以更換）${geoSel(pl.county,k.interview?.store||pl.store,{id:'f-mst',cname:'gk',name:'store'})}${pl.src?`<span class="small mute">電訪回答：${esc(pl.src.length>60?pl.src.slice(0,60)+'…':pl.src)}</span>`:pl.county?'':'<span class="small mute">電訪沒有問到地區，請自己選或之後再選。</span>'}</div><p class="small mute" style="margin:0">滿 ${CFM_DAYS} 天鈴鐺會提醒你確認進度，點了直接到「面談結果」選結果。</p>`,f=>{const u=undoPt(k);
      if(f.store){k.interview={at:0,store:f.store};setLoc(k,stOf(f.store)?.county||f.gk||'',f.store)}else if(f.gk&&f.gk!==locOf(k).county)setLoc(k,f.gk,'');
-     Object.assign(k.review,{state:'pass',decidedAt:Date.now()});setStage(k,'interview');k.status='待排面試';log(k,'審核通過');u(k.name+' 已通過，PDF 產生中');location.hash='card-'+k.id;setTimeout(()=>pdfDl(k.id,['res','card']),300)},'通過')},
+     Object.assign(k.review,{state:'pass',decidedAt:Date.now()});k.cfmAt=k.cfmOk=0;setStage(k,'interview');k.status='待排面試';log(k,'審核通過');u(k.name+' 已通過，PDF 產生中');location.hash='card-'+k.id;setTimeout(()=>pdfDl(k.id,['res','card']),300)},'通過')},
    rcset(){const k=byId(b.dataset.id);modal('暫緩聯絡｜'+k.name,`<label>預計再聯絡日<input type="date" name="rc" required value="${k.recontact?toLocalDate(k.recontact):''}"></label><label>備註<input name="rn" value="${esc(k.recontactNote||'')}" placeholder="例：過年後再聯絡"></label>`,f=>{if(!f.rc){toast('請選日期');return false}k.recontact=parseDate(f.rc);k.recontactNote=f.rn||'';k.status='暫緩聯絡';log(k,'暫緩聯絡，預計 '+f.rc+' 再聯絡'+(f.rn?'：'+f.rn:''));toast('已設定')},'儲存')},
    rcdone(){const k=byId(b.dataset.id);k.recontact=0;k.recontactNote='';k.status='待聯繫';log(k,'已再次聯絡，取消暫緩');save();render()},
    savecfg(){const u=val('f-url').trim().replace(/\/+$/,''),k=val('f-key').trim();const er=document.getElementById('lerr');
@@ -2731,7 +2734,6 @@ ACT_PARTS.push(({e,b,a,c})=>({
    offer(){modal('錄取 '+c.name,reasonBody(OFFER_R,`<label>預計到職日<input type="date" name="start" id="f-os" required value="${toLocalDate(Date.now()+7*D)}"></label>`),f=>{c.offer={reason:f.reason,note:f.note,start:parseDate(f.start)};setStage(c,'offer');c.status='待報到';log(c,`錄取：${f.reason}${f.note?'｜'+f.note:''}，預計到職 ${fmtD(c.offer.start)}`)},'確認錄取')},
    'to-onboard'(){c.onboard={start:c.offer.start,docs:{}};setStage(c,'onboard');log(c,'進入報到追蹤');save();render()},
    done(){c.onboard.done=true;c.status='已到職';log(c,'完成報到，文件齊全');save();render();toast('恭喜！已完成報到')},
-   msched(){const k=byId(b.dataset.id),v=val('f-iv-'+k.id);if(sched(k,v?+new Date(v):0,val('f-ivs-'+k.id))){save();render();toast('已排定面試')}},
    'm-fail'(){const k=byId(b.dataset.id);modal('不通過 '+k.name,`<label>原因說明<textarea name="note" id="f-fn" placeholder="選填"></textarea></label>`,f=>{const u=undoPt(k);Object.assign(k.review,{state:'fail',decidedAt:Date.now()});k.prevStage=k.stage;k.rejAt=Date.now();k.hist=null;k.reject={reason:'主管未通過',note:f.note};setStage(k,'reject');k.status='已結案';log(k,'審核不通過'+(f.note?'：'+f.note:''));u(k.name+' 已標記不通過，移到歷史人選庫')},'不通過')},
    'm-ask'(){const k=byId(b.dataset.id);modal('退回 實習生 補問',`<label>想補問的內容<textarea name="ask" id="f-ask" required placeholder="例如：能否接受週末全天班？"></textarea></label>`,f=>{const u=undoPt(k);Object.assign(k.review,{state:'followup',ask:f.ask,reply:'',decidedAt:Date.now()});k.status='主管補問';log(k,'補問：'+f.ask);u('已退回補問：'+k.name)},'退回補問')},
    mv(){const t=b.dataset.t,arr=S.scripts[t],i=arr.indexOf(b.dataset.q),j=i+ +b.dataset.v;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];save();render()},
@@ -2752,18 +2754,19 @@ ACT_PARTS.push(({b,a})=>{const k=b.dataset.id?byId(b.dataset.id):null;return {
      if(k.kc?.ed?.pros||k.kc?.ed?.cons)modal('AI 重新思考','<p>會蓋掉你們改過的推薦點與疑慮點，備註和其他欄位不變。</p>',()=>{setTimeout(()=>go(true),0)},'重新思考');else go(false)},
    kcfill(){readAnswers(k);aiJob('kc'+k.id,async()=>{await kcAI(k.id);toast('圖卡已整理，請逐項確認')})},
    undoend(){if(!undoOk(k))return;const u=undoPt(k);stageBack(k);save();render();u(`${k.name} 已恢復，狀態「${k.status}」`)},
-   rvback(){const go=()=>{const u=undoPt(k);if(k.stage==='reject')stageBack(k);else{rvReset(k);if(k.stage==='interview'){k.interview=null;k.slotOffer='';k.cfmAt=0;setStage(k,'phone')}k.status='待主管審核';log(k,'主管改回待審核')}save();render();u(`${k.name} 已改回待審核`)};
+   rvback(){const go=()=>{const u=undoPt(k);if(k.stage==='reject')stageBack(k);else{rvReset(k);if(k.stage==='interview'){k.interview=null;k.slotOffer='';k.cfmAt=k.cfmOk=0;setStage(k,'phone')}k.status='待主管審核';log(k,'主管改回待審核')}save();render();u(`${k.name} 已改回待審核`)};
      if(!isMgr()||!k.review||k.offer)return;if(k.stage==='interview'&&k.interview?.at)modal('改回待審核｜'+k.name,`<p style="margin:0">會取消 ${fmt(k.interview.at)} 的面談，並請你重新審核。</p>`,()=>{setTimeout(go,0)},'改回待審核');else go()},
    pdfres(){pdfDl(k.id,['res'])},
    pdfcard(){pdfDl(k.id,['card'])},
    resopen(){resOpen(k)},
    resdel(){modal('刪除履歷原檔',`<p>要刪除 ${esc(k.name)} 的履歷原檔嗎？刪除後無法復原，系統存的履歷文字會留著。</p>`,()=>{const p=k.resumeFile?.path;k.resumeFile=null;log(k,'刪除履歷原檔');resRemove(p)},'刪除')},
    kbundo(){kbBack()},
-   cfmlater(){k.cfmAt=Date.now();log(k,'面談還沒安排，2 天後再提醒');save();render();toast('2 天後再提醒')},
+   cfmlater(){const u=undoPt(k);k.cfmAt=Date.now();log(k,(k.cfmOk?'還沒面談':'對方還沒回覆')+'，2 天後再提醒');save();render();u(k.name+' 2 天後再提醒')},
+   cfmok(){const u=undoPt(k),st=val('f-ivs-'+k.id),ct=document.querySelector(`[data-geo="f-ivs-${k.id}"]`)?.value||'';if((st&&st!==locOf(k).store)||(ct&&ct!==locOf(k).county))setLoc(k,ct,st);k.interview={at:0,store:st||k.interview?.store||''};k.cfmOk=k.cfmAt=Date.now();k.status='已排面試';log(k,'對方回覆：已約好面談');save();render();u(`${k.name} 已移到「面談結果」`)},
    rstab(){view.rst=b.dataset.v;save();render()},
    ivyes(){modal('錄取 '+k.name,reasonBody(OFFER_R,`<label>預計報到日<input type="date" name="start" required value="${toLocalDate(Date.now()+7*D)}"></label>`),f=>{if(!f.start){toast('請選預計報到日');return false}const u=undoPt(k);k.offer={reason:f.reason,note:f.note,start:parseDate(f.start)};k.mg=Object.assign({},k.mg,{result:'錄取',start:k.offer.start});setStage(k,'offer');k.status='待報到';log(k,`錄取：${f.reason}${f.note?'｜'+f.note:''}，預計到職 ${fmtD(k.offer.start)}`);u('已記錄錄取：'+k.name)},'確認錄取')},
-   ivno(){const had=!!k.interview?.at||!!b.dataset.r;modal((had?'不錄取 ':'不安排面談 ')+k.name,`<label>原因<select name="why">${opts(had?NG_R.concat(HR_DECL):HR_DECL.concat(NG_R),'','（請選擇）')}</select></label><label>備註<textarea name="note" placeholder="選填"></textarea></label><p class="small mute" style="margin:0">會移到歷史人選庫，之後可以再找回來。</p>`,f=>{if(!f.why){toast('請選原因');return false}const u=undoPt(k);const theirs=HR_DECL.includes(f.why)&&f.why!=='其他';k.prevStage='interview';k.rejAt=Date.now();k.reject={reason:theirs?'候選人婉拒':had?'面試未通過':'其他',note:f.note,cat:'',hrCat:f.why};if(had)k.mg=Object.assign({},k.mg,{result:'不錄取'});setStage(k,'reject');k.status='已結案';log(k,`${had?'面談結果不錄取':'不安排面談'}，移到歷史人選庫：${f.why}${f.note?'｜'+f.note:''}`);u(k.name+' 已移到歷史人選庫')},'確定')},
-   ivmove(){const h0=!!k.interview?.at;modal((h0?'改期／沒到｜':'填面談時間｜')+k.name,`<label>${h0?'新的面談時間（還沒約好就留空，2 天後再提醒）':'面談時間'}<input type="datetime-local" name="t" step="1800"></label>${h0?'<label>原因<input name="why" placeholder="例：對方臨時有事、沒有出現"></label>':''}`,f=>{const st=k.interview?.store||'';if(f.t){if(sched(k,+new Date(f.t),st)===false)return false;if(f.why)log(k,'改期原因：'+f.why)}else if(!h0){toast('請選面談時間');return false}else{k.interview={at:0,store:st};k.cfmAt=Date.now();k.slotOffer='';k.status='待排面試';log(k,'面談沒有完成，2 天後再提醒'+(f.why?'：'+f.why:''))}toast('已更新')},'儲存')},
+   ivno(){const had=!!k.interview?.at||!!b.dataset.r;modal((had?'不錄取 ':'婉拒 ')+k.name,`<label>原因<select name="why">${opts(had?NG_R.concat(HR_DECL):HR_DECL.concat(NG_R),'','（請選擇）')}</select></label><label>備註<textarea name="note" placeholder="選填"></textarea></label><p class="small mute" style="margin:0">會移到歷史人選庫，之後可以再找回來。</p>`,f=>{if(!f.why){toast('請選原因');return false}const u=undoPt(k);const theirs=HR_DECL.includes(f.why)&&f.why!=='其他';k.prevStage='interview';k.rejAt=Date.now();k.reject={reason:theirs?'候選人婉拒':had?'面試未通過':'其他',note:f.note,cat:'',hrCat:f.why};if(had)k.mg=Object.assign({},k.mg,{result:'不錄取'});setStage(k,'reject');k.status='已結案';log(k,`${had?'面談結果不錄取':'對方婉拒面談'}，移到歷史人選庫：${f.why}${f.note?'｜'+f.note:''}`);u(k.name+' 已移到歷史人選庫')},'確定')},
+   ivmove(){modal('改期／沒到｜'+k.name,`<label>新的面談時間（還沒約好就留空，2 天後再提醒）<input type="datetime-local" name="t" step="1800"></label><label>原因<input name="why" placeholder="例：對方臨時有事、沒有出現"></label>`,f=>{const st=k.interview?.store||'';if(f.t){if(sched(k,+new Date(f.t),st)===false)return false;if(f.why)log(k,'改期原因：'+f.why)}else{k.cfmOk=0;k.interview={at:0,store:st};k.cfmAt=Date.now();k.slotOffer='';k.status='待排面試';log(k,'面談沒有完成，2 天後再提醒'+(f.why?'：'+f.why:''))}toast('已更新')},'儲存')},
    fdq(){view.fq=b.dataset.v;view.fmax=30;save();render()},
    fdclr(){view.fq=view.fst=view.ftag=view.fany=view.lc=view.ls='';save();render()},
    fdmore(){view.fmax=(view.fmax||30)+30;const r=document.getElementById('fres');if(r)r.innerHTML=findRes()},
