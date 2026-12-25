@@ -17,6 +17,7 @@ const resOf=c=>c.mg?.result||ivResult(c);
 const resAll=()=>S.cands.filter(c=>(c.stage==='interview'?c.interview?.at:['offer','onboard'].includes(c.stage)||c.stage==='reject'&&['interview','offer','onboard'].includes(c.prevStage)));
 const resDue=c=>!!c.interview?.at&&c.interview.at+(dayOnly(c.interview.at)?D:0)<=Date.now();
 const resTodo=()=>resAll().filter(c=>!resOf(c)&&resDue(c));
+const resWait=()=>resAll().filter(c=>!resOf(c)); /* 選單人數：已約面談、還沒有結果的人 */
 const resT=c=>c.interview?.at||passAt(c);
 function resultPage(){const A=resAll(),G={todo:A.filter(c=>!resOf(c)&&resDue(c)),soon:A.filter(c=>!resOf(c)&&!resDue(c)),done:A.filter(resOf)},tab=G[view.rst]?view.rst:'todo';
   const L=G[tab].filter(locHit).sort((a,b)=>tab==='done'?resT(b)-resT(a):resT(a)-resT(b));

@@ -931,7 +931,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=document.qu
 const navGroups=pend=>{const P=['人選',[['find','找人'],['list','候選人'],['hist','歷史人選庫']]],roster=['roster','排班'],calls=['calls','電訪行事曆'];
   if(isMsg())return [['',[['home','首頁']]],['邀約與約時間',[['import','104 一鍵帶入'],calls,roster,['sent','發送登記']]],P,['招募方向',[['region','各地招募'],['mlog','不通過與補問']]],['紀錄與成效',[['perf','我的招募成效'],['trash','刪除紀錄']]],['設定',[['rubric','評分標準'],['tools','功能設定']]]];
   if(isHR())return [['',[['home','首頁']]],['電訪',[calls,['phone','電訪頁'],roster]],P,['招募方向',[['region','各地招募'],['mlog','不通過與補問']]],['紀錄與成效',[['perf','我的招募成效'],['trash','刪除紀錄']]],['設定',[['rubric','評分標準']]]];
-  return [['審核與面談',[['pending','待審核',pend],['confirm','待確認',cfmList().length],['result','面談結果',resTodo().length]]],['電訪',[['calls','電訪行事曆'],['review','已完成電訪'],roster]],P,['招募方向',[['region','各地招募'],['msgs','訊息'],['mlog','不通過與補問']]],['紀錄',[['log','操作紀錄'],['trash','刪除紀錄']]],['設定',[['rubric','評分標準']]]]};
+  return [['審核與面談',[['pending','待審核',pend],['confirm','待確認',cfmList().length],['result','面談結果',resWait().length]]],['電訪',[['calls','電訪行事曆'],['review','已完成電訪'],roster]],P,['招募方向',[['region','各地招募'],['msgs','訊息'],['mlog','不通過與補問']]],['紀錄',[['log','操作紀錄'],['trash','刪除紀錄']]],['設定',[['rubric','評分標準']]]]};
 /* 每組可收合，收合狀態記在這台電腦（view.ngc）；目前頁面所在的組一律展開 */
 const navGrp=(t,L,active)=>{const A=L.map(([h,l,n])=>`<a href="#${h}" class="${active===h?'on':''}" ${active===h?'aria-current="page"':''}>${l}${n?`<b>${n}</b>`:''}</a>`).join('');if(!t)return `<div class="ng">${A}</div>`;
   const n=L.reduce((a,x)=>a+(+x[2]||0),0),op=!(view.ngc||[]).includes(t)||L.some(x=>x[0]===active);return `<details class="ng" data-ng="${t}" ${op?'open':''}><summary>${t}${n?`<b>${n}</b>`:''}</summary>${A}</details>`};
@@ -1341,12 +1341,12 @@ function mlogPage(){const A=mgrMsgList(),ed=isMgr()||isAdm(),n=k=>A.filter(m=>m.
   ${rejCard()}<div class="seg" style="margin-bottom:12px">${[['','全部',A.length],['fail','不通過',n('fail')],['ask','補問',n('ask')]].map(([k,l,x])=>`<button data-a="mltab" data-v="${k}" class="${tab===k?'on':''}">${l} ${x}</button>`).join('')}</div>
   ${L.map(m=>`<article class="card mlc"><div class="row" style="gap:8px"><a href="#cand-${m.c.id}"><b>${esc(m.c.name)}</b></a><span class="pill ${m.k==='fail'?'r':'a'}">${m.kind}</span>${m.open?'<span class="pill o">等實習生回覆</span>':''}${m.back?'<span class="pill">後來改回</span>':''}<span class="small mute">${m.at?fmt(m.at):''} ${esc(m.by||'')}</span><span class="sp"></span>${ed?`<span class="mlb"><button class="s" data-a="mlogedit" data-id="${m.c.id}" data-m="${esc(m.id)}">編輯</button><button class="s" data-a="mlogdel" data-id="${m.c.id}" data-m="${esc(m.id)}" style="color:#E60012">刪除</button></span>`:''}</div>
   <p style="margin:8px 0 0;white-space:pre-wrap">${m.text?esc(m.text):'<span class="mute">沒有填原因</span>'}</p>${histList(m.edits,'修改過')}${m.reply?`<p class="small" style="margin:6px 0 0;white-space:pre-wrap"><span class="mute">實習生回覆${m.rAt?`（${fmt(m.rAt)}${m.rBy?' '+esc(m.rBy):''}）`:''}：</span>${esc(m.reply)}</p>`:''}</article>`).join('')||'<p class="mute">目前沒有紀錄。</p>'}`)}
-/* 招募方向：每次儲存在 msgs 表新增一列（kind:'goal'），只增不刪 */
-function goalLog(){const L=S.msgs.filter(x=>x.kind==='goal').sort((a,b)=>b.at-a.at),g=S.goal;if(g?.at&&!L.some(x=>x.at===g.at))L.push({id:'',text:g.text,by:g.by,at:g.at});return L.sort((a,b)=>b.at-a.at)}
+/* 招募方向：每次儲存在 msgs 表新增一列（kind:'goal'），不移除列；使用者刪除時清空內容並標 del */
+function goalLog(){const L=S.msgs.filter(x=>x.kind==='goal').sort((a,b)=>b.at-a.at),g=S.goal;if(g?.at&&!L.some(x=>x.at===g.at))L.push({id:'',text:g.text,by:g.by,at:g.at});return L.filter(x=>!x.del).sort((a,b)=>b.at-a.at)}
 function goalSave(text){const g=S.goal;if(text===(g?.text||''))return false;
   if(g?.at&&!S.msgs.some(x=>x.kind==='goal'&&x.at===g.at))S.msgs.push({id:uid('g'),kind:'goal',text:g.text,by:g.by,at:g.at});
   const at=Date.now();S.goal={text,by:me.name,at};S.msgs.push({id:uid('g'),kind:'goal',text,by:me.name,at});return true}
-const goalHist=()=>{const L=goalLog();return `<section class="card"><h2>儲存紀錄 ${L.length}</h2>${L.length?`<ol class="ghl">${L.map((x,i)=>`<li><div class="row" style="gap:8px"><span class="small mute">${fmtD(x.at)} ${fmt(x.at).slice(6)} ${esc(x.by||'')}</span>${i?'':'<span class="pill gr">目前顯示</span>'}</div><p>${x.text?esc(x.text):'<span class="mute">清空內容</span>'}</p></li>`).join('')}</ol>`:'<p class="mute" style="margin:6px 0 0">還沒有紀錄。儲存後會往下記在這裡。</p>'}</section>`};
+const goalHist=()=>{const L=goalLog();return `<section class="card"><h2>儲存紀錄</h2>${L.length?`<ol class="ghl">${L.map(x=>`<li><div class="row" style="gap:8px"><span class="small mute">${fmtD(x.at)} ${fmt(x.at).slice(6)} ${esc(x.by||'')}</span>${x.at===S.goal?.at?'<span class="pill gr">目前顯示</span>':''}<span class="sp"></span><button class="s" data-a="goaldel" data-t="${x.at}" style="color:#E60012">刪除</button></div><p>${x.text?esc(x.text):'<span class="mute">清空內容</span>'}</p></li>`).join('')}</ol>`:'<p class="mute" style="margin:6px 0 0">還沒有紀錄。儲存後會往下記在這裡。</p>'}</section>`};
 /* ---------- settings ---------- */
 function settingsInner(){return `
  <div class="grid2"><section class="card"><h2>通話腳本（依職缺類型）</h2><p class="small mute" style="margin:4px 0 8px">勾選要用的題目，箭頭調整順序。</p>
@@ -2076,6 +2076,7 @@ const resOf=c=>c.mg?.result||ivResult(c);
 const resAll=()=>S.cands.filter(c=>(c.stage==='interview'?c.interview?.at:['offer','onboard'].includes(c.stage)||c.stage==='reject'&&['interview','offer','onboard'].includes(c.prevStage)));
 const resDue=c=>!!c.interview?.at&&c.interview.at+(dayOnly(c.interview.at)?D:0)<=Date.now();
 const resTodo=()=>resAll().filter(c=>!resOf(c)&&resDue(c));
+const resWait=()=>resAll().filter(c=>!resOf(c)); /* 選單人數：已約面談、還沒有結果的人 */
 const resT=c=>c.interview?.at||passAt(c);
 function resultPage(){const A=resAll(),G={todo:A.filter(c=>!resOf(c)&&resDue(c)),soon:A.filter(c=>!resOf(c)&&!resDue(c)),done:A.filter(resOf)},tab=G[view.rst]?view.rst:'todo';
   const L=G[tab].filter(locHit).sort((a,b)=>tab==='done'?resT(b)-resT(a):resT(a)-resT(b));
@@ -2678,6 +2679,7 @@ ACT_PARTS.push(({e,b,a,c})=>({
 }));
 /* 動作表（admin）：由 29z-actions-dispatch.js 合併；b=被點的按鈕、a=動作名、c=目前候選人、e=事件 */
 ACT_PARTS.push(({e,b,a,c})=>({
+   goaldel(){const t=+b.dataset.t,x=goalLog().find(y=>y.at===t);if(!x)return;const now=t===S.goal?.at;modal('刪除儲存紀錄',`<p style="margin:0;white-space:pre-wrap">${esc(x.text.length>80?x.text.slice(0,80)+'…':x.text)||'（清空內容）'}</p><p class="small mute" style="margin:0">${now?'這是目前顯示的內容，刪除後實習生首頁也不會再顯示。':'刪除後無法復原，目前顯示的內容不變。'}</p>`,()=>{S.msgs.forEach(y=>{if(y.kind==='goal'&&y.at===t){y.del=true;y.text=''}});if(now)S.goal={text:'',by:'',at:0};save();render();toast('已刪除')},'刪除')},
    mltab(){view.mlt=b.dataset.v;render()},
    mlogedit(){const k=byId(b.dataset.id),id=b.dataset.m,m0=k&&mlogOf(k).find(x=>x.id===id);if(!m0)return;modal('編輯主管訊息｜'+k.name,`<label>內容<textarea name="t" rows="5" required>${esc(m0.text)}</textarea></label><p class="small mute" style="margin:0">改之前的內容會留在「修改過」裡。</p>`,f=>{const t=f.t.trim();if(!t){toast('內容不能空白，要移除請用刪除');return false}k.mlog=mlogOf(k);const m=k.mlog.find(x=>x.id===id);if(!m||t===m.text)return;const top=mlogLast(k,m.k)?.id===id;
      m.edits=(m.edits||[]).concat({text:m.text,at:m.eAt||m.at,by:m.eBy||m.by});m.text=t;m.eAt=Date.now();m.eBy=me.name;if(top&&m.k==='ask'&&k.review?.ask)k.review.ask=t;if(top&&m.k==='fail'&&k.reject?.reason==='主管未通過')k.reject.note=t;log(k,'主管訊息已修改：'+t.slice(0,40));save();render();toast('已更新，舊內容有留著')},'儲存')},
