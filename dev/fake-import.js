@@ -16,12 +16,14 @@ const YES = [
   ['測試七號 周雨潔', '可以，明天下午方便', cv('虛構大學 觀光系', '飯店 櫃檯 3 年：客訴處理、輪班', '服務、英文', '新竹市', '月薪 36,000'), '不好意思，臨時找到工作了，先不考慮，謝謝'],
   ['測試八號 許志明', '有興趣，請問薪資怎麼算？', cv('虛構高中', '搬家公司 司機 8 年', '大貨車駕照', '基隆市', '月薪 50,000'), ''],
 ];
+const next = () => { const d = new Date(Date.now() + 864e5); while (d.getDay() % 6 === 0) d.setDate(d.getDate() + 1); return `${d.getMonth() + 1}/${d.getDate()}（週${'日一二三四五六'[d.getDay()]}）14:00` };
 function batch(round = 1) {
   const X = (name, thread, resumeText, extra) => ({ url: '', name, job: JOB, thread, resumeUrl: resumeText ? 'https://vip.104.com.tw/fake/' + encodeURIComponent(name) : '', resumeText: resumeText || '', pr: resumeText ? 1 : 0, ...extra });
   if (round === 2) return { v: 1, bv: 6, m: 'chats', list: YES.filter(y => y[3]).map(([n, a, r, b]) => X(n, `${INV}\n對方：${a}\n${SLOT}\n對方：${b}`, r)) };
   return { v: 1, bv: 6, m: 'chats', list: [
     ...YES.map(([n, a, r]) => X(n, `${INV}\n對方：${a}`, r)),
     X('測試九號 沒有履歷', `${INV}\n對方：可以，請與我聯絡`, ''),
+    X('測試十五號 同意時間', `${INV}\n對方：可以，請問什麼時候？\n我方：請問 ${next()} 方便電話嗎？\n對方：可以，謝謝`, ''),
     X('測試十號 婉拒薪資', `${INV}\n對方：薪資和期待有落差，暫不考慮，謝謝您的邀約`, cv('虛構大學', '貿易公司 業務 4 年', '英文', '台北市', '月薪 60,000')),
     X('測試十一號 婉拒距離', `${INV}\n對方：距離太遠不方便，謝謝`, ''),
     X('測試十二號 已婉拒已回', `${INV}\n對方：目前已找到工作，不考慮了，謝謝\n我方：好的，祝您工作順利！`, ''),

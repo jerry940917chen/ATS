@@ -462,3 +462,6 @@ textarea.ref{color:#7A5A2E;background:#FFFAF2;border:1px dashed #D9A066}.refn{di
 @media(max-width:900px){.scal{grid-template-columns:38px repeat(7,minmax(0,1fr));font-size:11px}.scal .sl{font-size:11px;min-height:40px}}
 /* 手機：不接受電訪先看對話，再選原因 */
 @media(max-width:760px){.imp2.dcv .cv{order:-1;min-height:0;height:auto;max-height:38vh}}
+table.stack tr.grp td{background:#FFF3E6}
+table.imt td:last-child{width:1%;white-space:nowrap}
+@media(max-width:760px){table.imt thead{display:none}table.imt,table.imt tbody,table.imt tr{display:block}table.imt td,table.imt td:last-child{display:block;width:auto;border:0;padding:3px 12px;white-space:normal}table.imt tr{border-bottom:1px solid #E5E5E5;padding:8px 0}table.imt tr.grp{padding:0}table.imt tr.grp td{padding:10px 12px}.imp2.dcv .cv{max-height:28vh}.imp2.dcv .scal{max-height:200px}}
