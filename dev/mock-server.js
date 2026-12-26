@@ -5,6 +5,7 @@ const http = require('http'), path = require('path');
 const { WebSocketServer } = require('ws');
 const { build } = require('../build');
 const { make, profiles, PW } = require('./seed');
+const fake = require('./fake-import');
 const PORT = +process.env.PORT || 8787;
 
 // 電訪錄音（Supabase Storage 的 call-audio）：檔案放記憶體，權限與 7 天期限比照 audio.sql
@@ -68,6 +69,7 @@ const srv = http.createServer(async (req, res) => {
     if (p === '/api/ai/record' && req.method === 'POST') { const b = await body(req) || {}; return send(res, 200, { items: String(b.transcript || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 40).map((x, i) => ({ k: ['工作經歷', '業績與獎金', '薪資'][i % 3], t: '（本機模擬）整理：' + x, s: x.slice(0, 40) })) }) }
     if (p === '/api/ai/card' && req.method === 'POST') { const b = await body(req) || {}, pc = !!b.card; return send(res, 200, { v: pc ? {} : { heart: '（本機模擬）提到會主動幫客人找商品', talk: '（本機模擬）回答清楚', drive: '（本機模擬）可以接受目標' }, r: pc || !b.facts ? {} : { heart: [0], talk: [0, 1].filter(i => i < b.facts.length) }, m: pc ? {} : { exp: 'ask', car: 'ask', heart: 'yes', talk: 'yes' }, pros: ['（本機模擬）AI 推薦點' + (pc ? '（重想）' : '')], cons: ['（本機模擬）AI 疑慮點'] }) }
     if (p.startsWith('/api/ai/')) return send(res, 503, { error: '本機模擬環境沒有這項 AI 功能，請用真的 server/server.js 測' });
+    if (p === '/dev/import') { res.writeHead(302, { location: '/#imp=' + fake.encode(fake.batch(+u.searchParams.get('r') || 1)), 'cache-control': 'no-store' }); return res.end() }   // 假裝按了書籤
     if (p === '/dev/reset') { reset(); return send(res, 200, { ok: true, msg: '假資料已還原' }) }
     if (p === '/auth/v1/token') {
       const b = await body(req);

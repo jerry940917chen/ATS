@@ -63,7 +63,7 @@ function stagePanel(c){const s=c.stage;
 function detail(id){const c=byId(id);if(!c)return shell('list','<p>找不到此候選人。<a href="#list">回列表</a></p>');
   if(!isHR())return mgrDetail(c);
   const steps=FLOW.map(s=>`<span class="${c.stage===s?'c':c.reached.includes(s)?'d':''}">${SL[s]}</span>`).join('')+(c.stage==='reject'?'<span class="c">歷史人選</span>':'');
-  const ho=c.handoff&&!c.handoff.ack&&c.handoff.to===me.id?`<div class="banner"><b>交接：</b>${esc(UN(c.handoff.from))} 交給你｜${esc(c.handoff.note)} <button class="s" data-a="ack">知道了</button></div>`:'';
+  const ho=hoOpen(c)&&c.handoff.to===me.id?`<div class="banner"><b>交接：</b>${esc(UN(c.handoff.from))} 交給你｜${esc(c.handoff.note)} <button class="s" data-a="ack">知道了</button></div>`:'';
   return shell('list',`<p style="margin:0 0 10px"><a href="#list">← 候選人列表</a></p>
   <div class="det"><div>${roBar(c)}${ho}
   <section class="card"><div class="row"><h1>${esc(c.name)}</h1>${locPick(c)}<span class="sp"></span>

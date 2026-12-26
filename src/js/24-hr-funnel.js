@@ -11,7 +11,7 @@ function myFunnel(){const R=['invite','phone','interview','offer','onboard'],rk=
   ${col('③ 最後錄取',offer,'人錄取',[['面試中',iv],['已報到',onb+'（'+pc(onb,offer)+'）'],['面試後未錄用',rejIv],['邀約到錄取',pc(offer,tot)]])}</div></section>`}
 /* 實習生的待辦：首頁與右上角鈴鐺共用。每筆是 [順序, 顏色, 標題, 人選, 說明, 連結, 時間] */
 function hrTodo(){const now=Date.now(),msg=isMsg(),mine=S.cands.filter(c=>c.owner===me.id&&c.stage!=='reject'),T=[];
-  S.cands.filter(c=>c.handoff&&c.handoff.to===me.id&&!c.handoff.ack).forEach(c=>T.push([0,'r','交接給我',c,UN(c.handoff.from)+'：'+c.handoff.note,'',c.handoff.t]));
+  S.cands.filter(c=>hoOpen(c)&&c.handoff.to===me.id).forEach(c=>T.push([0,'r','交接給我',c,UN(c.handoff.from)+'：'+c.handoff.note,'',c.handoff.t]));
   mine.filter(c=>c.callback&&c.callback<=now+4*H&&(msg?c.stage==='invite':c.stage==='phone')).forEach(c=>T.push([c.callback<=now?1:2,c.callback<=now?'r':'a',c.callback<=now?'回撥已到期':'即將回撥',c,fmt(c.callback),'',c.callback]));
   if(!msg){
     mine.filter(c=>c.review?.state==='followup').forEach(c=>T.push([1,'r','主管補問',c,c.review.ask||'','',c.review.sentAt]));

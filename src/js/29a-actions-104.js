@@ -20,6 +20,8 @@ ACT_PARTS.push(({e,b,a,c})=>({
      save();toast('已設定，到期會出現在首頁待辦');hlp={msg:'',name:'',res:null,err:'',busy:false,slots:[]};render()},
    impkeep(){impKeep.add(b.dataset.n);render()},
    impend(){const x=impData()?.list[+b.dataset.i],e=x&&impFind(x);if(!e)return;e.endSeen=impKey(x);impHist(e,x);log(e,'結束後又傳訊息，維持結束');save();render();toast('維持結束，沒有新訊息就不會再出現')},
+   /* 對方已經同意時間：沒有建檔的先建檔，再開登記視窗帶入那個時段 */
+   impbook(){const x=impData()?.list[+b.dataset.i];if(!x)return;const at=impPicked(impFind(x),x),cl=impCls.res?.[+b.dataset.i]||{},e=impMake(x,{m:'resp'},false);if(!e)return;const t=at||inferSlot(cl.agreed||chatLastTheirs(x.full)||x.snippet,allFree())?.t||allFree()[0]||Date.now()+D;save();openBook(t,e.id,'104 訊息約定')},
    impclear(){impKeep.clear();try{sessionStorage.removeItem('tlw-imp')}catch(e){}render()},
    impgo(){const d=impData();if(!d)return;const ix=[...document.querySelectorAll('[data-imp]:checked')].map(e=>+e.dataset.imp);if(!ix.length)return toast('請先勾選要帶入的人');let n=0,u=0;ix.forEach(i=>{const x=d.list[i],ex=impFind(x),ct=d.m==='resp'?impK[i]:0;if(ct===1||ct===5)return;const cl=impCls.res?.[i];if(ct===3){impMake(x,d,true);return}const e2=impMake(x,d,false);if(e2&&ct===2&&cl?.prefer)e2.prefer=cl.prefer;ex?u++:n++});
      try{sessionStorage.removeItem('tlw-imp')}catch(e){}save();toast(`已建立 ${n} 位${u?`，${u} 位已在系統（已補履歷連結）`:''}`);location.hash='list'},
@@ -32,7 +34,7 @@ ACT_PARTS.push(({e,b,a,c})=>({
      const mk=ts=>ts.length===1?`${nm} 您好，感謝您的回覆！想請問 ${L(ts[0])} 方便進行約 15 分鐘的電話訪談嗎？若不方便，也請告訴我們您方便的時間，期待您的回覆，謝謝！`:`${nm} 您好，感謝您的回覆！想與您進行約 15 分鐘的電話訪談，預計安排在以下時段：\n${ts.map((t,i)=>`${i+1}. ${L(t)}`).join('\n')||'（請先選時段）'}\n請問以上時段有哪個不方便嗎？若都方便，我們會先安排第 1 個時段；若有不方便或想調整，也請告訴我們您方便的時間，謝謝！`;
      const c0=e||{id:'imp'+ix,name:nm,prefer:cl.prefer,lastReply:{text:x.snippet}};if(!e)c0.prefer=cl.prefer;
      const kc=window.__amMode?0:impK[ix],cat=kc===3||kc===4?kc:cl.cat===3||cl.cat===4?cl.cat:2,taken=takenSet(c0.id),pool=allFree().filter(t=>t<Date.now()+7*864e5);
-     window.__impIx=ix;window.__impMk=mk;window.__impSel=cat===2&&!cl.human?assignSlots(c0,1).slice():[];window.__impAuto=cat===2&&!cl.human;window.__impSlotChip=window.__impAuto;hlp.amS=hlp.amS||{};if(cat===2)hlp.amS['imp'+ix]=window.__impSel.slice();
+     window.__impIx=ix;window.__impMk=mk;window.__impSel=cat===2&&!cl.human?assignSlots(c0,1).slice():[];window.__impAuto=cat===2&&!cl.human;window.__impSlotChip=window.__impAuto;hlp.amS=hlp.amS||{};if(cat===2)hlp.amS['imp'+ix]=window.__impSel.slice();else delete hlp.amS['imp'+ix];
      window.__impSug=[];const add=(l,tx,hi)=>{window.__impSug.push(tx);return `<option value="${window.__impSug.length-1}">${hi?'★ ':''}${esc(l)}</option>`};
      let chips='',first='';
      if(cat===3){first=cl.reply||fill((T.find(t=>/^6/.test(t.name))||{}).text)||'';chips+=add('AI 禮貌回覆',first,1);const t5=T.find(t=>/^5/.test(t.name));if(t5)chips+=add('詢問婉拒原因',fill(t5.text));const t6=T.find(t=>/^6/.test(t.name));if(t6)chips+=add('婉拒後回覆',fill(t6.text))}
@@ -51,9 +53,9 @@ ACT_PARTS.push(({e,b,a,c})=>({
      else cp().then(()=>toast('已複製，請到 104 貼上'),()=>toast('請手動複製'))},
    chatcopy(){navigator.clipboard.writeText(val('f-chat')).then(()=>toast('已複製'),()=>toast('無法自動複製，請手動選取'))},
    impsent(){const d=window.__amMode?{list:[window.__amx]}:impData();if(!d)return;const ix=+b.dataset.i,x=d.list[ix],cat=(!window.__amMode&&impK[ix]===3)||(window.__amMode?window.__amcl:(impCls.res?.[ix]||{})).cat===3?3:2;
-     modal('確認已送出',`<p>你已經在 104 按下「傳送訊息」，把這則訊息送給「${esc(x.name)}」了嗎？</p><p class="small mute">確認後系統會記錄為「${cat===3?'訊息婉拒':'已傳時段，待對方回覆'}」，並從這份清單移除。還沒按傳送請先取消。</p>`,()=>{recSent(x,cat,['imp'+ix]);impCls={sig:'',busy:false,res:{},err:''}},'確認已送出')},
+     modal('確認已送出',`<p>你已經在 104 按下「傳送訊息」，把這則訊息送給「${esc(x.name)}」了嗎？</p><p class="small mute">${!window.__amMode&&impK[ix]===4?'確認後會記錄已傳訊息，請再按「登記電訪」。':`確認後系統會記錄為「${cat===3?'訊息婉拒':'已傳時段，待對方回覆'}」，並從這份清單移除。`}還沒按傳送請先取消。</p>`,()=>{recSent(x,cat,['imp'+ix]);impCls={sig:'',busy:false,res:{},err:''}},'確認已送出')},
    impcopy(){const t=document.querySelector('[data-impr="'+b.dataset.i+'"]');if(t)navigator.clipboard.writeText(t.value).then(()=>toast('已複製，貼到 104 回覆即可'),()=>toast('無法自動複製，請手動選取'))},
-   impreclass(){const d=impData();if(d){impCls={sig:'',busy:false,res:{},err:''};render()}},
+   impreclass(){const d=impData();if(d){impCC.clear();impCls={sig:'',busy:false,res:{},err:''};render()}},
    impdecl(){const d=impData();if(!d)return;const ix=[...document.querySelectorAll('[data-imp]:checked')].map(e=>+e.dataset.imp);if(!ix.length)return toast('請先勾選');ix.forEach(i=>impMake(d.list[i],d,true));
      try{sessionStorage.removeItem('tlw-imp')}catch(e){}save();toast(`已登記 ${ix.length} 位訊息婉拒`);location.hash='list'},
    async aicheck(){await aiCheck();render();toast(aiInfo.ok?'已連到 AI 後端':'還是連不到，請確認後端已啟動')},

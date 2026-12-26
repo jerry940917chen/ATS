@@ -27,7 +27,7 @@ function rowOf(c,n){const a=c.callAppt,s=c.summary,r=c.review,A=ansOf(c);
    ...ANS_KEYS.map(k=>A[k]||''),
    s?.rec||'',s?.comment||'',s?.todo||'',[c.note,r?.note?'給店長：'+r.note:''].filter(Boolean).join('\n'),
    c.mg?.nextAct||nextAct(c),c.interview?.store||'',xd(c.interview?.at),c.mg?.result||ivResult(c),c.reject?.hrCat||'',xdd(c.mg?.start||c.onboard?.start||c.offer?.start),c.stay90||'',c.via||'',xdd(c.firstReply),
-   xdd(a?.t),xdd(a?.doneAt||s?.at),xdd(r?.sentAt),c.owner?UN(c.owner):'',xdd(c.callback),(r?.state==='followup'?'店長補問：'+r.ask:'')||(c.handoff&&!c.handoff.ack?'交接：'+c.handoff.note:''),c.id104||'','','']}
+   xdd(a?.t),xdd(a?.doneAt||s?.at),xdd(r?.sentAt),c.owner?UN(c.owner):'',xdd(c.callback),(r?.state==='followup'?'店長補問：'+r.ask:'')||(hoOpen(c)?'交接：'+c.handoff.note:''),c.id104||'','','']}
 const DT_COLS=[2,11,39,42,45,46,47,48,50],DTM_COLS=[11,39];
 function candSheet(wb,name,list,title){const ws=wb.addWorksheet(name,{views:[{state:'frozen',xSplit:4,ySplit:4}]});
   BK_W.forEach((w,i)=>ws.getColumn(i+1).width=w);

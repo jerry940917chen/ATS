@@ -6,7 +6,7 @@ function home(){
   const now=Date.now();
   const mine=S.cands.filter(c=>c.owner===me.id&&c.stage!=='reject');
   const T=[];
-  S.cands.filter(c=>c.handoff&&c.handoff.to===me.id&&!c.handoff.ack).forEach(c=>T.push([0,'r','交接給我',c,`${UN(c.handoff.from)}：${c.handoff.note}`]));
+  S.cands.filter(c=>hoOpen(c)&&c.handoff.to===me.id).forEach(c=>T.push([0,'r','交接給我',c,`${UN(c.handoff.from)}：${c.handoff.note}`]));
   mine.filter(c=>c.callback&&c.callback<=now+4*H&&(isMsg()?c.stage==='invite':c.stage==='phone')).forEach(c=>T.push([c.callback<=now?1:2,c.callback<=now?'r':'a',c.callback<=now?'回撥已到期':'即將回撥',c,fmt(c.callback)]));
   if(!isMsg())S.cands.filter(c=>c.callAppt&&c.callAppt.confirmed!==false&&!c.callAppt.done&&c.callAppt.hr===me.id&&c.stage!=='reject'&&c.callAppt.at<dayStart(now)+D).forEach(c=>T.push([c.callAppt.at<=now?0:1,c.callAppt.at<=now?'r':'a',c.callAppt.at<=now?'電訪時間已到':'今日電訪',c,fmt(c.callAppt.at)+(c.callAppt.note?'｜'+c.callAppt.note:''),'#phone-'+c.id]));
   if(isMsg())S.cands.filter(c=>c.callAppt&&c.callAppt.confirmed===false&&!c.callAppt.done&&c.stage!=='reject'&&(c.callAppt.by===me.id||c.owner===me.id)).forEach(c=>T.push([c.callAppt.at-now<D?1:3,c.callAppt.at-now<D?'r':'a','追蹤電訪是否約成',c,fmt(c.callAppt.at)+'｜暫定，待對方在 104 確認','#cand-'+c.id]));

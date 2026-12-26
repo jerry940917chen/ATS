@@ -1,5 +1,7 @@
 /* ---------- 電訪只有負責的人能改：其他實習生只能看（主管不受影響） ---------- */
 /* 負責人＝電訪撥打人；之後有交班或接手，以接手的人為準；還沒預約的電訪看負責人 */
+/* 交接提醒：電訪打完、送審或結束後就不用再提醒 */
+const hoOpen=c=>!!c.handoff&&!c.handoff.ack&&['invite','phone'].includes(c.stage)&&!c.review&&!c.callAppt?.done&&!c.callAppt?.conn;
 const callHr=c=>{const a=c.callAppt,h=c.handoff;return a?(h&&h.to===c.owner&&h.t>(a.t||0)?c.owner:a.hr):c.stage==='phone'?c.owner:''};
 const ro=c=>{if(!c||!isHR())return false;const h=callHr(c);return !!h&&h!==me.id};
 const roMsg=c=>`這是 ${UN(callHr(c))} 的電訪，你只能看`;
