@@ -14,16 +14,29 @@ function req(url,{method='GET',headers={},body,insecure=false,timeout=ON_VERCEL?
   const r=lib.request(u,{method,headers,rejectUnauthorized:!insecure,timeout},x=>{let s='';x.setEncoding('utf8');x.on('data',d=>s+=d);x.on('end',()=>res({status:x.statusCode,text:s}))});
   r.on('timeout',()=>r.destroy(new Error('逾時')));r.on('error',rej);if(body)r.write(body);r.end()})}
 
-async function llm(system,user,maxTokens=2048){
-  let last;for(let i=0;i<3;i++){try{return await llm1(system,user,maxTokens)}catch(e){last=e;const retry=e.retry||/逾時|ECONNRESET|socket hang up|ETIMEDOUT|EAI_AGAIN/.test(e.message);if(!retry||i===2)throw e;await new Promise(r=>setTimeout(r,800*(i+1)))}}throw last}
-async function llm1(system,user,maxTokens=2048){
+/* 一次 AI 呼叫的總時間：Vercel 函式 60 秒就會被砍，留 5 秒收尾 */
+const BUDGET=ON_VERCEL?55000:600000;
+async function llm(system,user,maxTokens=2048,{schema,end=Date.now()+BUDGET}={}){
+  let last;for(let i=0;i<3;i++){try{return await llm1(system,user,maxTokens,schema,end)}catch(e){last=e;const retry=e.retry||/逾時|ECONNRESET|socket hang up|ETIMEDOUT|EAI_AGAIN/.test(e.message);if(!retry||i===2||end-Date.now()<12000)throw e;await new Promise(r=>setTimeout(r,800*(i+1)))}}throw last}
+/* Claude 會先思考再作答，思考的字數也算在 max_tokens 裡：額度只照答案長度抓，答案就會被截斷。
+   所以額度另外加思考的空間（上限而已，沒用到不收費），並把思考程度調低；較舊的模型不認得 output_config 時自動拿掉 */
+let ocOff=false;
+async function llm1(system,user,maxTokens,schema,end){
   if(!CFG.key)throw Object.assign(new Error(PROVIDER==='anthropic'?'後端沒有設定 ANTHROPIC_API_KEY':'後端沒有設定 LLM_API_KEY'),{code:503});
-  const body=JSON.stringify({model:CFG.model,max_tokens:maxTokens,system,messages:[{role:'user',content:user}]});
-  const r=await req(CFG.base.replace(/\/+$/,'')+'/v1/messages',{method:'POST',insecure:CFG.insecure,body,headers:{'content-type':'application/json','anthropic-version':'2023-06-01','x-api-key':CFG.key,'authorization':'Bearer '+CFG.key,'content-length':Buffer.byteLength(body)}});
+  const an=PROVIDER==='anthropic',oc=an&&!ocOff;
+  const body=JSON.stringify({model:CFG.model,max_tokens:an?Math.min(32000,maxTokens*2+4000):maxTokens,system,...(oc?{output_config:{effort:'low',...(schema?{format:{type:'json_schema',schema}}:{})}}:{}),messages:[{role:'user',content:user}]});
+  const r=await req(CFG.base.replace(/\/+$/,'')+'/v1/messages',{method:'POST',insecure:CFG.insecure,body,timeout:ON_VERCEL?Math.max(3000,end-Date.now()):120000,headers:{'content-type':'application/json','anthropic-version':'2023-06-01','x-api-key':CFG.key,'authorization':'Bearer '+CFG.key,'content-length':Buffer.byteLength(body)}});
   if(r.status===404&&PROVIDER==='lab')throw Object.assign(new Error('lab 回 404：金鑰錯誤或已失效（此伺服器不會區分），請向管理員確認'),{code:502});
-  if(r.status>=300){let m=r.text.slice(0,200);try{m=JSON.parse(r.text).error?.message||m}catch(e){}throw Object.assign(new Error(`模型服務回 ${r.status}：${m}`),{code:502,retry:r.status===429||r.status>=500})}
-  const j=JSON.parse(r.text);{const u=als.getStore();if(u&&j.usage){u.in+=j.usage.input_tokens||0;u.out+=j.usage.output_tokens||0}}return (j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('')}
-async function llmJson(sys,user,max){let last;for(let i=0;i<2;i++){try{return parseJson(await llm(sys,user,max))}catch(e){last=e;if(!(e instanceof SyntaxError)&&e.message!=='模型沒有回傳 JSON')throw e}}throw Object.assign(new Error('AI 回傳格式不正確，請再按一次'),{code:502})}
+  if(r.status>=300){let m=r.text.slice(0,200);try{m=JSON.parse(r.text).error?.message||m}catch(e){}
+    if(oc&&r.status===400&&/output_config|effort|schema|format/i.test(m)){ocOff=true;console.error('模型不支援 output_config，改用一般呼叫：'+m);return llm1(system,user,maxTokens,schema,end)}
+    throw Object.assign(new Error(`模型服務回 ${r.status}：${m}`),{code:502,retry:r.status===429||r.status>=500})}
+  const j=JSON.parse(r.text);{const u=als.getStore();if(u&&j.usage){u.in+=j.usage.input_tokens||0;u.out+=j.usage.output_tokens||0}}
+  if(j.stop_reason==='refusal')throw Object.assign(new Error('AI 拒絕處理這份內容'),{code:502});
+  return {text:(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''),stop:j.stop_reason||'',out:j.usage?.output_tokens||0}}
+async function llmJson(sys,user,max,schema){const end=Date.now()+BUDGET;let cut=false;
+  for(let i=0;i<2;i++){if(i&&end-Date.now()<12000)break;const r=await llm(sys,user,max,{schema,end});
+    try{return parseJson(r.text)}catch(e){cut=r.stop==='max_tokens';console.error(`AI 回傳不是完整 JSON：stop=${r.stop} out=${r.out} len=${r.text.length}`);/* 只記長度，不記內容（有個資） */if(cut)max*=2}}
+  throw Object.assign(new Error(cut?'AI 回覆太長被截斷，請再按一次':'AI 回傳格式不正確，請再按一次'),{code:502})}
 function parseJson(t){t=String(t).replace(/<think>[\s\S]*?<\/think>/g,'').trim();const m=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(m)t=m[1].trim();
   const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw Object.assign(new Error('模型沒有回傳 JSON'),{code:502});const j=t.slice(a,b+1);try{return JSON.parse(j)}catch(e){const k=j.lastIndexOf('},');if(k>0){try{return JSON.parse(j.slice(0,k+1)+']}')}catch(_){}}throw e}}
 
@@ -53,15 +66,17 @@ async function aiReply({message,slots,name}){
   let rd=String(out.recontactDate||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(rd))rd='';
   let human=!!out.needHuman||['other_time','question','unclear'].includes(intent)||(intent==='later'&&!rd)||(intent==='pick'&&!picked);
   return {intent,reply:human?'':String(out.reply||'').slice(0,1200),pickedSlot:picked,recontactDate:rd,needHuman:human,reason:String(out.reason||'').slice(0,300)}}
+const CLS_SCHEMA=(()=>{const s={type:'string'},p={i:{type:'integer'},cat:{type:'integer',enum:[2,3,4]},ta:s,bg:s,reason:s,human:{type:'boolean'},humanNote:s,prefer:s,agreed:s,reply:s};
+  return {type:'object',additionalProperties:false,required:['items'],properties:{items:{type:'array',items:{type:'object',additionalProperties:false,required:Object.keys(p),properties:p}}}}})();
 async function aiClassify({items}){
   const sys='你是特力屋「管家」招募的訊息班助理。每筆資料是 104 上一位應徵者與我們的整段聯絡訊息（最新在前或在後皆可）。請判斷目前狀況 cat，只能是：'
    +'2＝待給時段：對方願意／可以電訪（可能附上方便的時段偏好），或是只有我方提出電訪邀請／時間、對方尚未回覆確認，都還沒敲定；3＝對方回覆不能電訪、無意願或暫時不方便；4＝雙方已敲定具體日期與時間（對方選了我們提供的時段或明確確認）。cat 只能是 2、3、4，不要用 1。判斷以「對方最後一則」為準：若對方沒有同意電訪，而是客套收尾（如「謝謝您的邀約，祝您找人順利」「目前暫不考慮」）、說明薪資期待或條件不符、已有工作、不轉職，一律是 3，不要因為對話裡出現我方的時段就判 2。'
    +'prefer：cat 2 時用一句話摘要對方的時間偏好（例：平日晚上、週三下午），沒有就留空。agreed：cat 4 時填對方確認的時間原文，否則留空。'
    +'reply：只有 cat 3 才寫，一則可直接貼回 104 的禮貌回覆（80 字內、親切、感謝、保留之後有機會再聯絡，不要承諾薪資福利），其他留空。reason：一句話說明判斷依據。human：對方若提出需要人工個別回答的問題（薪資、福利、地點、職務細節、其他特殊狀況），設 true，humanNote 用一句話寫出對方問了什麼；一般的約時間、婉拒不用設。'+RULES
    +'ta：依對話判斷應徵者最像哪個族群，只能填 1 門市服務／2 業務／3 居家產業／4 重返職場／5 修繕愛好者／6 應屆生／其他，看不出來填空字串。bg：一句話（30 字內）背景，例：前家電賣場銷售 3 年、目前待業；對話沒提就留空，不要編造。'
-   +'輸出格式：{"items":[{"i":0,"cat":1,"ta":"","bg":"","reason":"","human":false,"humanNote":"","prefer":"","agreed":"","reply":""}]}，i 要對應輸入的 i。';
+   +'輸出格式：{"items":[{"i":0,"cat":2,"ta":"","bg":"","reason":"","human":false,"humanNote":"","prefer":"","agreed":"","reply":""}]}，i 要對應輸入的 i。';
   const list=(items||[]).slice(0,40).map(x=>({i:x.i,姓名:String(x.name||'').slice(0,30),進度:String(x.progress||'').slice(0,20),聯絡訊息:String(x.text||'').slice(0,3500)}));
-  const out=await llmJson(sys,JSON.stringify({今天:new Date().toISOString().slice(0,10),應徵者:list}),Math.min(8000,400*list.length+400));
+  const out=await llmJson(sys,JSON.stringify({今天:new Date().toISOString().slice(0,10),應徵者:list}),Math.min(8000,500*list.length+500),CLS_SCHEMA);
   const r=(Array.isArray(out.items)?out.items:[]).map(x=>({i:+x.i,cat:[2,3,4].includes(+x.cat)?+x.cat:(+x.cat===1?2:0),reason:String(x.reason||'').slice(0,200),prefer:String(x.prefer||'').slice(0,60),agreed:String(x.agreed||'').slice(0,60),human:!!x.human,humanNote:String(x.humanNote||'').slice(0,120),reply:+x.cat===3?String(x.reply||'').slice(0,600):'',ta:String(x.ta||'').slice(0,12),bg:String(x.bg||'').slice(0,60)}));
   return {items:r}}
 /* ---------- 履歷預審＋追問、面試題、退件分析、週報：都只給建議，不改候選人狀態 ---------- */
