@@ -47,6 +47,14 @@ const NOISE=/\/api\/ai\/|ERR_CONNECTION_REFUSED|Failed to load resource/;
     await mp.evaluate(()=>{location.hash='list'});const kc=mp.locator('.col[data-drop=invite] .kc').first(),kn=await kc.locator('.mgo').innerText();await kc.dragTo(mp.locator('.col[data-drop=phone] h3'),{sourcePosition:{x:25,y:15}});
     const inP=mp.locator('.col[data-drop=phone] .kc',{hasText:kn}),moved=await inP.waitFor({timeout:4000}).then(()=>true,()=>false);await mp.click('#kbs button',{timeout:4000}).catch(()=>{});await mp.waitForTimeout(300);
     done('看板拖曳與復原',moved&&await inP.count()===0&&!mp.errs.length,kn);
+    // 備份匯出：主管可以下載，檔案是真的 xlsx 且候選人紀錄有資料；總監沒有按鈕
+    {const bm=await login('測試主管',false);await bm.locator('[data-a=backup]').first().evaluate(e=>e.click());await bm.waitForSelector('[data-a=bkdl]');
+      const warn=await bm.locator('.banner:has-text("個資")').count();
+      const [bd]=await Promise.all([bm.waitForEvent('download'),bm.click('[data-a=bkdl]')]);const bp=await bd.path(),bbuf=require('fs').readFileSync(bp);
+      const EX=require('exceljs'),wb=new EX.Workbook();await wb.xlsx.load(bbuf);const ws=wb.getWorksheet('1 候選人紀錄');
+      done('備份匯出',warn===1&&bbuf.subarray(0,2).toString()==='PK'&&/\.xlsx$/.test(bd.suggestedFilename())&&!!ws&&ws.actualRowCount>5&&!bm.errs.length,JSON.stringify([warn,bd.suggestedFilename(),ws&&ws.actualRowCount,bm.errs]));
+      const bdr=await login('測試總監',false);let got=false;bdr.on('download',()=>got=true);await bdr.evaluate(()=>{const x=document.createElement('button');x.dataset.a='bkdl';x.id='fake-bk';document.body.appendChild(x)});await bdr.click('#fake-bk');await bdr.waitForTimeout(1500);
+      done('總監沒有備份按鈕，硬點也下載不了',await bdr.locator('[data-a=backup]').count()===0&&!got&&!bdr.errs.length,String(got))}
     await b.close();
   }finally{stop()}
   process.exit(bad?1:0);
