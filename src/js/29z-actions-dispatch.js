@@ -11,7 +11,6 @@ document.addEventListener('toggle',e=>{if(e.target.id==='setdet')view.setOpen=e.
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='f-pw')document.querySelector('[data-a=dologin]')?.click()});
 document.addEventListener('change',e=>{const t=e.target;const c=cur();
   if(t.dataset.declcat){const k=byId(t.dataset.declcat);if(k){k.reject=k.reject||{reason:'訊息婉拒',note:'',cat:'',hrCat:''};k.reject.cat=t.value;save();render()}return}
-  if(t.id==='f-sug'){const v=window.__impSug&&window.__impSug[+t.value],ta=document.getElementById('f-chat');if(ta&&v!=null){ta.value=v;window.__impAuto=!!window.__impSlotChip&&+t.value===0}return}
   if(t.id==='f-who'){document.getElementById('f-acctw').style.display=t.value?'none':'';return}
   if(t.id==='f-lwho'){view.lw=t.value;view.lmax=100;render();return}
   if(t.id==='f-trf'){const f=t.files[0];if(f)f.text().then(x=>{document.getElementById('f-tr').value=x.replace(/^\d+\s*$/gm,'').replace(/^[\d:.,]+\s*-->.*$/gm,'').replace(/^WEBVTT.*$/gm,'').replace(/\n{2,}/g,'\n').trim();toast('已讀入逐字稿，請按「AI 填入各題」')});return}

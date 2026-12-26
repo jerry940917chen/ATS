@@ -24,6 +24,7 @@ function callBox(c){const a=c.callAppt,n=(c.phone||'').replace(/[^\d+]/g,''),ten
   return `<section class="card cbx">${c.review?.state==='followup'?`<div class="banner r" style="margin:0 0 12px"><b>主管補問：</b>${esc(c.review.ask)}</div>`:''}
   <div class="row"><h2><a href="#cand-${c.id}" title="開啟候選人頁面">${esc(c.name)}</a></h2><span class="pill ${st[1]}">${st[0]}</span><span class="small mute">${esc(c.jobType)}${a?`｜${fmt(a.at)}｜${esc(UN(a.hr))}`:''}</span><span class="sp"></span>${resBtn(c)}${resUrlBtn(c)}</div>
   <div class="row cbm">${n?`<a class="tel" href="tel:${n}">${esc(c.phone)}</a>`:'<input data-f="phone" inputmode="tel" aria-label="電話" placeholder="填電話">'}<button class="p" data-a="callres" data-v="接通" ${tent?'disabled':''}>已接通</button><button data-a="callres" data-v="未接" ${tent?'disabled':''}>未接</button><span class="cbrow"><label class="small mute" for="f-cb">回撥</label><input type="datetime-local" id="f-cb" value="${c.callback?toLocalInput(c.callback):''}"><button class="s" data-a="setcb">設定</button>${c.callback?'<button class="s" data-a="clrcb">清除</button>':''}</span></div>
+  ${tplCall(c)}
   ${tent?`<div class="banner" style="margin:10px 0 0">對方還沒確認這個時間，先不要撥打。<button class="s" data-a="apconfirm" data-id="${c.id}">對方已確認</button></div>`:''}
   ${c.callback&&c.callback<=Date.now()?`<p class="small" style="margin:8px 0 0"><span class="pill r">回撥已到期</span> ${fmt(c.callback)}</p>`:''}
   ${c.pre||a?.note?`<p class="cbn">${esc([c.pre,a?.note].filter(Boolean).join('\n'))}</p>`:''}
