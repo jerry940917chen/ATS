@@ -47,7 +47,7 @@ const srv = http.createServer(async (req, res) => {
       const b = await body(req) || {};
       return send(res, 200, { items: (b.items || []).map(x => {
         const t = String(x.text || ''), last = (t.split('\n').filter(l => /^對方：/.test(l)).pop() || t);
-        const no = /暫不考慮|不考慮|婉拒|祝您找人順利|謝謝您的邀約|不方便|沒辦法|不用了/.test(last);
+        const no = /暫不考慮|不考慮|婉拒|祝您找人順利|謝謝您的邀約|不方便|沒辦法|不用了/.test(last) && !/改|時段|時間/.test(last);
         return { i: x.i, cat: no ? 3 : 2, reason: '（本機模擬）', prefer: '', agreed: '', human: false, humanNote: '', reply: no ? '您好，謝謝您撥空回覆，祝您接下來求職順利，也希望未來有機會再與您交流！' : '' };
       }) });
     }

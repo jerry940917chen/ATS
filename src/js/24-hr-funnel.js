@@ -6,7 +6,7 @@ function myFunnel(){const R=['invite','phone','interview','offer','onboard'],rk=
   const iv=n(c=>c.stage==='interview'),offer=n(c=>rk(c)>=3),onb=n(c=>rk(c)>=4),rejIv=n(c=>c.stage==='reject'&&rk(c)>=2);
   const col=(t,big,bl,rows)=>`<div style="flex:1;min-width:230px"><div class="mute small">${t}</div><div style="display:flex;align-items:baseline;gap:8px;margin:4px 0 8px"><b style="font-size:34px;line-height:1">${big}</b><span class="small mute">${bl}</span></div>${rows.map(([a,b])=>`<div class="row small" style="justify-content:space-between;padding:3px 0;border-top:1px solid var(--line)"><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
   return `<section class="card"><div class="row"><h2>訊息班成效</h2><span class="small mute">分母＝你在發送登記記的傳送數（沒登記就用系統內的人數）</span></div><div style="display:flex;gap:28px;flex-wrap:wrap;margin-top:8px">
-  ${col('① 電訪邀約',tot,'則已傳訊息',[['成功約到電訪（對方同意並已安排）',appt+'（'+pc(appt,tot)+'）'],['有意願、待安排時間',wantN],['不能電訪',decl+'（'+pc(decl,tot)+'）'],['尚未回覆',Math.max(0,tot-appt-wantN-decl)]])}
+  ${col('① 電訪邀約',tot,'則已傳訊息',[['成功約到電訪（對方同意並已安排）',appt+'（'+pc(appt,tot)+'）'],['有意願、待安排時間',wantN],['不接受電訪',decl+'（'+pc(decl,tot)+'）'],['尚未回覆',Math.max(0,tot-appt-wantN-decl)]])}
   ${col('② 電訪後情況',called,'人已電訪',[['進面試',toIv+'（'+pc(toIv,called)+'）'],['電訪後未錄用',rejPh],['電訪中／待結果',wait]])}
   ${col('③ 最後錄取',offer,'人錄取',[['面試中',iv],['已報到',onb+'（'+pc(onb,offer)+'）'],['面試後未錄用',rejIv],['邀約到錄取',pc(offer,tot)]])}</div></section>`}
 /* 實習生的待辦：首頁與右上角鈴鐺共用。每筆是 [順序, 顏色, 標題, 人選, 說明, 連結, 時間] */
@@ -23,7 +23,7 @@ function hrTodo(){const now=Date.now(),msg=isMsg(),mine=S.cands.filter(c=>c.owne
   let trk=[];
   if(msg){S.cands.filter(c=>c.stage==='invite').forEach(c=>{const a=c.callAppt;
     if(a&&a.confirmed===false&&!a.done)trk.push([2,'a','暫定、待對方確認',c,fmt(a.at),'#calls',a.at]);
-    else if(!a&&c.intent==='yes'&&!c.amSkip){if(c.replyTime&&!c.sentSlotsAt)trk.push([0,'gr','對方已回時間、待安排',c,'','#import',c.contactAt]);else if(c.sentSlotsAt)trk.push([1,'a','已傳時段、待對方回覆',c,fmt(c.sentSlotsAt),'#import',c.sentSlotsAt]);else trk.push([0,'o','有意願、待傳時段',c,'','#import',c.contactAt])}});
+    else if(!a&&c.intent==='yes'&&!c.amSkip){if(c.lastReply)trk.push([0,'gr',amDecl(c)?'不接受電訪、待禮貌回覆':'待確認：對方已回覆',c,'','#import',c.contactAt]);else if(c.sentSlotsAt)trk.push([1,'a','等對方回',c,fmt(c.sentSlotsAt),'#import',c.sentSlotsAt]);else trk.push([0,'o','待確認：待給時段',c,'','#import',c.contactAt])}});
     trk.sort((a,b)=>a[0]-b[0])}
   T.sort((x,y)=>x[0]-y[0]);
   return {T,trk}}

@@ -15,13 +15,13 @@ const DAY=n=>{const d=new Date(Date.now()+n*864e5);return d.getFullYear()+'-'+St
  /* ---- 訊息班：按書籤 → 給時段 ---- */
  const imp=async r=>{const y=watch(await z.context().newPage(),'帶入');await y.goto(URL+'dev/import?r='+r);await W(y,2200);return y},row=(y,n)=>y.locator('table.stack').first().locator('tbody tr',{hasText:n}).first();
  const sent=async(y,n)=>{await row(y,n).locator('[data-a=impfull]').click();await W(y,120);const msg=await y.inputValue('#f-chat');await y.click('[data-a=impsent]');await W(y,150);await okDlg(y,350);return msg};
- let y=await imp(1);t=await T(y);ok(/待給時段 9/.test(t)&&/不能電訪 2/.test(t)&&/結束後又傳訊息 1/.test(t)&&/略過其他職缺 1/.test(t)&&/自動記成訊息婉拒 1 位/.test(t),'書籤帶入分類正確');
+ let y=await imp(1);t=await T(y);ok(/待確認 9/.test(t)&&/不接受電訪 2/.test(t)&&/結束後又傳訊息 1/.test(t)&&/略過其他職缺 1/.test(t)&&/自動記成訊息婉拒 1 位/.test(t),'書籤帶入分類正確');
  const D9=['一','二','三','四','五','六','七','八','九'].map(x=>'測試'+x+'號');for(const n of D9)await sent(y,n);for(const n of ['測試十號','測試十一號'])ok((await sent(y,n)).length>5,n+' 有婉拒回覆可傳');
- t=await T(y);ok(/已傳時段等回覆 9/.test(t)&&(t.match(/測試二號/g)||[]).length===1,'傳過時段的人只出現一次，不會再配一次時段');
+ t=await T(y);ok(/訊息沒更新，不顯示 9/.test(t)&&!/測試二號/.test(t)&&/等對方回（1\d）/.test(t),'回過的人收合，不會再配一次時段');
  A=await all(z);const sl=A.filter(c=>D9.some(n=>c.name.startsWith(n+' '))).flatMap(c=>c.offeredSlots||[]);ok(sl.length===9&&new Set(sl).size===9,'九個人的時段不重複');
  ok(A.find(c=>/測試十號/.test(c.name)).reject.cat==='薪資'&&A.find(c=>/測試十一號/.test(c.name)).reject.cat==='地點通勤','婉拒原因自動分類');ok(/^09/.test(A.find(c=>/測試一號/.test(c.name)).phone),'電話從履歷帶入');await y.close();
  /* ---- 對方回覆 → 登記電訪 ---- */
- y=await imp(2);t=await T(y);ok(/已約好時間 6/.test(t)&&/不能電訪 1/.test(t),'對方回覆：6 位同意、1 位婉拒');
+ y=await imp(2);t=await T(y);ok(/待確認 6/.test(t)&&/不接受電訪 1/.test(t),'對方回覆：6 位同意、1 位婉拒');
  for(const n of D9.slice(0,6)){await row(y,n).locator('[data-a=impbook]').click();await W(y,200);const c=A.find(c=>c.name.startsWith(n+' '));if(+new Date(await y.inputValue('#f-bt'))!==c.offeredSlots[0])ok(false,n+' 登記視窗沒有帶入同意的時段');await okDlg(y,350)}
  await sent(y,'測試七號');A=await all(z);ok(A.filter(c=>/^測試/.test(c.name)&&c.stage==='phone'&&c.callAppt?.confirmed).length===6&&A.find(c=>/測試七號/.test(c.name)).stage==='reject','6 位登記電訪、1 位婉拒');await y.close();
  /* ---- 電話班：九項補齊 → 送審 ---- */
